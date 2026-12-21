@@ -14,7 +14,7 @@ Generated with: VAT 21% (NOT reclaimed, costs gross), USD/EUR 0.92 (ESTIMATE), f
 | Sensors |   5.68 |
 | PCB |  16.26 |
 | Filament (incl. 10% scrap + machine time) |   9.66 |
-| Wheels (steel ball caster; wheels/tyres are printed) |   0.40 |
+| Wheels (POM ball caster; wheels/tyres are printed) |   0.40 |
 | Screws & nuts |   0.54 |
 | Connectors (XH headers + cables) |   5.05 |
 | Other (LDO, LED, switch, piezo, passives, packaging) |   3.57 |
@@ -49,7 +49,7 @@ Volume factor on purchased parts/modules (ESTIMATE): 5: x1.0, 50: x0.88, 500: x0
 | Sensors |   5.68 |   5.00 |   4.26 |
 | PCB |  16.26 |   2.62 |   0.99 |
 | Filament (incl. 10% scrap + machine time) |   9.66 |   9.66 |   9.66 |
-| Wheels (steel ball caster; wheels/tyres are printed) |   0.40 |   0.35 |   0.30 |
+| Wheels (POM ball caster; wheels/tyres are printed) |   0.40 |   0.35 |   0.30 |
 | Screws & nuts |   0.54 |   0.48 |   0.41 |
 | Connectors (XH headers + cables) |   5.05 |   4.44 |   3.79 |
 | Other (LDO, LED, switch, piezo, passives, packaging) |   3.57 |   3.33 |   3.06 |

@@ -7,7 +7,7 @@ The integrator's cross-check of all sub-team outputs against SPEC v0.2. Per-area
 | Area | Deliverable | Verified by tool | Not yet verified |
 |---|---|---|---|
 | Mechanical | 10 parametric OpenSCAD parts, STLs, renders, print/assembly guides | All STLs manifold; no part interference; all parts slice without supports (PrusaSlicer 2.7.2: 257 g, ≈28 h per robot) | Real TT motor, sensor and holder dimensions (`[VERIFY]` in params.scad); no part has been printed |
-| Electronics | PCB rev A (70×50 mm, 2 layers), KiCad sources, Gerbers, JLC BOM/CPL, design calculations, compatibility audit | 0 DRC errors, 0 unconnected pads; netlist check; live JLC part prices and stock | CPL rotations (check in JLC preview); TT motor stall current; no board has been built |
+| Electronics | PCB rev A1 (70×50 mm, 2 layers, antenna at rear), KiCad sources, Gerbers, JLC BOM/CPL, design calculations, compatibility audit | 0 DRC errors, 0 unconnected pads; netlist check; live JLC part prices and stock | CPL rotations (check in JLC preview); TT motor stall current; no board has been built |
 | Firmware | ESP32-C3 Arduino + NimBLE, full SPEC §4 protocol, factory test | Compiles (627 KB, 47 % of flash); 143 host unit tests pass; re-verified after the integration changes below | Nothing has run on hardware (BLE, PWM, ADC, WS2812 timing) |
 | Backend | Supabase schema + RLS, RPCs, 5 Edge Functions, content seed | 52 SQL assertions pass on PostgreSQL 16 (isolation, no XP tampering, idempotency, prerequisites, level-up, erasure); `deno check` passes | Not deployed to a real Supabase project; Edge Functions never executed |
 | App | React/TS PWA + Capacitor; all requested screens; Blockly with interpreter; offline queue; demo mode | `tsc` + build pass; 22 unit tests; Playwright demo smoke test (login → drive → lesson +20 XP → Blockly), no console errors | Real BLE, Android/iOS builds, cloud mode |
@@ -28,7 +28,7 @@ The integrator's cross-check of all sub-team outputs against SPEC v0.2. Per-area
 
 | # | Issue | Impact | Recommended action |
 |---|---|---|---|
-| 1 | **Antenna clearance**: the PCB antenna (front edge, model X ≈ 7–20 mm) has the 18650 can and the right TT motor about 4.5 mm in front of it at the same height. Electronics requires ≥ 10 mm. | Reduced BLE range or detuning. Most likely still usable at classroom distances (2–5 m), but unproven. | **Before ordering PCBs**, either (a) move the module so the antenna is on the rear-right edge (rear has only plastic; best fix, needs a PCB re-place and re-route), or (b) shift the PCB 6–8 mm rearward in the chassis (robot gets longer). Then measure RSSI on the first prototype. |
+| 1 | ~~Antenna clearance~~ **Resolved in PCB rev A1** (DECISIONS E7): the module is rotated 180° with its antenna on the rear edge (keep-out X 45.4–60.6, Y 0–5.4); only the plastic shell is behind it. The caster screw moved away from it, and the caster ball is now POM or glass instead of steel. **Residual:** the steel M3 screw in PCB hole H2 (66,4) is about 2.6 mm from the keep-out, and the rev A1 routing has narrower power traces (VBAT/VBUS about 0.6 mm, fine for the 2 A peaks, about +20 °C). | Small | On the first prototype, compare BLE RSSI with a steel vs a nylon screw in H2. |
 | 2 | **Cost**: €67.92 per robot at batch 5, €48.84 at batch 50 (VAT not reclaimed). The €40 target is not met at batch 5. | Commercial viability | Order PCBs in lots of about 30 (one JLC order covers 6 batches), which brings the PCB share from €16 to ≈€3–4 (ESTIMATE). Reclaim VAT (−17 %), buy motors and ultrasonics in packs, and make line sensors an add-on. Combined, that comes to roughly €40 (ESTIMATE). |
 | 3 | **Print time**: ≈28 h per robot, ≈140 printer-hours per batch | Throughput | Rev B: shrink the shell and chassis and thin the walls. Use ≥ 2 printers. |
 | 4 | **Off-the-shelf part dimensions** have not been checked against real parts | Fit | Buy one set of parts; measure; update `params.scad`; print a prototype. |
@@ -37,7 +37,7 @@ The integrator's cross-check of all sub-team outputs against SPEC v0.2. Per-area
 | 7 | **Compliance**: nothing has been tested. Budget about €8–25 k (ESTIMATE). | Legal requirement for selling | See SAFETY_COMPLIANCE.md. Do pre-scan testing on the prototype. |
 
 ## 4. Next physical steps
-1. Fix issue 1 (antenna), then order 5–30 PCBs from JLC. Check the CPL rotations in JLC's preview first.
+1. Order 5–30 rev A1 PCBs from JLC. Check the CPL rotations in JLC's preview first.
 2. Buy one parts set; measure the motor and sensors; print one robot; adjust fits.
 3. Flash firmware; run the factory test and `firmware/tools/bletest.py`; measure motor stall current, runtime and RSSI.
 4. Create the Supabase EU project (`backend/README.md`); deploy; run the app against it; build the Android APK.

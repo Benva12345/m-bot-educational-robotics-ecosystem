@@ -26,14 +26,14 @@ Frame: X right, Y forward, Z up, ground = 0.
 | 18650 protected button-top Li-ion cell + 1-cell holder with leads (about 77 x 21 x 19) | 1 + 1 | holder must fit the 22.5 x 78 x 19.5 bay |
 | HC-SR04P ultrasonic module | 1 | |
 | TCRT5000 line module (32 x 14) | 2 | |
-| steel ball 12.7 mm (1/2") | 1 | |
+| POM (Delrin) or glass ball 12.7 mm (1/2"), **not steel**: it sits ~6 mm from the PCB antenna (rev A1) | 1 | |
 | M3 x 8 pan-head self-tapping/thread-forming screw | 4 | PCB only |
 | M3 x 12 pan-head self-tapping/thread-forming screw | 18 | lid 4, shell 4, face 2, blade 2, caster cap 2, motor clamps 4 |
 | nuts | 0 | none needed (self-tapping into printed bosses) |
 Only two screw types, one drive (PH1 or 2.5 mm hex). Total screws: 22. Optional: M3 heat-set inserts in the 2.6 mm holes for repeated classroom use.
 
 ## Assembly order (child with adult; adult does steps marked A)
-1. (A) Flip the chassis upside down. Lay the **battery lid** aside. Place the **steel ball** in the caster socket, fit the **caster cap** from below, fix with 2 x M3x12 (long ears at X = +/-10). The ball must roll freely.
+1. (A) Flip the chassis upside down. Lay the **battery lid** aside. Place the **POM/glass ball** in the caster socket, fit the **caster cap** from below, fix with 2 x M3x12 (one ear at the left, one at the front of the cap; rev A1 keeps screws away from the antenna). The ball must roll freely.
 2. Right-side up. Press each **wheel hub** later (step 8); first set the **TT motors** into the two cradles: gearbox/shaft end towards the front (+Y), shafts pointing outward (+/-X), wires out the rear window of the cradle. Lip at the front holds the motor top.
 3. Lay a **motor clamp** over each motor on the two posts (inner post sits on the battery-bay roof, outer post on the plate) and fix with 2 x M3x12 each. Motor must not rock.
 4. Push the **ultrasonic module** into the face box from the rear (transducers into the two round holes, board between the side keepers), then press the **IR modules** into the two pockets on the plate (sensor end outward, sensors drop through the plate slots). Fit the **face** over the nose of the chassis and fix from below with 2 x M3x12.

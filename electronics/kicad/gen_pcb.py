@@ -150,7 +150,10 @@ def place():
     z.SetLayerSet(ls)
     z.SetZoneName("ANTENNA_KEEPOUT")
     ol = z.Outline(); ol.NewOutline()
-    for (x, y) in [(x0, y0), (x1, y0), (x1, y1 + 1), (x0, y1 + 1)]:
+    # extend 1 mm past whichever board edge the keep-out touches
+    y0e = y0 - 1 if y0 <= 0 else y0
+    y1e = y1 + 1 if y1 >= design.BOARD_H else y1
+    for (x, y) in [(x0, y0e), (x1, y0e), (x1, y1e), (x0, y1e)]:
         ol.Append(K(x, y))
     board.Add(z)
 
@@ -170,8 +173,8 @@ def place():
         board.Add(z)
 
     # board texts
-    for txt, x, y, layer, size in [("M-Bot rev A", 8.0, 30.0, pcbnew.F_SilkS, 1.2),
-                                   ("M-Bot main board rev A  2026-12", 35.0, 25.0, pcbnew.B_SilkS, 1.2),
+    for txt, x, y, layer, size in [("M-Bot rev A1", 8.0, 30.0, pcbnew.F_SilkS, 1.2),
+                                   ("M-Bot main board rev A1  2026-12", 35.0, 25.0, pcbnew.B_SilkS, 1.2),
                                    ("ON", 9.5, 1.2, pcbnew.F_SilkS, 0.8), ("OFF", 18.5, 1.2, pcbnew.F_SilkS, 0.8)]:
         t = pcbnew.PCB_TEXT(board)
         t.SetText(txt); t.SetPosition(K(x, y)); t.SetLayer(layer)
@@ -188,9 +191,10 @@ def place():
 
 ROUTE_CLASSES = {
     # pass 1: power nets at a minimum width that still leaves routing room (widen() grows them to 0.8/1.0 later)
-    1: [("PWRHI", ["VBUS", "VBAT", "BAT_RAW", "VOUT", "VSYS"], 0.6, "Via[0-1]_800:400_um"),
+    # (rev A1: rails 0.5 / 3V3 0.25 in pass 1 -- the only setting of four tried that Freerouting completed)
+    1: [("PWRHI", ["VBUS", "VBAT", "BAT_RAW", "VOUT", "VSYS"], 0.5, "Via[0-1]_800:400_um"),
         ("PWRMOT", ["ML_OUT1", "ML_OUT2", "MR_OUT1", "MR_OUT2", "ML_ISEN", "MR_ISEN", "ML_ISEN_M", "MR_ISEN_M"], 0.4, "Via[0-1]_800:400_um"),
-        ("P3V3", ["+3V3"], 0.3, "Via[0-1]_600:300_um")],
+        ("P3V3", ["+3V3"], 0.25, "Via[0-1]_600:300_um")],
     # pass 2: completes the board starting from pass-1 wiring; any non-GND wiring may be ripped up and is then
     # rerouted at these (narrower) widths; widen() afterwards grows rail tracks wherever clearance allows
     2: [("PWRHI", ["VBUS", "VBAT", "BAT_RAW", "VOUT", "VSYS"], 0.5, "Via[0-1]_800:400_um"),
@@ -204,7 +208,7 @@ def export_dsn(board, path=None, pass_no=1):
     if not pcbnew.ExportSpecctraDSN(board, dsn):
         raise SystemExit("DSN export failed")
     txt = open(dsn).read()
-    classes = ROUTE_CLASSES[pass_no]
+    classes = ROUTE_CLASSES[min(pass_no, 2)]
     special = [n for c in classes for n in c[1]]
     k0 = txt.find("(class kicad_default")
     k1 = txt.find("(circuit", k0)
@@ -216,7 +220,7 @@ def export_dsn(board, path=None, pass_no=1):
         txt = txt.replace("(type route)", "(type protect)")   # EP vias
     else:
         # pass 2: keep pass-1 rail wiring (wide) fixed; signal and motor wiring may be ripped up and rerouted
-        keep = {"GND", "VBUS"}                                  # GND: EP vias; VBUS: USB-C pre-route
+        keep = {"GND", "VBUS"} if pass_no == 2 else {"GND"}   # GND: EP vias; VBUS: USB-C pre-route
         txt = re.sub(r'\(net "?([^\s")]+)"?\)\(type route\)',
                      lambda m: m.group(0).replace("route", "protect") if m.group(1) in keep else m.group(0), txt)
     txt = txt.replace('(padstack "Via[0-1]_600:300_um"', '(padstack "Via[0-1]_800:400_um"\n      (shape (circle F.Cu 800 0 0))\n      (shape (circle B.Cu 800 0 0))\n      (attach off)\n    )\n    (padstack "Via[0-1]_600:300_um"', 1)
@@ -242,6 +246,14 @@ def mid():
     board = pcbnew.LoadBoard(PLACED_NOZONE)
     import_ses(board, os.path.join(HERE, "mbot_p1.ses"))
     export_dsn(board, os.path.join(HERE, "mbot_p2.dsn"), 2)
+
+
+def mid3():
+    """optional pass 3: board + pass-2 wiring -> mbot_p3.dsn with nothing but GND protected, so Freerouting
+    can rip up and reroute around the last open connections"""
+    board = pcbnew.LoadBoard(PLACED_NOZONE)
+    import_ses(board, os.path.join(HERE, "mbot.ses"))
+    export_dsn(board, os.path.join(HERE, "mbot_p3.dsn"), 3)
 
 
 def import_ses(board, ses):
@@ -372,6 +384,16 @@ def finish():
     board = pcbnew.LoadBoard(PCB)
     for ln in patch_route.complete_all(board):
         print("patch_route:", ln)
+    # drop pre-route vias the router did not use on the far side (non-GND vias touching only one layer)
+    board.BuildConnectivity()
+    conn = board.GetConnectivity()
+    for v in [t for t in board.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetname() != "GND"]:
+        layers = {x.GetLayer() for x in conn.GetConnectedTracks(v)}
+        pads = list(conn.GetConnectedPads(v))
+        if len(layers) <= 1 and not pads:
+            print("removed one-sided via %s at (%.2f, %.2f)" % (v.GetNetname(), pcbnew.ToMM(v.GetPosition().x) - 100,
+                                                                150 - pcbnew.ToMM(v.GetPosition().y)))
+            board.Delete(v)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     board.Save(PCB)
     drc()
@@ -388,4 +410,4 @@ def drc(quiet=False):
 
 
 if __name__ == "__main__":
-    {"place": place, "mid": mid, "finish": finish, "drc": drc}[sys.argv[1]]()
+    {"place": place, "mid": mid, "mid3": mid3, "finish": finish, "drc": drc}[sys.argv[1]]()

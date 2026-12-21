@@ -35,3 +35,8 @@
 - Pinch points: wheel-to-body gap 0.8 mm (too small for a finger) and wheel-to-shell outer gap; wheel/ground nip is inherent; there is no gear exposure (TT gearbox is inside the cradle and wheel hub covers the shaft). Motors are limited by firmware; blade has no moving parts.
 - Electronics are enclosed by the shell; only USB-C, slide switch, LED holes (3.2 mm), light-pipe (5 mm) and 2.4 mm sound holes are open. Roof button plunger is 6 mm dia.
 - Magnets: none. Sharp internal screw tips: M3x12 are fully buried in blocks/bosses (hole depth >= 12).
+
+## Rev A1 update (integrator, 2026-12-21)
+- Follows PCB rev A1 (antenna at rear-right): `btn_xy` → (57.6, 46.1), `led_chg` → (43, 2.5); caster cap screws now at (-10, 14) and (0, 25), so none is near the antenna; caster ball is POM/glass, not steel.
+- Button guide tube now starts at z 30 (flange chamber z 29.5–37), clearing the J6 line-sensor plug (top ≈ z 28) by 2 mm; plunger unchanged.
+- Re-verified: all 10 STLs export clean and watertight. Interference volumes against the PCB are unchanged apart from the intended light-pipe and button tubes. Chassis, top_shell and caster_cap re-sliced with the same figures (±0.2 g) and the same known bridge warnings. Renders regenerated.

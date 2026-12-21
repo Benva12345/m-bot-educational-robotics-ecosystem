@@ -59,3 +59,9 @@ Format: decision, alternatives considered, why. Append-only; later entries super
 ## E6 JLC assembly scope: SMT only; all through-hole parts are hand-soldered
 - JST-XH ×7, SW1, SW2 and BZ1 are hand-soldered (≈ 5 min per board) rather than JLC THT assembly. THT assembly adds setup cost and a per-joint fee, which is not worth it at 5 boards.
 - 8 unique extended SMT parts (BQ24075, DRV8833, ESP32-C3-MINI-1, ME6211, USBLC6-2SC6, HRO USB-C, SN74LV1T34, WS2812B-2020). At $3.07 each that is ≈ $4.91 per board at a 5-board run. Every passive, the MOSFETs and the LEDs are JLC basic parts.
+
+## E7 PCB rev A1: ESP32-C3-MINI-1 antenna moved to the rear edge
+- Reason: in the chassis, the 18650 can and the right TT motor sit about 4.5 mm in front of the rev A front-edge antenna, at the same height. Metal that close detunes the PCB antenna and costs BLE range. The rear of the robot has only the plastic shell.
+- Change: U1 is rotated 180° to centre (53.0, 8.3). Its antenna occupies X 46.4–59.6, Y 0–5.4, and the copper keep-out (both layers, no tracks, vias or pour) is X 45.4–60.6, Y 0–5.4, extended past the edge. The charger block (U2 and its R/C) moved to the freed front-right area. The charge LED D2 moved to (43.0, 2.5), still rear-visible. The BOOT button SW2 moved to (57.6, 46.1). The ESP decoupling and EN RC moved next to the module.
+- Unchanged: outline, holes, USB-C (X 35), SW1 (X 14), all JST positions, the GPIO map, the RGB LED and the piezo.
+- Rejected alternatives: keeping the antenna at the front with a plastic spacer (the gap to the cell would still be under 10 mm); moving the battery bay (that is a mechanical redesign).

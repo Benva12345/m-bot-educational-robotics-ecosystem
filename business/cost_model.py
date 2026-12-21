@@ -25,7 +25,7 @@ MOTOR_EUR = 2.54           # funduinoshop; ESTIMATE EUR 1.30 via AliExpress pack
 ULTRASONIC_EUR = 3.68      # HC-SR04P gleanntronics; Olimex RCWL-1604 1.70
 LINE_MODULE_EUR = 1.00     # ESTIMATE x2
 N_LINE = 2
-BALL_EUR = 0.40            # ESTIMATE
+BALL_EUR = 0.40            # ESTIMATE, 12.7 mm POM/glass ball (non-metal, antenna clearance)
 SCREW_PAIR_EUR, SCREW_PAIRS = 0.045, 12   # ESTIMATE
 XH_CABLE_EUR = 0.78        # per cable; cables per robot: 2 motor + 1 batt? (battery on holder leads -> XH) + 1 ultrasonic(4p) + 2 line(3p)
 XH_CABLES = 6
@@ -97,7 +97,7 @@ def robot_cost(n, battery=None):
     fil = (PLA_G / 1000 * PLA_EUR_KG + TPU_G / 1000 * TPU_EUR_KG) * (1 + SCRAP) * nv \
           + PRINT_HOURS * MACHINE_EUR_H * (1 + SCRAP)
     rows["Filament (incl. 10% scrap + machine time)"] = fil
-    rows["Wheels (steel ball caster; wheels/tyres are printed)"] = BALL_EUR * vf * nv
+    rows["Wheels (POM ball caster; wheels/tyres are printed)"] = BALL_EUR * vf * nv
     rows["Screws & nuts"] = SCREW_PAIR_EUR * SCREW_PAIRS * vf * nv
     rows["Connectors (XH headers + cables)"] = (p.get("Connectors", 0) + XH_CABLE_EUR * XH_CABLES * vf * nv)
     other = p.get("Other", 0) + PACKAGING_EUR * nv + (USB_CABLE_EUR * nv if INCLUDE_USB_CABLE else 0)

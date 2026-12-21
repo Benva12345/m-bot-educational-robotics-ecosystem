@@ -1,7 +1,7 @@
 (export (version "E")
   (design
-    (source "/home/user/mbot/electronics/kicad/mbot.kicad_sch")
-    (date "Mon Dec 21 15:46:40 2026")
+    (source "/home/user/m-bot-educational-robotics-ecosystem/electronics/kicad/mbot.kicad_sch")
+    (date "Mon Dec 21 17:18:44 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -1696,7 +1696,7 @@
     (library (logical "Transistor_FET")
       (uri "/usr/share/kicad/symbols//Transistor_FET.kicad_sym"))
     (library (logical "mbot")
-      (uri "/home/user/mbot/electronics/kicad/lib/mbot.kicad_sym")))
+      (uri "/home/user/m-bot-educational-robotics-ecosystem/electronics/kicad/lib/mbot.kicad_sym")))
   (nets
     (net (code "1") (name "/+3V3")
       (node (ref "C10") (pin "1") (pintype "passive"))

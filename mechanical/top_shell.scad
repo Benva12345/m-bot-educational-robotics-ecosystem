@@ -21,12 +21,12 @@ module top_shell(){
       // light-pipe tube for RGB LED
       translate([rgb[0],rgb[1],pcb_z0+pcb_t+0.8]) cylinder(d=9,h=cab_top-(pcb_z0+pcb_t+0.8)-0.5);
       // button plunger guide tube (chamber below, bore above)
-      translate([bt[0],bt[1],26]) cylinder(d=12,h=cab_top-26-0.5);
+      translate([bt[0],bt[1],30]) cylinder(d=12,h=cab_top-30-0.5);   // rev A1: starts at z30, clear of J6 plug (top ~z28)
       // piezo: none (holes only)
     }
     // inner cavity reopen for tube holes
     translate([rgb[0],rgb[1],pcb_z0]) cylinder(d=5,h=cab_top+2);
-    translate([bt[0],bt[1],25]) cylinder(d=9.8,h=12);
+    translate([bt[0],bt[1],29.5]) cylinder(d=9.8,h=7.5);         // flange chamber z29.5-37 (flange sits ~z34.4-35.6)
     translate([bt[0],bt[1],25]) cylinder(d=6.6,h=cab_top);
     // screw tap holes
     for(p=shell_pts) translate([p[0],p[1],zb-1]) cylinder(d=m3_tap,h=14);

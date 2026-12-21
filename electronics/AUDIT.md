@@ -1,4 +1,6 @@
-# Electrical compatibility audit: M-Bot main board rev A
+# Electrical compatibility audit: M-Bot main board rev A (valid for rev A1)
+
+> Rev A1 (decision E7) changes only placement and routing: the module antenna moved to the rear edge and the charger block moved to the front-right. The schematic, the netlist and every value below are unchanged; the netlist check still passes.
 
 Status legend: ✅ OK by datasheet and analysis · ⚠️ OK with a condition or note · 🔬 must be verified on the bench.
 TI values were checked in the current datasheets on ti.com (BQ24075 SLUS810N, DRV8833, SN74LV1T34) on 2026-12-21.

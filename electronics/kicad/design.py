@@ -194,23 +194,24 @@ PLACE = {
     "J6": ("c", 61.0, 39.0, 0),     # line R
     "J8": ("c", 22.5, 36.5, 0),     # expansion
     "D3": ("c", 35.0, 40.0, 0),     # RGB
-    "SW2": ("c", 56.0, 10.0, 0),    # user/boot button
+    "SW2": ("c", 57.6, 46.1, 0),    # user/boot button (rev A1: front-right corner)
     "BZ1": ("c", 20.0, 25.0, 0),    # piezo
-    "D2": ("c", 44.0, 4.0, 0),      # charge LED
+    "D2": ("c", 43.0, 2.5, 0),      # charge LED (rev A1: left of the antenna keep-out)
     "D1": ("c", 26.0, 4.0, 0),      # power LED
-    "U1": ("o", 48.5, 41.7, 0),     # ESP32-C3-MINI-1, antenna at front edge (Y 44.6..50)
+    "U1": ("o", 53.0, 8.3, 180),    # ESP32-C3-MINI-1, rev A1: antenna at the REAR edge (Y 0..5.4)
     # free placement
     "U5": ("c", 35.0, 11.0, 0), "R1": ("c", 31.0, 10.2, 90), "R2": ("c", 39.0, 10.2, 90),
     "C1": ("c", 41.0, 7.5, 90),
-    "U2": ("c", 44.8, 12.2, 0), "R3": ("c", 42.0, 10.5, 90), "R4": ("c", 43.0, 15.5, 0), "R5": ("c", 45.5, 15.5, 0),
-    "C2": ("c", 50.5, 12.5, 90), "C3": ("c", 45.0, 8.2, 0), "R6": ("c", 47.5, 4.0, 0), "R7": ("c", 48.0, 15.5, 0),
+    # rev A1: charger block moved from the rear-right to the front-right (old module area), offset (+3.0, +27.0)
+    "U2": ("c", 47.8, 39.2, 0), "R3": ("c", 45.0, 37.5, 90), "R4": ("c", 46.0, 42.5, 0), "R5": ("c", 48.5, 42.5, 0),
+    "C2": ("c", 53.5, 39.5, 90), "C3": ("c", 48.0, 35.2, 0), "R6": ("c", 43.0, 5.0, 0), "R7": ("c", 51.0, 42.5, 0),
     "Q1": ("c", 18.5, 41.4, 0), "R8": ("c", 22.0, 41.4, 90),
     "Q2": ("c", 22.0, 10.0, 0), "R9": ("c", 18.5, 10.0, 90),
     "C4": ("c", 28.0, 20.0, 90), "C5": ("c", 49.0, 22.0, 90), "C6": ("c", 31.0, 18.0, 0),
     "R10": ("c", 51.0, 22.0, 90), "R11": ("c", 52.2, 22.0, 90), "C7": ("c", 53.4, 22.0, 90),
     "R12": ("c", 23.0, 4.0, 0),
     "U3": ("c", 28.0, 15.0, 0), "C8": ("c", 25.0, 15.0, 90), "C9": ("c", 31.0, 15.0, 90),
-    "C10": ("c", 40.5, 38.0, 90), "C11": ("c", 40.6, 41.6, 90), "R13": ("c", 40.0, 35.5, 0), "C12": ("c", 40.0, 34.3, 0),
+    "C10": ("c", 44.0, 12.0, 90), "C11": ("c", 44.0, 15.3, 90), "R13": ("c", 42.2, 12.0, 90), "C12": ("c", 42.2, 14.6, 90),
     "R18": ("c", 54.0, 31.0, 90),
     "R14": ("c", 44.0, 31.0, 90), "R15": ("c", 28.5, 29.0, 0),
     "R16": ("c", 52.5, 31.0, 90), "U6": ("c", 36.5, 36.5, 0), "C13": ("c", 33.5, 36.5, 90), "R17": ("c", 38.0, 40.0, 90),
@@ -236,19 +237,22 @@ EP_VIAS = {"U2": [(-0.45, -0.45), (0.45, -0.45), (-0.45, 0.45), (0.45, 0.45)],
 # USB-C: the two VBUS pad pairs (A4/B9 left, A9/B4 right) are joined by a via right behind each pad and a
 # 0.8 mm bar on B.Cu under the receptacle's signal pins (the standard USB-C 2-layer escape).
 # DRV8833: VCP, VM and VINT escape straight down to their caps; VM leaves through a via to B.Cu.
-PREROUTE_VIAS = [("VBUS", 32.55, 9.45), ("VBUS", 37.45, 9.45), ("VSYS", 36.55, 16.2)]
+PREROUTE_VIAS = [("VBUS", 32.55, 9.45), ("VBUS", 37.45, 9.45), ("VSYS", 36.55, 16.2), ("MR_OUT1", 39.625, 26.9)]
 PREROUTE_TRACKS = [("VBUS", "F.Cu", 0.6, [(32.55, 7.695), (32.55, 9.45)]),
                    ("VBUS", "F.Cu", 0.6, [(37.45, 7.695), (37.45, 9.45)]),
                    ("VBUS", "B.Cu", 0.8, [(32.55, 9.45), (37.45, 9.45)]),
                    ("VCP", "F.Cu", 0.25, [(37.025, 19.1375), (37.025, 17.3)]),
                    ("VSYS", "F.Cu", 0.3, [(37.675, 19.1375), (37.675, 18.2), (37.98, 17.9), (37.98, 16.38)]),
                    ("VSYS", "F.Cu", 0.4, [(37.98, 16.38), (36.75, 16.38), (36.55, 16.2)]),
-                   ("VINT", "F.Cu", 0.25, [(38.975, 19.1375), (38.975, 17.5), (39.0, 17.08)])]
+                   ("VINT", "F.Cu", 0.25, [(38.975, 19.1375), (38.975, 17.5), (39.0, 17.08)]),
+                   # rev A1: right-motor output 1 escapes straight up to a via (rest routed by Freerouting)
+                   ("MR_OUT1", "F.Cu", 0.4, [(39.625, 24.8625), (39.625, 26.9)])]
 
 MOUNTING_HOLES = [(4, 4), (66, 4), (4, 46), (66, 46)]
 BOARD_W, BOARD_H = 70.0, 50.0
 # antenna keep-out (no copper, both layers): module antenna region + 1 mm each side, to the front edge
-ANTENNA_KEEPOUT = (48.5 - 6.6 - 1.0, 41.7 + 2.9, 48.5 + 6.6 + 1.0, 50.0)   # x0, y0, x1, y1
+# rev A1: module rotated 180 deg at (53.0, 8.3); antenna = rear 5.4 mm of the module, keep-out +1 mm each side
+ANTENNA_KEEPOUT = (53.0 - 6.6 - 1.0, 0.0, 53.0 + 6.6 + 1.0, 8.3 - 2.9)   # x0, y0, x1, y1 = 45.4, 0, 60.6, 5.4
 
 # Net classes for routing (track width mm, clearance mm)
 NETCLASS_POWER = (["VBUS", "VBAT", "BAT_RAW", "VOUT", "VSYS", "ML_OUT1", "ML_OUT2", "MR_OUT1", "MR_OUT2",

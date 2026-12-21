@@ -1,4 +1,4 @@
-(pcb /home/user/mbot/electronics/kicad/mbot.dsn
+(pcb "/tmp/claude-0/s/364515452503/scratchpad/var/v3/mbot.dsn"
   (parser
     (string_quote ")
     (space_in_quoted_tokens on)
@@ -24,10 +24,10 @@
       (path pcb 0  170000 -150000  100000 -150000  100000 -100000  170000 -100000
             170000 -150000)
     )
-    (keepout "" (polygon F.Cu 0  140900 -105400  156100 -105400  156100 -99000  140900 -99000
-            140900 -105400))
-    (keepout "" (polygon B.Cu 0  140900 -105400  156100 -105400  156100 -99000  140900 -99000
-            140900 -105400))
+    (keepout "" (polygon F.Cu 0  145400 -151000  160600 -151000  160600 -144600  145400 -144600
+            145400 -151000))
+    (keepout "" (polygon B.Cu 0  145400 -151000  160600 -151000  160600 -144600  145400 -144600
+            145400 -151000))
     (via "Via[0-1]_600:300_um" "Via[0-1]_800:400_um")
     (rule
       (width 200)
@@ -68,17 +68,17 @@
       (place R15 128500.000000 -121000.000000 front 0.000000 (PN 100))
       (place R14 144000.000000 -119000.000000 front 90.000000 (PN 10k))
       (place R18 154000.000000 -119000.000000 front 90.000000 (PN 10k))
-      (place R13 140000.000000 -114500.000000 front 0.000000 (PN 10k))
+      (place R13 142200.000000 -138000.000000 front 90.000000 (PN 10k))
       (place R12 123000.000000 -146000.000000 front 0.000000 (PN 1k))
       (place R11 152200.000000 -128000.000000 front 90.000000 (PN "100k 1%"))
       (place R10 151000.000000 -128000.000000 front 90.000000 (PN "100k 1%"))
       (place R9 118500.000000 -140000.000000 front 90.000000 (PN 100k))
       (place R8 122000.000000 -108600.000000 front 90.000000 (PN 10k))
-      (place R7 148000.000000 -134500.000000 front 0.000000 (PN 10k))
-      (place R6 147500.000000 -146000.000000 front 0.000000 (PN 1.5k))
-      (place R5 145500.000000 -134500.000000 front 0.000000 (PN "51k 1%"))
-      (place R4 143000.000000 -134500.000000 front 0.000000 (PN "1.5k 1%"))
-      (place R3 142000.000000 -139500.000000 front 90.000000 (PN "1.00k 1%"))
+      (place R7 151000.000000 -107500.000000 front 0.000000 (PN 10k))
+      (place R6 143000.000000 -145000.000000 front 0.000000 (PN 1.5k))
+      (place R5 148500.000000 -107500.000000 front 0.000000 (PN "51k 1%"))
+      (place R4 146000.000000 -107500.000000 front 0.000000 (PN "1.5k 1%"))
+      (place R3 145000.000000 -112500.000000 front 90.000000 (PN "1.00k 1%"))
       (place R2 139000.000000 -139800.000000 front 90.000000 (PN 5.1k))
       (place R1 131000.000000 -139800.000000 front 90.000000 (PN 5.1k))
     )
@@ -94,8 +94,8 @@
       (place C15 139000.000000 -133400.000000 front -90.000000 (PN 2.2uF))
       (place C14 133000.000000 -110000.000000 front 90.000000 (PN 100nF))
       (place C13 133500.000000 -113500.000000 front 90.000000 (PN 100nF))
-      (place C12 140000.000000 -115700.000000 front 0.000000 (PN 1uF))
-      (place C11 140600.000000 -108400.000000 front 90.000000 (PN 100nF))
+      (place C12 142200.000000 -135400.000000 front 90.000000 (PN 1uF))
+      (place C11 144000.000000 -134700.000000 front 90.000000 (PN 100nF))
       (place C8 125000.000000 -135000.000000 front 90.000000 (PN "1uF 25V"))
       (place C7 153400.000000 -128000.000000 front 90.000000 (PN 100nF))
       (place C6 131000.000000 -132000.000000 front 0.000000 (PN 100nF))
@@ -130,16 +130,16 @@
       (place BZ1 117500.000000 -125000.000000 front 0.000000 (PN PIEZO))
     )
     (component Button_Switch_THT:SW_PUSH_6mm_H5mm
-      (place SW2 152750.000000 -137750.000000 front 0.000000 (PN USER/BOOT))
+      (place SW2 154350.000000 -101650.000000 front 0.000000 (PN USER/BOOT))
     )
     (component Capacitor_SMD:C_0603_1608Metric
-      (place C10 140500.000000 -112000.000000 front 90.000000 (PN 10uF))
+      (place C10 144000.000000 -138000.000000 front 90.000000 (PN 10uF))
       (place C9 131000.000000 -135000.000000 front 90.000000 (PN 10uF))
-      (place C3 145000.000000 -141800.000000 front 0.000000 (PN 10uF))
-      (place C2 150500.000000 -137500.000000 front 90.000000 (PN 10uF))
+      (place C3 148000.000000 -114800.000000 front 0.000000 (PN 10uF))
+      (place C2 153500.000000 -110500.000000 front 90.000000 (PN 10uF))
     )
     (component "mbot:ESP32-C3-MINI-1"
-      (place U1 148500.000000 -108300.000000 front 0.000000 (PN "ESP32-C3-MINI-1-N4"))
+      (place U1 153000.000000 -141700.000000 front 180.000000 (PN "ESP32-C3-MINI-1-N4"))
     )
     (component LED_SMD:LED_0805_2012Metric
       (place D1 126000.000000 -146000.000000 front 0.000000 (PN "GREEN PWR"))
@@ -156,10 +156,10 @@
       (place Q1 118500.000000 -108600.000000 front 0.000000 (PN "AO3401A (rev. pol.)"))
     )
     (component LED_SMD:LED_0603_1608Metric
-      (place D2 144000.000000 -146000.000000 front 0.000000 (PN "RED CHG"))
+      (place D2 143000.000000 -147500.000000 front 0.000000 (PN "RED CHG"))
     )
     (component "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm"
-      (place U2 144800.000000 -137800.000000 front 0.000000 (PN BQ24075RGTR))
+      (place U2 147800.000000 -110800.000000 front 0.000000 (PN BQ24075RGTR))
     )
     (component "Package_TO_SOT_SMD:SOT-23-6"
       (place U5 135000.000000 -139000.000000 front 0.000000 (PN "USBLC6-2SC6"))
@@ -1271,7 +1271,7 @@
     )
       (class PWRHI "VBUS" "VBAT" "BAT_RAW" "VOUT" "VSYS"
       (circuit (use_via "Via[0-1]_800:400_um"))
-      (rule (width 600) (clearance 200))
+      (rule (width 500) (clearance 200))
     )
     (class PWRMOT "ML_OUT1" "ML_OUT2" "MR_OUT1" "MR_OUT2" "ML_ISEN" "MR_ISEN" "ML_ISEN_M" "MR_ISEN_M"
       (circuit (use_via "Via[0-1]_800:400_um"))
@@ -1279,10 +1279,11 @@
     )
     (class P3V3 "+3V3"
       (circuit (use_via "Via[0-1]_600:300_um"))
-      (rule (width 300) (clearance 200))
+      (rule (width 250) (clearance 200))
     )
 )
   (wiring
+    (wire (path F.Cu 400  139625 -125138  139625 -123100)(net MR_OUT1)(type protect))
     (wire (path F.Cu 250  138975 -132500  139000 -132920)(net VINT)(type protect))
     (wire (path F.Cu 250  138975 -130862  138975 -132500)(net VINT)(type protect))
     (wire (path F.Cu 400  136750 -133620  136550 -133800)(net VSYS)(type protect))
@@ -1294,6 +1295,7 @@
     (wire (path B.Cu 800  132550 -140550  137450 -140550)(net VBUS)(type protect))
     (wire (path F.Cu 600  137450 -142305  137450 -140550)(net VBUS)(type protect))
     (wire (path F.Cu 600  132550 -142305  132550 -140550)(net VBUS)(type protect))
+    (via "Via[0-1]_600:300_um"  139625 -123100 (net MR_OUT1)(type protect))
     (via "Via[0-1]_600:300_um"  136550 -133800 (net VSYS)(type protect))
     (via "Via[0-1]_600:300_um"  137450 -140550 (net VBUS)(type protect))
     (via "Via[0-1]_600:300_um"  132550 -140550 (net VBUS)(type protect))
@@ -1305,9 +1307,9 @@
     (via "Via[0-1]_600:300_um"  137450 -128800 (net GND)(type protect))
     (via "Via[0-1]_600:300_um"  136400 -127200 (net GND)(type protect))
     (via "Via[0-1]_600:300_um"  136400 -128800 (net GND)(type protect))
-    (via "Via[0-1]_600:300_um"  145250 -137350 (net GND)(type protect))
-    (via "Via[0-1]_600:300_um"  144350 -137350 (net GND)(type protect))
-    (via "Via[0-1]_600:300_um"  145250 -138250 (net GND)(type protect))
-    (via "Via[0-1]_600:300_um"  144350 -138250 (net GND)(type protect))
+    (via "Via[0-1]_600:300_um"  148250 -110350 (net GND)(type protect))
+    (via "Via[0-1]_600:300_um"  147350 -110350 (net GND)(type protect))
+    (via "Via[0-1]_600:300_um"  148250 -111250 (net GND)(type protect))
+    (via "Via[0-1]_600:300_um"  147350 -111250 (net GND)(type protect))
   )
 )

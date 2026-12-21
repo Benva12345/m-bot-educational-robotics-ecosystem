@@ -1,4 +1,11 @@
-# Electronics status: M-Bot main board rev A (2026-12-21)
+# Electronics status: M-Bot main board rev A1 (2026-12-21)
+
+## Rev A1 (decision E7): antenna moved to the rear edge
+- U1 is rotated 180° at (53.0, 8.3). The antenna keep-out is X 45.4–60.6, Y 0–5.4, both layers, no copper; DRC checks it as a rule area.
+- The charger block moved to the front-right. D2 is now at (43.0, 2.5) and SW2 at (57.6, 46.1). D1 and TP5 are unchanged. Details are in INTERFACE.md.
+- I re-routed the whole board and regenerated the Gerbers, drill, CPL and PDFs. The netlist check passes and the BOM is unchanged (same parts).
+- Routing: Freerouting completed the board only with pass-1 rails at 0.5 mm and 3V3 at 0.25 mm; I tried four settings. As a result, VBAT and VBUS now average 0.57 and 0.61 mm (rev A: 0.72/0.75). That is enough for 2 A peaks for a short time (about +20 °C at 0.5 mm). VOUT averages 0.81 mm and VSYS 0.67 mm.
+
 
 ## Deliverables
 | Item | File(s) | State |
@@ -16,7 +23,7 @@
 
 ## Verification
 - **Netlist check** (kicad/check_netlist.py, stands in for ERC because KiCad 7's kicad-cli has none): PASS. 271 pins, 51 nets. The schematic netlist matches design.py. There are no single-pin nets, every power input has a driver, and no net has two outputs.
-- **DRC** (KiCad 7.0.11 via pcbnew.WriteDRCReport, kicad/drc.rpt): **0 errors, 0 unconnected pads**. There are 67 warnings, all silkscreen (reference designators clipped by pads or the edge, or overlapping). They are cosmetic, and JLC clips silk on pads.
+- **DRC** (KiCad 7.0.11 via pcbnew.WriteDRCReport, kicad/drc.rpt): **0 errors, 0 unconnected pads**. There are 68 warnings, all silkscreen (reference designators clipped by pads or the edge, or overlapping). They are cosmetic, and JLC clips silk on pads.
 - **Completeness:** checked a second, independent way in patch_route.split_nets(): every non-GND net is one connected group. The reason: when zones were re-filled first, KiCad 7's Python DRC reported the wrong item pairs for unconnected items, so the board is now checked exactly as saved.
 - Custom rule kicad/mbot.kicad_dru: a single-spoke thermal relief is accepted (hand-soldered GND THT pins).
 - Courtyards: no overlaps (kicad/layout_report.py).

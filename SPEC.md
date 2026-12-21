@@ -1,6 +1,6 @@
 # M-Bot — Central Project Specification (single source of truth)
 
-Version: 0.2 (2026-12-21). v0.2 adopts PCB rev A changes (electronics/INTERFACE.md §4, DECISIONS E1–E6). Every sub-team reads this first. **Do not change an interface defined here without recording it in `docs/DECISIONS.md` and flagging it to the integrator.**
+Version: 0.3 (2026-12-21). v0.3 = PCB rev A1 (antenna at rear, DECISIONS E7). v0.2 adopted PCB rev A changes (electronics/INTERFACE.md §4, DECISIONS E1–E6). Every sub-team reads this first. **Do not change an interface defined here without recording it in `docs/DECISIONS.md` and flagging it to the integrator.**
 
 ## 0. Product summary
 - Educational differential-drive robot, "tractor / bulldozer" look, ages **8–14** (adult supervision for assembly and charging). Not for children under 3 (small parts).
@@ -17,7 +17,7 @@ Version: 0.2 (2026-12-21). v0.2 adopts PCB rev A changes (electronics/INTERFACE.
 | Power path | Battery → reverse-polarity P-MOSFET → load switch (P-MOSFET) controlled by small slide switch → VSYS (3.0–4.2 V). VSYS → DRV8833 VM (motors) and → LDO 3.3 V (≥500 mA, low dropout, e.g. RT9080/ME6211/AP2112 class). |
 | Motor driver | **TI DRV8833** (2.7–10.8 V, 1.5 A RMS/bridge). nSLEEP pulled up (10 k) to 3V3. Current-sense pins to GND (or sense resistors if team justifies). |
 | Motors | 2× **TT yellow gear motor 1:48, 3–6 V**, double-D shaft (ubiquitous, cheap, replaceable). |
-| Wheels | 3D-printed 65 mm hub for TT double-D shaft + TPU tyre (or O-ring fallback). Rear/front caster: printed ball caster with 12.7 mm (½") steel ball or printed skid. |
+| Wheels | 3D-printed 65 mm hub for TT double-D shaft + TPU tyre (or O-ring fallback). Rear/front caster: printed ball caster with 12.7 mm (½") **POM or glass ball (non-metal, near the antenna)**. |
 | Distance | **HC-SR04P / RCWL-1601** ultrasonic (3.0–5.5 V variant), powered at 3.3 V → echo is 3.3 V. Doubles as the robot's "eyes". |
 | Line sensors | 2× TCRT5000 module (analog AO output used), powered 3.3 V, mounted under front. Optional in kit but PCB supports them. |
 | Feedback | 1× WS2812B-2020 RGB LED (VDD from VSYS, DIN 3.3 V), passive **piezo** buzzer (GPIO-driven, quiet → toy acoustic limits), charge LED (hardware), power LED. |
@@ -32,8 +32,8 @@ Version: 0.2 (2026-12-21). v0.2 adopts PCB rev A changes (electronics/INTERFACE.
 - Rear edge (Y=0): USB-C receptacle centred at X=35 (flush to edge, opening needs ≥ 10×5 mm cut-out in body); slide power switch at X=14 (**actuator protrudes ≈ 4 mm** beyond edge; shell slot ≥ 8×4 mm).
 - Left edge (X=0): motor-L JST-XH 2-pin at Y≈25. Right edge (X=70): motor-R JST-XH 2-pin at Y≈25.
 - Front area: **battery JST-XH 3-pin (BAT+, GND, NTC) at (15, 47.15)**; ultrasonic JST-XH 4-pin X≈35 at front edge; line-L 3-pin at (10, 39), line-R 3-pin at (61, 39); expansion 4-pin (3V3, GND, n.c., VSYS) at (22.5, 36.5).
-- **ESP32-C3 antenna at the front edge, X 41.9–55.1: keep metal (battery, motors, screws) ≥ 10 mm away.** (Open issue: chassis rev 0 violates this, see docs/INTEGRATION.md.)
-- Top side: RGB LED at (35,40) (light-pipe hole in shell), USER/BOOT tactile switch (6×6, actuator ~5 mm) at (56,10), piezo at (20,25) (sound holes in shell), charge LED at (44,4) and power LED at (26,4) (visible through rear slots).
+- **ESP32-C3 antenna on the REAR edge (PCB rev A1): keep-out X 45.4–60.6, Y 0–5.4; keep metal ≥ 10 mm away.** Only the plastic shell is behind it.
+- Top side: RGB LED at (35,40) (light-pipe hole in shell), USER/BOOT tactile switch (6×6, actuator ~5 mm) at (57.6,46.1) (rev A1), piezo at (20,25) (sound holes in shell), charge LED at (43,2.5) and power LED at (26,4) (visible through rear slots).
 - ±1 mm placement tolerance for connectors; electronics team publishes final coordinates in `electronics/INTERFACE.md`.
 
 ## 3. Pin assignment (fixed)

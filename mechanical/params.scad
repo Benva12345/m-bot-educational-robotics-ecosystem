@@ -73,13 +73,13 @@ ir_y0 = nose_y1 - front_t - ir_w; // modules' front edge flush to front wall inn
 // --- ball caster ---
 ball_d = 12.7; ball_r = ball_d/2; caster_y = 14;
 // --- LEDs / switches (from PCB, PCB-frame coords) ---
-rgb_xy=[35,40]; piezo_xy=[20,25]; btn_xy=[56,10]; usb_x=35; sw_x=14; led_chg=[44,4]; led_pwr=[26,4];
+rgb_xy=[35,40]; piezo_xy=[20,25]; btn_xy=[57.6,46.1]; usb_x=35; sw_x=14; led_chg=[43,2.5]; led_pwr=[26,4];
 function pcb2g(p) = [pcb_x0+p[0], pcb_y0+p[1]];
 
 // --- fixings (M3 x8 : PCB only ; M3 x12 : everything else) ---
 clamp_x_in = bay_half - 3; clamp_x_out = 39.2; clamp_y = mot_y0 + 9;
 shell_pts = [[-39.5,30],[39.5,30],[-29,134.5],[29,134.5]];
 face_pts  = [[-28,nose_y0+3],[28,nose_y0+3]];
-cap_pts   = [[-10,caster_y],[10,caster_y]];
+cap_pts   = [[-10,caster_y],[0,caster_y+11]];   // rev A1: no screw near the rear-right antenna (PCB X 45-61, Y 0-5)
 lid_pts   = [[-15.5,63],[15.5,63],[-15.5,124],[15.5,124]];
 blade_z = 12; blade_x = 31; blade_R = 14; blade_t = 3;

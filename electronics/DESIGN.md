@@ -1,4 +1,6 @@
-# M-Bot main board rev A: electronics design
+# M-Bot main board rev A1: electronics design
+
+> Rev A1 (decision E7): ESP32-C3-MINI-1 rotated 180° to (53.0, 8.3), antenna at the rear edge. The charger block moved to the front-right. The circuit is unchanged. Coordinates are in INTERFACE.md.
 
 Single source: `kicad/design.py` (parts, nets, LCSC numbers, placement). Everything else is generated from it
 (`kicad/run_all.sh`). Calculations: `calc/power_calc.py`, with its output in `calc/power_calc.out`. The numbers below come from that script.
@@ -84,7 +86,7 @@ Trace widths follow IPC-2221 (external layer, 1 oz): 1 A needs 0.30 mm for a 10 
 4. `widen()` grows every rail segment toward 0.8–1.0 mm as far as 0.2 mm clearance allows.
 5. `patch_route.py` then checks every net for completeness on its own (KiCad's anchor connectivity) and routes any leftover with a grid A* router. In the final run nothing was left over.
 
-Achieved widths are in `kicad/widen.log`. Width-weighted averages: VBUS 0.75, VBAT 0.72, VOUT 0.78, VSYS 0.75 mm (minimum 0.5 mm), 3V3 0.54 mm, motor nets 0.42–0.60 mm (minimum 0.4 mm, which is enough for 1.0 A). The 0.3 mm minimums on VBUS, VBAT and VOUT are pad necks under 1 mm long. Both layers carry a GND pour.
+Achieved widths are in `kicad/widen.log`. Rev A1 width-weighted averages: VBUS 0.61, VBAT 0.57, VOUT 0.81, VSYS 0.67 mm (minimum 0.5 mm), 3V3 0.51 mm, motor nets 0.40–0.74 mm (minimum 0.4 mm, which is enough for 1.0 A). In rev A1, pass 1 uses 0.5 mm rails and 0.25 mm 3V3. The 0.3 mm minimums on VBUS, VBAT and VOUT are pad necks under 1 mm long. Both layers carry a GND pour.
 
 | Part | Condition | Dissipation | ΔT / Tj |
 |---|---|---|---|
