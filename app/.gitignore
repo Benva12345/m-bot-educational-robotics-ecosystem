@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+public/curriculum.json
+android
+ios
+public/blockly-media

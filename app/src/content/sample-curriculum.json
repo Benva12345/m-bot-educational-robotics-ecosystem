@@ -1,0 +1,294 @@
+{
+ "version": 1,
+ "levels": [
+  {
+   "id": "L1",
+   "order": 1,
+   "title": "Getting Started",
+   "description": "Meet M-Bot, power it on safely, connect your phone and take your first drive.",
+   "xpToUnlock": 0,
+   "color": "#4CAF50",
+   "icon": "\ud83d\ude80"
+  },
+  {
+   "id": "L2",
+   "order": 2,
+   "title": "Understanding Movement",
+   "description": "Learn how two wheels turn the robot, how speed and time make distance.",
+   "xpToUnlock": 90,
+   "color": "#2196F3",
+   "icon": "\ud83d\udede"
+  }
+ ],
+ "activities": [
+  {
+   "id": "L1-A1",
+   "level": "L1",
+   "order": 1,
+   "type": "quiz",
+   "title": "Meet M-Bot",
+   "summary": "Learn the parts of your robot.",
+   "xp": 20,
+   "requires": [],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Hello, I'm M-Bot!\nI have **two wheels** (each with its own motor), **eyes** at the front (they measure distance), **two floor sensors** underneath that see lines, a **colour light**, a **buzzer** and a **button**.\n\nMy brain is a tiny computer called a *microcontroller*. My power comes from a rechargeable battery."
+    },
+    {
+     "kind": "text",
+     "md": "**Hands-on:** find each part on your robot. Where is the button? Which way is the front?"
+    },
+    {
+     "kind": "quiz",
+     "question": "What do the 'eyes' at the front measure?",
+     "options": [
+      "Colour",
+      "Distance",
+      "Temperature"
+     ],
+     "answer": 1
+    },
+    {
+     "kind": "quiz",
+     "question": "What gives M-Bot its power?",
+     "options": [
+      "A rechargeable battery",
+      "Solar panel",
+      "Wind"
+     ],
+     "answer": 0
+    }
+   ],
+   "completion": {
+    "kind": "quiz",
+    "minCorrect": 2
+   }
+  },
+  {
+   "id": "L1-A2",
+   "level": "L1",
+   "order": 2,
+   "type": "quiz",
+   "title": "Charge and power on safely",
+   "summary": "Charging rules and the first start.",
+   "xp": 20,
+   "requires": [
+    "L1-A1"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Power safely\n- **Charge only with a grown-up**, using the USB cable and a normal phone charger.\n- Never charge on a bed or sofa, and never leave it charging overnight alone.\n- If the battery gets hot, smells strange or swells, stop and tell an adult.\n- While USB is plugged in, the motors are switched off for safety."
+    },
+    {
+     "kind": "sensor",
+     "show": "battery",
+     "goal": "Check the battery bar in the app: you should see a percentage."
+    },
+    {
+     "kind": "quiz",
+     "question": "Who should be there when you charge M-Bot?",
+     "options": [
+      "Nobody",
+      "A grown-up",
+      "Only a friend"
+     ],
+     "answer": 1
+    },
+    {
+     "kind": "quiz",
+     "question": "Can the motors run while the USB cable is plugged in?",
+     "options": [
+      "Yes",
+      "No, they lock for safety"
+     ],
+     "answer": 1
+    }
+   ],
+   "completion": {
+    "kind": "quiz",
+    "minCorrect": 2
+   }
+  },
+  {
+   "id": "L1-A3",
+   "level": "L1",
+   "order": 3,
+   "type": "challenge",
+   "title": "Connect your phone",
+   "summary": "Pair the app with M-Bot using Bluetooth.",
+   "xp": 20,
+   "requires": [
+    "L1-A2"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Say hello with Bluetooth\n1. Switch M-Bot on.\n2. Turn on Bluetooth on your phone.\n3. Tap **Connect** in the app and choose your robot (`M-Bot-XXXX`).\n4. Tap **Identify**: M-Bot blinks white and chirps!"
+    },
+    {
+     "kind": "sensor",
+     "show": "battery",
+     "goal": "Connected! The app now shows live battery data from your robot."
+    }
+   ],
+   "completion": {
+    "kind": "sensor",
+    "goal": {
+     "show": "battery",
+     "connected": true
+    }
+   }
+  },
+  {
+   "id": "L1-A4",
+   "level": "L1",
+   "order": 4,
+   "type": "challenge",
+   "title": "First drive",
+   "summary": "Drive forward and make M-Bot stop.",
+   "xp": 30,
+   "requires": [
+    "L1-A3"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Your first drive\nPut M-Bot on the floor with 1 metre of free space in front. Push the joystick **forward**, then let go: M-Bot stops by itself.\n\n> Safety: keep fingers, hair and sleeves away from the wheels, and always put M-Bot on the floor or a big table, never near an edge."
+    },
+    {
+     "kind": "drive",
+     "goal": "Drive forward for at least 2 seconds, then stop.",
+     "check": {
+      "motorsRunMs": 2000
+     }
+    }
+   ],
+   "completion": {
+    "kind": "drive",
+    "check": {
+     "motorsRunMs": 2000
+    }
+   }
+  },
+  {
+   "id": "L1-A5",
+   "level": "L1",
+   "order": 5,
+   "type": "challenge",
+   "title": "Challenge: Name and Light Show",
+   "summary": "Rename your robot and run a light and sound show.",
+   "xp": 40,
+   "requires": [
+    "L1-A4"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Make it yours\nGive your robot a name in **Settings** (up to 12 letters). Then pick **three different colours** for the light and make it beep once."
+    },
+    {
+     "kind": "drive",
+     "goal": "Set the light to 3 different colours.",
+     "check": {
+      "ledColours": 3,
+      "beeps": 1
+     }
+    }
+   ],
+   "completion": {
+    "kind": "drive",
+    "check": {
+     "ledColours": 3,
+     "beeps": 1
+    }
+   },
+   "final": true
+  },
+  {
+   "id": "L2-A1",
+   "level": "L2",
+   "order": 1,
+   "type": "quiz",
+   "title": "Two wheels, one robot",
+   "summary": "Differential drive explained.",
+   "xp": 20,
+   "requires": [
+    "L1-A5"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Two motors = steering\nM-Bot has no steering wheel. If **both wheels spin forward**, it goes straight. If the **left is slower**, it curves left. If they spin in **opposite directions**, it spins on the spot!\n\nThis is called *differential drive* and many real robots, even vacuum cleaners, use it."
+    },
+    {
+     "kind": "quiz",
+     "question": "How does M-Bot turn left?",
+     "options": [
+      "Right wheel faster than left",
+      "Both wheels same speed",
+      "It has a steering wheel"
+     ],
+     "answer": 0
+    },
+    {
+     "kind": "quiz",
+     "question": "What happens if one wheel goes forward and the other backward?",
+     "options": [
+      "Goes straight",
+      "Spins on the spot",
+      "Stops"
+     ],
+     "answer": 1
+    }
+   ],
+   "completion": {
+    "kind": "quiz",
+    "minCorrect": 2
+   }
+  }
+ ],
+ "achievements": [
+  {
+   "id": "first-drive",
+   "title": "First Drive",
+   "description": "Complete your first drive.",
+   "icon": "\ud83d\ude97",
+   "rule": {
+    "kind": "activity",
+    "activity": "L1-A4"
+   }
+  },
+  {
+   "id": "connected",
+   "title": "Connected",
+   "description": "Pair your phone with M-Bot.",
+   "icon": "\ud83d\udcf6",
+   "rule": {
+    "kind": "activity",
+    "activity": "L1-A3"
+   }
+  },
+  {
+   "id": "level1-done",
+   "title": "Rookie",
+   "description": "Finish Level 1.",
+   "icon": "\ud83c\udf31",
+   "rule": {
+    "kind": "level",
+    "level": "L1"
+   }
+  },
+  {
+   "id": "xp-100",
+   "title": "100 XP",
+   "description": "Earn 100 XP.",
+   "icon": "\u2b50",
+   "rule": {
+    "kind": "xp",
+    "min": 100
+   }
+  }
+ ]
+}
