@@ -1,0 +1,1501 @@
+{
+ "version": 1,
+ "levels": [
+  {
+   "id": "L1",
+   "order": 1,
+   "title": "Getting Started",
+   "description": "Meet M-Bot, power it on safely, connect your phone and take your first drive.",
+   "xpToUnlock": 0,
+   "color": "#4CAF50",
+   "icon": "🚀"
+  },
+  {
+   "id": "L2",
+   "order": 2,
+   "title": "Understanding Movement",
+   "description": "Learn how two wheels turn the robot, how speed and time make distance.",
+   "xpToUnlock": 90,
+   "color": "#2196F3",
+   "icon": "🛞"
+  },
+  {
+   "id": "L3",
+   "order": 3,
+   "title": "Sensors",
+   "description": "Give M-Bot senses: eyes that measure distance and line sensors that see the floor.",
+   "xpToUnlock": 250,
+   "color": "#FF9800",
+   "icon": "👀"
+  },
+  {
+   "id": "L4",
+   "order": 4,
+   "title": "Programming with Blocks",
+   "description": "Stop driving by hand. Write programs that run by themselves.",
+   "xpToUnlock": 440,
+   "color": "#9C27B0",
+   "icon": "🧩"
+  },
+  {
+   "id": "L5",
+   "order": 5,
+   "title": "Autonomous Robotics",
+   "description": "Combine everything: M-Bot decides for itself.",
+   "xpToUnlock": 670,
+   "color": "#E91E63",
+   "icon": "🤖"
+  }
+ ],
+ "activities": [
+  {
+   "id": "L1-A1",
+   "level": "L1",
+   "order": 1,
+   "type": "quiz",
+   "title": "Meet M-Bot",
+   "summary": "Learn the parts of your robot.",
+   "xp": 20,
+   "requires": [],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Hello, I'm M-Bot!\nI have **two wheels** (each with its own motor), **eyes** at the front (they measure distance), **two floor sensors** underneath that see lines, a **colour light**, a **buzzer** and a **button**.\n\nMy brain is a tiny computer called a *microcontroller*. My power comes from a rechargeable battery."
+    },
+    {
+     "kind": "text",
+     "md": "**Hands-on:** find each part on your robot. Where is the button? Which way is the front?"
+    },
+    {
+     "kind": "quiz",
+     "question": "What do the 'eyes' at the front measure?",
+     "options": [
+      "Colour",
+      "Distance",
+      "Temperature"
+     ],
+     "answer": 1
+    },
+    {
+     "kind": "quiz",
+     "question": "What gives M-Bot its power?",
+     "options": [
+      "A rechargeable battery",
+      "Solar panel",
+      "Wind"
+     ],
+     "answer": 0
+    }
+   ],
+   "completion": {
+    "kind": "quiz",
+    "minCorrect": 2
+   }
+  },
+  {
+   "id": "L1-A2",
+   "level": "L1",
+   "order": 2,
+   "type": "quiz",
+   "title": "Charge and power on safely",
+   "summary": "Charging rules and the first start.",
+   "xp": 20,
+   "requires": [
+    "L1-A1"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Power safely\n- **Charge only with a grown-up**, using the USB cable and a normal phone charger.\n- Never charge on a bed or sofa, and never leave it charging overnight alone.\n- If the battery gets hot, smells strange or swells, stop and tell an adult.\n- While USB is plugged in, the motors are switched off for safety."
+    },
+    {
+     "kind": "sensor",
+     "show": "battery",
+     "goal": "Check the battery bar in the app: you should see a percentage."
+    },
+    {
+     "kind": "quiz",
+     "question": "Who should be there when you charge M-Bot?",
+     "options": [
+      "Nobody",
+      "A grown-up",
+      "Only a friend"
+     ],
+     "answer": 1
+    },
+    {
+     "kind": "quiz",
+     "question": "Can the motors run while the USB cable is plugged in?",
+     "options": [
+      "Yes",
+      "No, they lock for safety"
+     ],
+     "answer": 1
+    }
+   ],
+   "completion": {
+    "kind": "quiz",
+    "minCorrect": 2
+   }
+  },
+  {
+   "id": "L1-A3",
+   "level": "L1",
+   "order": 3,
+   "type": "challenge",
+   "title": "Connect your phone",
+   "summary": "Pair the app with M-Bot using Bluetooth.",
+   "xp": 20,
+   "requires": [
+    "L1-A2"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Say hello with Bluetooth\n1. Switch M-Bot on.\n2. Turn on Bluetooth on your phone.\n3. Tap **Connect** in the app and choose your robot (`M-Bot-XXXX`).\n4. Tap **Identify**: M-Bot blinks white and chirps!"
+    },
+    {
+     "kind": "sensor",
+     "show": "battery",
+     "goal": "Connected! The app now shows live battery data from your robot."
+    }
+   ],
+   "completion": {
+    "kind": "sensor",
+    "goal": {
+     "show": "battery",
+     "connected": true
+    }
+   }
+  },
+  {
+   "id": "L1-A4",
+   "level": "L1",
+   "order": 4,
+   "type": "challenge",
+   "title": "First drive",
+   "summary": "Drive forward and make M-Bot stop.",
+   "xp": 30,
+   "requires": [
+    "L1-A3"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Your first drive\nPut M-Bot on the floor with 1 metre of free space in front. Push the joystick **forward**, then let go: M-Bot stops by itself.\n\n> Safety: keep fingers, hair and sleeves away from the wheels, and always put M-Bot on the floor or a big table, never near an edge."
+    },
+    {
+     "kind": "drive",
+     "goal": "Drive forward for at least 2 seconds, then stop.",
+     "check": {
+      "motorsRunMs": 2000
+     }
+    }
+   ],
+   "completion": {
+    "kind": "drive",
+    "check": {
+     "motorsRunMs": 2000
+    }
+   }
+  },
+  {
+   "id": "L1-A5",
+   "level": "L1",
+   "order": 5,
+   "type": "challenge",
+   "title": "Challenge: Name and Light Show",
+   "summary": "Rename your robot and run a light and sound show.",
+   "xp": 40,
+   "requires": [
+    "L1-A4"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Make it yours\nGive your robot a name in **Settings** (up to 12 letters). Then pick **three different colours** for the light and make it beep once."
+    },
+    {
+     "kind": "drive",
+     "goal": "Set the light to 3 different colours.",
+     "check": {
+      "ledColours": 3,
+      "beeps": 1
+     }
+    }
+   ],
+   "completion": {
+    "kind": "drive",
+    "check": {
+     "ledColours": 3,
+     "beeps": 1
+    }
+   },
+   "final": true
+  },
+  {
+   "id": "L2-A1",
+   "level": "L2",
+   "order": 1,
+   "type": "quiz",
+   "title": "Two wheels, one robot",
+   "summary": "Differential drive explained.",
+   "xp": 20,
+   "requires": [
+    "L1-A5"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Two motors = steering\nM-Bot has no steering wheel. If **both wheels spin forward**, it goes straight. If the **left is slower**, it curves left. If they spin in **opposite directions**, it spins on the spot!\n\nThis is called *differential drive* and many real robots, even vacuum cleaners, use it."
+    },
+    {
+     "kind": "quiz",
+     "question": "How does M-Bot turn left?",
+     "options": [
+      "Right wheel faster than left",
+      "Both wheels same speed",
+      "It has a steering wheel"
+     ],
+     "answer": 0
+    },
+    {
+     "kind": "quiz",
+     "question": "What happens if one wheel goes forward and the other backward?",
+     "options": [
+      "Goes straight",
+      "Spins on the spot",
+      "Stops"
+     ],
+     "answer": 1
+    }
+   ],
+   "completion": {
+    "kind": "quiz",
+    "minCorrect": 2
+   }
+  },
+  {
+   "id": "L2-A2",
+   "level": "L2",
+   "order": 2,
+   "type": "challenge",
+   "title": "Drive a square",
+   "summary": "Straight lines and turns.",
+   "xp": 30,
+   "requires": [
+    "L2-A1"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Mark a square on the floor with tape, about 50 cm per side. Drive around it using forward and turn.\n\n> Safety: keep fingers, hair and sleeves away from the wheels, and always put M-Bot on the floor or a big table, never near an edge."
+    },
+    {
+     "kind": "drive",
+     "goal": "Make at least 4 separate turns and 4 straight runs.",
+     "check": {
+      "turns": 4,
+      "straightRuns": 4
+     }
+    }
+   ],
+   "completion": {
+    "kind": "drive",
+    "check": {
+     "turns": 4,
+     "straightRuns": 4
+    }
+   }
+  },
+  {
+   "id": "L2-A3",
+   "level": "L2",
+   "order": 3,
+   "type": "quiz",
+   "title": "Speed, time and distance",
+   "summary": "Why a longer drive goes further.",
+   "xp": 30,
+   "requires": [
+    "L2-A1"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Faster and longer = further\nDistance depends on **speed** and **time**. Drive for 1 second, then 2 seconds at the same speed: the second drive goes about twice as far. Motors are never *exactly* equal, so robots drift a little. That's normal, and engineers fix it with *trim* in Settings."
+    },
+    {
+     "kind": "quiz",
+     "question": "You drive twice as long at the same speed. The distance is...",
+     "options": [
+      "Half",
+      "About twice",
+      "The same"
+     ],
+     "answer": 1
+    },
+    {
+     "kind": "quiz",
+     "question": "Why might M-Bot drift to one side?",
+     "options": [
+      "The motors are not perfectly identical",
+      "The floor is hungry",
+      "Bluetooth is slow"
+     ],
+     "answer": 0
+    }
+   ],
+   "completion": {
+    "kind": "quiz",
+    "minCorrect": 2
+   }
+  },
+  {
+   "id": "L2-A4",
+   "level": "L2",
+   "order": 4,
+   "type": "challenge",
+   "title": "Trim your robot",
+   "summary": "Make M-Bot drive straight.",
+   "xp": 40,
+   "requires": [
+    "L2-A3"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Drive straight for 3 seconds. Does it curve? Adjust **trim** in Settings by a few percent and try again until it drives straight."
+    },
+    {
+     "kind": "drive",
+     "goal": "Drive straight for 3 seconds with the trim set.",
+     "check": {
+      "motorsRunMs": 3000,
+      "trimSet": true
+     }
+    }
+   ],
+   "completion": {
+    "kind": "drive",
+    "check": {
+     "motorsRunMs": 3000,
+     "trimSet": true
+    }
+   }
+  },
+  {
+   "id": "L2-A5",
+   "level": "L2",
+   "order": 5,
+   "type": "challenge",
+   "title": "Slow and careful",
+   "summary": "Control speed.",
+   "xp": 30,
+   "requires": [
+    "L2-A2"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Real robots must move slowly near people. Drive at **low speed** (under 40%) for 4 seconds, then at full speed for 2 seconds."
+    },
+    {
+     "kind": "drive",
+     "goal": "Run at under 40% speed for 4 s, then above 80% for 2 s.",
+     "check": {
+      "slowMs": 4000,
+      "fastMs": 2000
+     }
+    }
+   ],
+   "completion": {
+    "kind": "drive",
+    "check": {
+     "slowMs": 4000,
+     "fastMs": 2000
+    }
+   }
+  },
+  {
+   "id": "L2-A6",
+   "level": "L2",
+   "order": 6,
+   "type": "challenge",
+   "title": "Challenge: Figure Eight",
+   "summary": "Drive a figure 8 around two cups.",
+   "xp": 50,
+   "requires": [
+    "L2-A4",
+    "L2-A5"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Place two cups 40 cm apart. Drive a **figure eight** around them without touching either cup.\n\n> Safety: keep fingers, hair and sleeves away from the wheels, and always put M-Bot on the floor or a big table, never near an edge."
+    },
+    {
+     "kind": "drive",
+     "goal": "Left turn and right turn both used, at least 8 seconds of driving.",
+     "check": {
+      "turns": 4,
+      "leftAndRight": true,
+      "motorsRunMs": 8000
+     }
+    }
+   ],
+   "completion": {
+    "kind": "drive",
+    "check": {
+     "turns": 4,
+     "leftAndRight": true,
+     "motorsRunMs": 8000
+    }
+   },
+   "final": true
+  },
+  {
+   "id": "L3-A1",
+   "level": "L3",
+   "order": 1,
+   "type": "quiz",
+   "title": "The robot's eyes",
+   "summary": "How the ultrasonic sensor works.",
+   "xp": 20,
+   "requires": [
+    "L2-A6"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Sound that measures\nM-Bot's eyes send out a very high *ultrasonic* beep you can't hear, and listen for the echo. The longer the echo takes, the farther the object. Bats and dolphins do this too!\n\nSoft things (a pillow) give weak echoes. Hard flat things (a book) work best."
+    },
+    {
+     "kind": "quiz",
+     "question": "What does the distance sensor listen for?",
+     "options": [
+      "An echo",
+      "Colours",
+      "Smells"
+     ],
+     "answer": 0
+    },
+    {
+     "kind": "quiz",
+     "question": "Which object is easiest to measure?",
+     "options": [
+      "A fluffy pillow",
+      "A flat book"
+     ],
+     "answer": 1
+    }
+   ],
+   "completion": {
+    "kind": "quiz",
+    "minCorrect": 2
+   }
+  },
+  {
+   "id": "L3-A2",
+   "level": "L3",
+   "order": 2,
+   "type": "challenge",
+   "title": "Measure the world",
+   "summary": "Read distances in millimetres.",
+   "xp": 30,
+   "requires": [
+    "L3-A1"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Hold a book in front of M-Bot. The app shows the distance in **mm** (10 mm = 1 cm)."
+    },
+    {
+     "kind": "sensor",
+     "show": "distance",
+     "goal": "Move the book until the reading is between 100 and 200 mm."
+    }
+   ],
+   "completion": {
+    "kind": "sensor",
+    "goal": {
+     "show": "distance",
+     "betweenMm": [
+      100,
+      200
+     ]
+    }
+   }
+  },
+  {
+   "id": "L3-A3",
+   "level": "L3",
+   "order": 3,
+   "type": "challenge",
+   "title": "Stop before the wall",
+   "summary": "Drive and stop by hand near a wall.",
+   "xp": 40,
+   "requires": [
+    "L3-A2"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Drive toward a wall or box. Watch the distance on screen and stop **before** you touch it!\n\n> Safety: keep fingers, hair and sleeves away from the wheels, and always put M-Bot on the floor or a big table, never near an edge."
+    },
+    {
+     "kind": "drive",
+     "goal": "Stop with the distance between 50 and 150 mm.",
+     "check": {
+      "distanceBelowMm": 150,
+      "distanceAboveMm": 50,
+      "stopped": true
+     }
+    }
+   ],
+   "completion": {
+    "kind": "drive",
+    "check": {
+     "distanceBelowMm": 150,
+     "distanceAboveMm": 50,
+     "stopped": true
+    }
+   }
+  },
+  {
+   "id": "L3-A4",
+   "level": "L3",
+   "order": 4,
+   "type": "challenge",
+   "title": "Floor sensors",
+   "summary": "See light and dark lines.",
+   "xp": 40,
+   "requires": [
+    "L3-A1"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Eyes on the floor\nUnder M-Bot are two sensors that measure how much light bounces back. **White paper = high number, black tape = low number.**"
+    },
+    {
+     "kind": "sensor",
+     "show": "line",
+     "goal": "Slide M-Bot over black tape and see the left and right values drop below 1000."
+    }
+   ],
+   "completion": {
+    "kind": "sensor",
+    "goal": {
+     "show": "line",
+     "below": 1000,
+     "sides": "any"
+    }
+   }
+  },
+  {
+   "id": "L3-A5",
+   "level": "L3",
+   "order": 5,
+   "type": "quiz",
+   "title": "Sensors in real life",
+   "summary": "Test your sensor knowledge.",
+   "xp": 30,
+   "requires": [
+    "L3-A2",
+    "L3-A4"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Cars park themselves with distance sensors. Factory robots follow lines on the floor. Sensor values have **noise**: they jump a little, so programs use ranges instead of exact numbers."
+    },
+    {
+     "kind": "quiz",
+     "question": "Why do programs use ranges and not exact numbers?",
+     "options": [
+      "Sensor values jump around a little",
+      "Computers cannot count",
+      "It is shorter"
+     ],
+     "answer": 0
+    },
+    {
+     "kind": "quiz",
+     "question": "Black tape under a floor sensor gives a...",
+     "options": [
+      "Lower number than white",
+      "Higher number than white"
+     ],
+     "answer": 0
+    },
+    {
+     "kind": "quiz",
+     "question": "A reading of 0 mm means...",
+     "options": [
+      "No echo / out of range",
+      "Touching the wall"
+     ],
+     "answer": 0
+    }
+   ],
+   "completion": {
+    "kind": "quiz",
+    "minCorrect": 3
+   }
+  },
+  {
+   "id": "L3-A6",
+   "level": "L3",
+   "order": 6,
+   "type": "challenge",
+   "title": "Challenge: Park at 10 cm",
+   "summary": "Park exactly in front of an obstacle.",
+   "xp": 70,
+   "requires": [
+    "L3-A3",
+    "L3-A5"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Place a box. Drive up and park **between 80 and 120 mm** from it without touching. Then set the LED green when you are in the right spot.\n\n> Safety: keep fingers, hair and sleeves away from the wheels, and always put M-Bot on the floor or a big table, never near an edge."
+    },
+    {
+     "kind": "drive",
+     "goal": "Stop with distance 80-120 mm and LED green.",
+     "check": {
+      "distanceBelowMm": 120,
+      "distanceAboveMm": 80,
+      "stopped": true,
+      "ledColours": 1
+     }
+    }
+   ],
+   "completion": {
+    "kind": "drive",
+    "check": {
+     "distanceBelowMm": 120,
+     "distanceAboveMm": 80,
+     "stopped": true,
+     "ledColours": 1
+    }
+   },
+   "final": true
+  },
+  {
+   "id": "L4-A1",
+   "level": "L4",
+   "order": 1,
+   "type": "quiz",
+   "title": "What is a program?",
+   "summary": "Instructions in order.",
+   "xp": 20,
+   "requires": [
+    "L3-A6"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# A recipe for robots\nA *program* is a list of instructions the robot follows **in order**. Computers do exactly what you say, nothing more. We will use colourful **blocks** that snap together like LEGO."
+    },
+    {
+     "kind": "quiz",
+     "question": "A program is...",
+     "options": [
+      "A list of instructions in order",
+      "A kind of battery",
+      "A wheel"
+     ],
+     "answer": 0
+    },
+    {
+     "kind": "quiz",
+     "question": "Computers do exactly what you tell them.",
+     "options": [
+      "True",
+      "False"
+     ],
+     "answer": 0
+    }
+   ],
+   "completion": {
+    "kind": "quiz",
+    "minCorrect": 2
+   }
+  },
+  {
+   "id": "L4-A2",
+   "level": "L4",
+   "order": 2,
+   "type": "program",
+   "title": "Your first block program",
+   "summary": "Move, stop, beep.",
+   "xp": 30,
+   "requires": [
+    "L4-A1"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Snap blocks together: move forward 1 second, stop, beep. Press **Run**."
+    },
+    {
+     "kind": "program",
+     "toolbox": [
+      "mbot_move",
+      "mbot_stop",
+      "mbot_wait",
+      "mbot_beep"
+     ],
+     "goal": {
+      "text": "Drive forward, stop, and beep.",
+      "usesBlocks": [
+       "mbot_move",
+       "mbot_stop",
+       "mbot_beep"
+      ],
+      "ranWithoutError": true
+     }
+    }
+   ],
+   "completion": {
+    "kind": "program",
+    "goal": {
+     "usesBlocks": [
+      "mbot_move",
+      "mbot_stop",
+      "mbot_beep"
+     ],
+     "ranWithoutError": true
+    }
+   }
+  },
+  {
+   "id": "L4-A3",
+   "level": "L4",
+   "order": 3,
+   "type": "program",
+   "title": "Loops",
+   "summary": "Repeat without copying.",
+   "xp": 40,
+   "requires": [
+    "L4-A2"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Instead of copying blocks 4 times, use **repeat 4 times**. Make M-Bot drive a square with a loop. Programmers love short programs!"
+    },
+    {
+     "kind": "program",
+     "toolbox": [
+      "mbot_move",
+      "mbot_motors",
+      "mbot_stop",
+      "mbot_wait",
+      "mbot_led",
+      "mbot_beep",
+      "controls_repeat_ext",
+      "math_number"
+     ],
+     "goal": {
+      "text": "Drive a square using a repeat block.",
+      "usesBlocks": [
+       "controls_repeat_ext",
+       "mbot_move"
+      ],
+      "maxBlocks": 8,
+      "minTurns": 4,
+      "ranWithoutError": true
+     }
+    }
+   ],
+   "completion": {
+    "kind": "program",
+    "goal": {
+     "usesBlocks": [
+      "controls_repeat_ext",
+      "mbot_move"
+     ],
+     "maxBlocks": 8,
+     "minTurns": 4,
+     "ranWithoutError": true
+    }
+   }
+  },
+  {
+   "id": "L4-A4",
+   "level": "L4",
+   "order": 4,
+   "type": "program",
+   "title": "Light and sound show",
+   "summary": "Colours and tunes with programs.",
+   "xp": 40,
+   "requires": [
+    "L4-A2"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Make a show: change the light to 3 colours with beeps of different pitch (**hz**) in between. Use a loop to repeat it."
+    },
+    {
+     "kind": "program",
+     "toolbox": [
+      "mbot_move",
+      "mbot_motors",
+      "mbot_stop",
+      "mbot_wait",
+      "mbot_led",
+      "mbot_beep",
+      "controls_repeat_ext",
+      "math_number"
+     ],
+     "goal": {
+      "text": "3 colours, 2 different beep pitches, in a loop.",
+      "usesBlocks": [
+       "mbot_led",
+       "mbot_beep",
+       "controls_repeat_ext"
+      ],
+      "ledColours": 3,
+      "beepPitches": 2,
+      "ranWithoutError": true
+     }
+    }
+   ],
+   "completion": {
+    "kind": "program",
+    "goal": {
+     "usesBlocks": [
+      "mbot_led",
+      "mbot_beep",
+      "controls_repeat_ext"
+     ],
+     "ledColours": 3,
+     "beepPitches": 2,
+     "ranWithoutError": true
+    }
+   }
+  },
+  {
+   "id": "L4-A5",
+   "level": "L4",
+   "order": 5,
+   "type": "program",
+   "title": "Decisions with if",
+   "summary": "Make the program choose.",
+   "xp": 50,
+   "requires": [
+    "L4-A3"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# If this, then that\nUse **if** to let the robot decide: *if the distance is less than 200 mm, then stop and turn the light red, else drive on.*"
+    },
+    {
+     "kind": "program",
+     "toolbox": [
+      "mbot_move",
+      "mbot_motors",
+      "mbot_stop",
+      "mbot_wait",
+      "mbot_led",
+      "mbot_beep",
+      "controls_repeat_ext",
+      "math_number",
+      "mbot_distance",
+      "mbot_line_left",
+      "mbot_line_right",
+      "mbot_button",
+      "controls_whileUntil",
+      "controls_if",
+      "logic_compare",
+      "logic_boolean"
+     ],
+     "goal": {
+      "text": "If distance < 200, stop and make the LED red; otherwise drive forward. Place a wall 30 cm ahead.",
+      "usesBlocks": [
+       "controls_if",
+       "mbot_distance",
+       "logic_compare"
+      ],
+      "stopsBeforeMm": 150,
+      "ranWithoutError": true
+     }
+    }
+   ],
+   "completion": {
+    "kind": "program",
+    "goal": {
+     "usesBlocks": [
+      "controls_if",
+      "mbot_distance",
+      "logic_compare"
+     ],
+     "stopsBeforeMm": 150,
+     "ranWithoutError": true
+    }
+   }
+  },
+  {
+   "id": "L4-A6",
+   "level": "L4",
+   "order": 6,
+   "type": "challenge",
+   "title": "Challenge: Wall Stopper",
+   "summary": "A program that always stops before a wall.",
+   "xp": 70,
+   "requires": [
+    "L4-A4",
+    "L4-A5"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Write a program with a **while loop** that drives forward **until** the wall is closer than 150 mm, then stops and beeps. It must work from any starting distance! Test from 3 different places.\n\n> Safety: keep fingers, hair and sleeves away from the wheels, and always put M-Bot on the floor or a big table, never near an edge."
+    },
+    {
+     "kind": "program",
+     "toolbox": [
+      "mbot_move",
+      "mbot_motors",
+      "mbot_stop",
+      "mbot_wait",
+      "mbot_led",
+      "mbot_beep",
+      "controls_repeat_ext",
+      "math_number",
+      "mbot_distance",
+      "mbot_line_left",
+      "mbot_line_right",
+      "mbot_button",
+      "controls_whileUntil",
+      "controls_if",
+      "logic_compare",
+      "logic_boolean"
+     ],
+     "goal": {
+      "text": "Robot stops 50-150 mm before the wall, then beeps.",
+      "usesBlocks": [
+       "controls_whileUntil",
+       "mbot_distance",
+       "mbot_stop",
+       "mbot_beep"
+      ],
+      "stopsBeforeMm": 150,
+      "minStopMm": 50,
+      "tests": 3,
+      "ranWithoutError": true
+     }
+    }
+   ],
+   "completion": {
+    "kind": "program",
+    "goal": {
+     "usesBlocks": [
+      "controls_whileUntil",
+      "mbot_distance",
+      "mbot_stop",
+      "mbot_beep"
+     ],
+     "stopsBeforeMm": 150,
+     "minStopMm": 50,
+     "tests": 3,
+     "ranWithoutError": true
+    }
+   },
+   "final": true
+  },
+  {
+   "id": "L5-A1",
+   "level": "L5",
+   "order": 1,
+   "type": "quiz",
+   "title": "What is autonomy?",
+   "summary": "Robots that decide alone.",
+   "xp": 20,
+   "requires": [
+    "L4-A6"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Sense, think, act\nAn *autonomous* robot repeats three steps over and over: **sense** the world, **think** (decide), **act**. Self-driving cars, robot lawn mowers and Mars rovers all do this."
+    },
+    {
+     "kind": "quiz",
+     "question": "The three steps of a robot are...",
+     "options": [
+      "Sense, think, act",
+      "Eat, sleep, play",
+      "Start, jump, end"
+     ],
+     "answer": 0
+    },
+    {
+     "kind": "quiz",
+     "question": "A robot lawn mower is...",
+     "options": [
+      "Autonomous",
+      "Always remote controlled"
+     ],
+     "answer": 0
+    }
+   ],
+   "completion": {
+    "kind": "quiz",
+    "minCorrect": 2
+   }
+  },
+  {
+   "id": "L5-A2",
+   "level": "L5",
+   "order": 2,
+   "type": "program",
+   "title": "Bump and turn",
+   "summary": "Avoid obstacles forever.",
+   "xp": 50,
+   "requires": [
+    "L5-A1"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Make a program that drives forward; when something is closer than 150 mm, **back up and turn**, then carry on. Wrap everything in a loop that repeats."
+    },
+    {
+     "kind": "program",
+     "toolbox": [
+      "mbot_move",
+      "mbot_motors",
+      "mbot_stop",
+      "mbot_wait",
+      "mbot_led",
+      "mbot_beep",
+      "controls_repeat_ext",
+      "math_number",
+      "mbot_distance",
+      "mbot_line_left",
+      "mbot_line_right",
+      "mbot_button",
+      "controls_whileUntil",
+      "controls_if",
+      "logic_compare",
+      "logic_boolean"
+     ],
+     "goal": {
+      "text": "Drive for 20 seconds in a box area without touching walls.",
+      "usesBlocks": [
+       "controls_whileUntil",
+       "controls_if",
+       "mbot_distance",
+       "mbot_move"
+      ],
+      "runSeconds": 20,
+      "maxCollisions": 0,
+      "minDistanceMm": 60,
+      "ranWithoutError": true
+     }
+    }
+   ],
+   "completion": {
+    "kind": "program",
+    "goal": {
+     "usesBlocks": [
+      "controls_whileUntil",
+      "controls_if",
+      "mbot_distance",
+      "mbot_move"
+     ],
+     "runSeconds": 20,
+     "minDistanceMm": 60,
+     "ranWithoutError": true
+    }
+   }
+  },
+  {
+   "id": "L5-A3",
+   "level": "L5",
+   "order": 3,
+   "type": "program",
+   "title": "Follow the line",
+   "summary": "Use the floor sensors to track a black line.",
+   "xp": 60,
+   "requires": [
+    "L5-A1"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Stick a 2 cm wide black tape line (a gentle curve) on white paper. If the **left** sensor sees black, steer left; if the **right** sees black, steer right; otherwise go straight. Use small, slow moves."
+    },
+    {
+     "kind": "program",
+     "toolbox": [
+      "mbot_move",
+      "mbot_motors",
+      "mbot_stop",
+      "mbot_wait",
+      "mbot_led",
+      "mbot_beep",
+      "controls_repeat_ext",
+      "math_number",
+      "mbot_distance",
+      "mbot_line_left",
+      "mbot_line_right",
+      "mbot_button",
+      "controls_whileUntil",
+      "controls_if",
+      "logic_compare",
+      "logic_boolean"
+     ],
+     "goal": {
+      "text": "Follow a 1 m tape line and stay on it.",
+      "usesBlocks": [
+       "mbot_line_left",
+       "mbot_line_right",
+       "controls_if"
+      ],
+      "lineLengthCm": 100,
+      "ranWithoutError": true
+     }
+    }
+   ],
+   "completion": {
+    "kind": "program",
+    "goal": {
+     "usesBlocks": [
+      "mbot_line_left",
+      "mbot_line_right",
+      "controls_if"
+     ],
+     "followLineMs": 10000,
+     "ranWithoutError": true
+    }
+   }
+  },
+  {
+   "id": "L5-A4",
+   "level": "L5",
+   "order": 4,
+   "type": "program",
+   "title": "Button controls",
+   "summary": "Start and stop with the robot's button.",
+   "xp": 50,
+   "requires": [
+    "L5-A2"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Real robots have a **start button**. Wait until the button is pressed, then run your obstacle-avoiding program; stop when pressed again."
+    },
+    {
+     "kind": "program",
+     "toolbox": [
+      "mbot_move",
+      "mbot_motors",
+      "mbot_stop",
+      "mbot_wait",
+      "mbot_led",
+      "mbot_beep",
+      "controls_repeat_ext",
+      "math_number",
+      "mbot_distance",
+      "mbot_line_left",
+      "mbot_line_right",
+      "mbot_button",
+      "controls_whileUntil",
+      "controls_if",
+      "logic_compare",
+      "logic_boolean"
+     ],
+     "goal": {
+      "text": "Wait for button press before moving.",
+      "usesBlocks": [
+       "mbot_button",
+       "controls_whileUntil"
+      ],
+      "startsOnButton": true,
+      "ranWithoutError": true
+     }
+    }
+   ],
+   "completion": {
+    "kind": "program",
+    "goal": {
+     "usesBlocks": [
+      "mbot_button",
+      "controls_whileUntil"
+     ],
+     "startsOnButton": true,
+     "ranWithoutError": true
+    }
+   }
+  },
+  {
+   "id": "L5-A5",
+   "level": "L5",
+   "order": 5,
+   "type": "challenge",
+   "title": "Final Challenge: Rescue Mission",
+   "summary": "Follow a line, stop at an obstacle, signal victory.",
+   "xp": 100,
+   "requires": [
+    "L5-A3",
+    "L5-A4"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Rescue mission!\nBuild a track: a black line ending at a 'victim' (a box). Write **one program** that: waits for the button, follows the line, stops 50-120 mm before the box, flashes green and plays a happy tune. Congratulations, robotics engineer!\n\n> Safety: keep fingers, hair and sleeves away from the wheels, and always put M-Bot on the floor or a big table, never near an edge."
+    },
+    {
+     "kind": "program",
+     "toolbox": [
+      "mbot_move",
+      "mbot_motors",
+      "mbot_stop",
+      "mbot_wait",
+      "mbot_led",
+      "mbot_beep",
+      "controls_repeat_ext",
+      "math_number",
+      "mbot_distance",
+      "mbot_line_left",
+      "mbot_line_right",
+      "mbot_button",
+      "controls_whileUntil",
+      "controls_if",
+      "logic_compare",
+      "logic_boolean"
+     ],
+     "goal": {
+      "text": "Button start, follow line, stop 50-120 mm from box, green LED and beep.",
+      "usesBlocks": [
+       "mbot_button",
+       "mbot_line_left",
+       "mbot_line_right",
+       "mbot_distance",
+       "mbot_led",
+       "mbot_beep",
+       "controls_whileUntil",
+       "controls_if"
+      ],
+      "stopsBeforeMm": 120,
+      "minStopMm": 50,
+      "startsOnButton": true,
+      "ranWithoutError": true
+     }
+    }
+   ],
+   "completion": {
+    "kind": "program",
+    "goal": {
+     "usesBlocks": [
+      "mbot_button",
+      "mbot_line_left",
+      "mbot_line_right",
+      "mbot_distance",
+      "mbot_led",
+      "mbot_beep"
+     ],
+     "stopsBeforeMm": 120,
+     "minStopMm": 50,
+     "startsOnButton": true,
+     "ranWithoutError": true
+    }
+   },
+   "final": true
+  }
+ ],
+ "achievements": [
+  {
+   "id": "first-drive",
+   "title": "First Drive",
+   "description": "Complete your first drive.",
+   "icon": "🚗",
+   "rule": {
+    "kind": "activity",
+    "activity": "L1-A4"
+   }
+  },
+  {
+   "id": "connected",
+   "title": "Connected",
+   "description": "Pair your phone with M-Bot.",
+   "icon": "📶",
+   "rule": {
+    "kind": "activity",
+    "activity": "L1-A3"
+   }
+  },
+  {
+   "id": "level1-done",
+   "title": "Rookie",
+   "description": "Finish Level 1.",
+   "icon": "🌱",
+   "rule": {
+    "kind": "level",
+    "level": "L1"
+   }
+  },
+  {
+   "id": "square-driver",
+   "title": "Square Driver",
+   "description": "Drive a square.",
+   "icon": "⬛",
+   "rule": {
+    "kind": "activity",
+    "activity": "L2-A2"
+   }
+  },
+  {
+   "id": "level2-done",
+   "title": "Driver",
+   "description": "Finish Level 2.",
+   "icon": "🛞",
+   "rule": {
+    "kind": "level",
+    "level": "L2"
+   }
+  },
+  {
+   "id": "sharp-eyes",
+   "title": "Sharp Eyes",
+   "description": "Measure your first distance.",
+   "icon": "👀",
+   "rule": {
+    "kind": "activity",
+    "activity": "L3-A2"
+   }
+  },
+  {
+   "id": "safe-stop",
+   "title": "Safe Stop",
+   "description": "Stop before the wall by hand.",
+   "icon": "🛑",
+   "rule": {
+    "kind": "activity",
+    "activity": "L3-A3"
+   }
+  },
+  {
+   "id": "level3-done",
+   "title": "Sensor Scout",
+   "description": "Finish Level 3.",
+   "icon": "📡",
+   "rule": {
+    "kind": "level",
+    "level": "L3"
+   }
+  },
+  {
+   "id": "first-program",
+   "title": "Coder",
+   "description": "Run your first block program.",
+   "icon": "🧩",
+   "rule": {
+    "kind": "activity",
+    "activity": "L4-A2"
+   }
+  },
+  {
+   "id": "loop-master",
+   "title": "Loop Master",
+   "description": "Use a loop in a program.",
+   "icon": "🔁",
+   "rule": {
+    "kind": "activity",
+    "activity": "L4-A3"
+   }
+  },
+  {
+   "id": "wall-stopper",
+   "title": "Wall Stopper",
+   "description": "Write a program that stops before a wall.",
+   "icon": "🧱",
+   "rule": {
+    "kind": "activity",
+    "activity": "L4-A6"
+   }
+  },
+  {
+   "id": "level4-done",
+   "title": "Programmer",
+   "description": "Finish Level 4.",
+   "icon": "💻",
+   "rule": {
+    "kind": "level",
+    "level": "L4"
+   }
+  },
+  {
+   "id": "line-follower",
+   "title": "Line Follower",
+   "description": "Follow a line.",
+   "icon": "〰️",
+   "rule": {
+    "kind": "activity",
+    "activity": "L5-A3"
+   }
+  },
+  {
+   "id": "level5-done",
+   "title": "Robotics Engineer",
+   "description": "Finish Level 5.",
+   "icon": "🏆",
+   "rule": {
+    "kind": "level",
+    "level": "L5"
+   }
+  },
+  {
+   "id": "xp-100",
+   "title": "100 XP",
+   "description": "Earn 100 XP.",
+   "icon": "⭐",
+   "rule": {
+    "kind": "xp",
+    "min": 100
+   }
+  },
+  {
+   "id": "xp-500",
+   "title": "500 XP",
+   "description": "Earn 500 XP.",
+   "icon": "🌟",
+   "rule": {
+    "kind": "xp",
+    "min": 500
+   }
+  },
+  {
+   "id": "challenger",
+   "title": "Challenger",
+   "description": "Complete 3 challenges.",
+   "icon": "🎯",
+   "rule": {
+    "kind": "count",
+    "of": "activities",
+    "activityType": "challenge",
+    "min": 3
+   }
+  },
+  {
+   "id": "quiz-whiz",
+   "title": "Quiz Whiz",
+   "description": "Complete 5 quiz activities.",
+   "icon": "🧠",
+   "rule": {
+    "kind": "count",
+    "of": "activities",
+    "completionKind": "quiz",
+    "min": 5
+   }
+  }
+ ]
+}

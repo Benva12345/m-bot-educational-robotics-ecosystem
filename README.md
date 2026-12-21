@@ -1,1 +1,18 @@
-# m-bot-educational-robotics-ecosystem
+# M-Bot — Educational Robotics Ecosystem (Gen 1)
+
+A 3D-printed, BLE-controlled tractor robot for children aged 8–14, with a cross-platform app, Blockly programming, child-safe accounts and cloud progress sync.
+
+Start with **[SPEC.md](SPEC.md)**, the single source of truth for interfaces, and **[docs/DECISIONS.md](docs/DECISIONS.md)**, which explains why each technology was chosen.
+
+| Folder | Contents |
+|---|---|
+| `mechanical/` | Parametric OpenSCAD sources, STL files, renders, printing and assembly guide |
+| `electronics/` | KiCad project, Gerbers, BOM, design calculations, compatibility audit |
+| `firmware/` | ESP32-C3 firmware (Arduino + NimBLE), host tests, BLE QC test tool |
+| `app/` | React/TypeScript PWA + Capacitor (Android/iOS), Blockly, demo mode |
+| `backend/` | Supabase migrations (schema + RLS + RPCs), Edge Functions, setup guide |
+| `content/` | Curriculum JSON (levels, activities, achievements) + validator |
+| `business/` | Price research, cost model, business plan |
+| `docs/` | Decisions, safety and EU compliance, manufacturing and QC, integration report |
+
+Every folder has a `STATUS.md` listing what is done, what has been verified, and what is still open.

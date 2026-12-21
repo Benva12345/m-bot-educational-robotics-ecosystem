@@ -1,0 +1,11 @@
+# Content status
+- DONE: curriculum.json (5 levels, 28 activities, 18 achievements, 1090 XP), validate.py (passes), CURRICULUM.md.
+- Schema notes (SPEC 6 extension, app must handle):
+  - Activity `type` is one of lesson|challenge|quiz|program. Pure-quiz activities use `quiz`; drive/sensor tasks and finals use `challenge`. Extra field `final: true` marks each level's final challenge.
+  - Level unlock: xpToUnlock plus previous level's final challenge complete (first activity of each level requires previous final).
+  - Achievement rules: `activity {activity}`, `level {level}`, `xp {min}`, `count {of:"activities", activityType?, completionKind?, min}`.
+- CRITERIA (keys the app must evaluate):
+  - drive.check: `motorsRunMs` (total ms motors on), `distanceBelowMm`/`distanceAboveMm` (latest telemetry dist, 0 = no echo, not valid), `stopped` (motors off), `turns`, `straightRuns`, `leftAndRight`, `ledColours` (distinct colours sent), `beeps`, `trimSet` (C trimL/trimR sent), `slowMs` (<40% power), `fastMs` (>80%).
+  - sensor.goal: `{show, below|betweenMm|connected, sides}`.
+  - program.goal: `usesBlocks`, `maxBlocks`, `minTurns`, `ledColours`, `beepPitches`, `stopsBeforeMm`, `minStopMm`, `tests`, `runSeconds`, `minDistanceMm`, `followLineMs`, `startsOnButton`, `ranWithoutError`. Only keys present are checked. `lineLengthCm`, `maxCollisions` in step goals are informational text hints.
+- Open: image steps not used yet (no assets); content is English only.
