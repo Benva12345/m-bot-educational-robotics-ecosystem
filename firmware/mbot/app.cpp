@@ -110,6 +110,7 @@ void setup() {
 
   motors::begin();                          // outputs low first: motors off
   sensors::begin();
+  power::begin();                           // PGOOD_N input (GPIO20)
   power::bootBatteryGate();                 // empty cell and no USB -> straight back to deep sleep
   led::begin();
   piezo::begin();

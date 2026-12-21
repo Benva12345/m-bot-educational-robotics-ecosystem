@@ -27,7 +27,7 @@ arduino-cli lib install "NimBLE-Arduino@2.6.1"     # must be 2.x (3.x-dev API di
 arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc,FlashSize=4M,PartitionScheme=default,FlashMode=dio \
   --build-property "compiler.cpp.extra_flags=-DCONFIG_BT_NIMBLE_MAX_CONNECTIONS=1" mbot
 ```
-`CDCOnBoot=cdc` is mandatory (the build `#error`s otherwise): UART0 pins GPIO20/21 are the expansion header and ultrasonic TRIG, so `Serial` must be the native USB port.
+`CDCOnBoot=cdc` is mandatory (the build `#error`s otherwise): UART0 pins GPIO20/21 are the charger PGOOD input and ultrasonic TRIG, so `Serial` must be the native USB port.
 
 ### PlatformIO
 ```sh

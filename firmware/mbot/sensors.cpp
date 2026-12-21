@@ -30,8 +30,10 @@ int rawBatteryMv() {
 void update(uint32_t now) {
   if (lastMs && now - lastMs < 20) return;
   lastMs = now ? now : 1;
-  lineLv = avgRaw(PIN_LINE_L, 4);
-  lineRv = avgRaw(PIN_LINE_R, 4);
+  // PCB rev A: 10k/33k divider (x0.767) keeps AO <= 2.53 V in the linear ADC range.
+  // Rescale x43/33 so the protocol keeps reporting 0..4095 for 0..3.3 V at the sensor.
+  lineLv = min(4095, avgRaw(PIN_LINE_L, 4) * 43 / 33);
+  lineRv = min(4095, avgRaw(PIN_LINE_R, 4) * 43 / 33);
   battery.update(now, rawBatteryMv());
 }
 

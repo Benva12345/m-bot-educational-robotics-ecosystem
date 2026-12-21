@@ -10,10 +10,10 @@ USD_EUR = 0.92             # ESTIMATE exchange rate - update
 GBP_EUR = 1.15
 BATCH_SIZES = [5, 50, 500]
 BASE_BATCH = 5
-PLA_G, TPU_G = 250, 15     # grams per robot until mechanical gives numbers
+PLA_G, TPU_G = 237, 20     # mechanical/PRINTING.md: PETG 138 + PLA+ 99 (priced as PLA), TPU 20 (PrusaSlicer)
 SCRAP = 0.10               # failed-print allowance
 PLA_EUR_KG, TPU_EUR_KG = 19.99, 33.99     # incl VAT (aio.lv listings)
-PRINT_HOURS, MACHINE_EUR_H = 14, 0.12     # ESTIMATE: energy + wear per print-hour
+PRINT_HOURS, MACHINE_EUR_H = 28, 0.12     # ESTIMATE: energy + wear per print-hour
 SPARE_PCT = 0.05           # spare-parts allowance on purchased parts
 INCLUDE_USB_CABLE = False
 USB_CABLE_EUR = 1.50       # ESTIMATE
@@ -31,30 +31,30 @@ XH_CABLE_EUR = 0.78        # per cable; cables per robot: 2 motor + 1 batt? (bat
 XH_CABLES = 6
 PARTS_ATTRITION = 0.05     # JLC parts overage/lost during assembly
 JLC_SETUP, JLC_STENCIL, JLC_FEEDER = 8.18, 1.53, 3.07      # USD, Economic PCBA (verified)
-JLC_JOINT_SMT, JLC_JOINT_THT, JLC_HAND = 0.0016, 0.0164, 3.58
-SMT_JOINTS, THT_JOINTS = 160, 30                            # ESTIMATE
+JLC_JOINT_SMT, JLC_JOINT_THT, JLC_HAND = 0.0016, 0.0164, 0.0   # THT hand-soldered in-house (E6)
+SMT_JOINTS, THT_JOINTS = 160, 0                             # ESTIMATE
 PCB_BARE_USD = {5: 2.0, 50: 12.0, 500: 90.0}                # ESTIMATE (5 pcs ~$2, larger quotes extrapolated)
 SHIP_USD = {5: 22.0, 50: 45.0, 500: 180.0}                  # ESTIMATE express shipping to EU
 DISBURSE_EUR, CUSTOMS_FLAT_EUR = 12.0, 3.0                  # ESTIMATE, per parcel
 VOLUME_FACTOR = {5: 1.00, 50: 0.88, 500: 0.75}              # ESTIMATE price-break on purchased parts/modules
 DATE = "2026-12-21"
 
-# per-board PCBA BOM: (name, category, qty, unit USD, extended?)  (prices.csv)
-BOM = [
- ("ESP32-C3-MINI-1-N4", "Microcontroller", 1, 3.02, True),
- ("DRV8833PWPR", "Motor driver", 1, 0.65, True),
- ("BQ24075RGTR", "Charging system", 1, 0.89, True),
- ("USB-C receptacle", "Charging system", 1, 0.175, True),
- ("P-MOSFET x2 (rev. polarity + load switch)", "Charging system", 2, 0.10, True),
- ("NTC, TVS, charger passives (share of passives)", "Charging system", 1, 0.15, False),
- ("AP2112K-3.3 LDO", "Other", 1, 0.12, True),
- ("WS2812B-2020 LED", "Other", 1, 0.15, True),
- ("Slide switch", "Other", 1, 0.12, True),
- ("Tactile switch", "Other", 1, 0.05, True),
- ("Piezo", "Other", 1, 0.25, True),
- ("Other passives / LEDs (~45)", "Other", 1, 0.40, False),
- ("JST XH headers x8", "Connectors", 8, 0.10, True),
-]
+# per-board PCBA BOM, loaded from the electronics team's BOM (electronics/BOM.csv, live JLC prices).
+# (name, category, qty, unit USD, extended-feeder fee?) ; THT parts are hand-soldered in-house (DECISIONS E6).
+import csv as _csv
+def _cat(ref):
+    r = ref.split(",")[0]
+    if r == "U1": return "Microcontroller"
+    if r in ("U4",) or r.startswith("RS") or r == "R19": return "Motor driver"
+    if r in ("U2", "J1", "U5", "Q1", "Q2", "R1", "R3", "R4", "R5", "D2"): return "Charging system"
+    if r.startswith("J"): return "Connectors"
+    return "Other"
+BOM = []
+_bom_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "electronics", "BOM.csv")
+for _r in _csv.DictReader(open(_bom_path)):
+    if not _r.get("assembly") or _r["assembly"].startswith(("off-board", "do not")): continue
+    BOM.append((_r["value"], _cat(_r["ref"]), 1, float(_r["ext_price_usd"] or 0),
+                _r["assembly"] == "JLC SMT" and _r["jlc_library"] == "extended"))
 
 def to_eur_gross(usd):             # LCSC USD ex-VAT -> EUR (VAT added at import)
     return usd * USD_EUR

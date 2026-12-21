@@ -9,22 +9,13 @@
 #include "driver/usb_serial_jtag.h"
 
 // ---------------------------------------------------------------------------------------------
-// isUsbPowerPresent(): HEURISTIC, because the charger's PGOOD/CHG pins only drive LEDs (no GPIO).
-//
-//  (1) VSYS level. The battery divider sits on VSYS (after the power switch). With the slide switch
-//      ON and USB connected, the power-path charger regulates VSYS to ~4.4 V or more, while a
-//      Li-ion cell alone can never exceed 4.2 V. BatteryMonitor::externalPowerByVsys() = VSYS
-//      > 4.30 V for 300 ms (released < 4.25 V). Works with a dumb wall charger.
-//  (2) USB-Serial-JTAG SOF frames seen (a PC/host is connected) -> true as well, so a unit
-//      plugged into a computer is also treated as "USB present".
-//  Not detected: USB connected while the slide switch is OFF (the MCU is not powered then
-//  anyway, so nothing can drive the motors).
-//
-// TODO(electronics): if a GPIO can be freed, route the charger's PGOOD there and replace this
-//  function body with a digitalRead (keep the signature). Record the pin in SPEC.md section 3.
+// isUsbPowerPresent(): PCB rev A routes the BQ24075 PGOOD (active low) to GPIO20, so this is a
+//  direct read. The old heuristics are kept as a fallback (VSYS > 4.30 V for 300 ms, or a USB host
+//  seen) in case PGOOD is not fitted on a hand-built board.
 // ---------------------------------------------------------------------------------------------
 bool isUsbPowerPresent() {
-  return sensors::battery.externalPowerByVsys() || usb_serial_jtag_is_connected();
+  return digitalRead(PIN_PGOOD_N) == LOW
+      || sensors::battery.externalPowerByVsys() || usb_serial_jtag_is_connected();
 }
 
 namespace power {
@@ -39,7 +30,7 @@ void startWatchdog() {
 }
 void feedWatchdog() { esp_task_wdt_reset(); }
 
-void begin() {}
+void begin() { pinMode(PIN_PGOOD_N, INPUT); }   // external 10k pull-up on PCB
 
 void deepSleep() {
   motors::coast();

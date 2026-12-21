@@ -6,7 +6,7 @@
 #define MBOT_HW_REV     "A"      // TODO(electronics): set to the real PCB revision string
 
 #if !defined(ARDUINO_USB_CDC_ON_BOOT) || !ARDUINO_USB_CDC_ON_BOOT
-#error "Build with USB CDC On Boot = Enabled: GPIO20/21 (UART0) are expansion / ultrasonic TRIG, Serial must be the native USB port."
+#error "Build with USB CDC On Boot = Enabled: GPIO20/21 (UART0) are charger PGOOD / ultrasonic TRIG, Serial must be the native USB port."
 #endif
 
 // ---- Pins (ESP32-C3-MINI-1) -------------------------------------------------
@@ -20,7 +20,7 @@ constexpr int PIN_BIN1 = 7, PIN_BIN2 = 10;   // motor R
 constexpr int PIN_PIEZO = 2;    // strapping, external pull-up
 constexpr int PIN_RGB   = 8;    // strapping, external pull-up (WS2812B-2020)
 constexpr int PIN_BUTTON = 9;   // strapping (low at reset = ROM download mode), active low
-// GPIO20 = expansion header (U0RXD), unused in v1.
+constexpr int PIN_PGOOD_N = 20; // BQ24075 PGOOD, open-drain, 10k pull-up: LOW = USB input power good (PCB rev A, DECISIONS E3)
 
 // ---- Motors -------------------------------------------------------------------
 constexpr uint32_t kPwmHz = 20000;       // above hearing range

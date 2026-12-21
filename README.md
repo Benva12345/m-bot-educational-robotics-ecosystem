@@ -16,3 +16,12 @@ Start with **[SPEC.md](SPEC.md)**, the single source of truth for interfaces, an
 | `docs/` | Decisions, safety and EU compliance, manufacturing and QC, integration report |
 
 Every folder has a `STATUS.md` listing what is done, what has been verified, and what is still open.
+
+## Current status (Gen 1, rev 0 / PCB rev A)
+Everything is designed, but no physical prototype has been built yet. **[docs/INTEGRATION.md](docs/INTEGRATION.md)** lists what was verified with tools, what still needs hardware, and the ranked open issues. Two must be decided before ordering PCBs: antenna clearance, and how the €40 target is reached.
+
+Try the app right away in demo mode (simulated robot, local progress):
+
+```bash
+cd app && npm install && npm run dev
+```

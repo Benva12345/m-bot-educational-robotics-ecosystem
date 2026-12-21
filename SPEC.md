@@ -1,6 +1,6 @@
 # M-Bot — Central Project Specification (single source of truth)
 
-Version: 0.1 (2026-12-21). Every sub-team reads this first. **Do not change an interface defined here without recording it in `docs/DECISIONS.md` and flagging it to the integrator.**
+Version: 0.2 (2026-12-21). v0.2 adopts PCB rev A changes (electronics/INTERFACE.md §4, DECISIONS E1–E6). Every sub-team reads this first. **Do not change an interface defined here without recording it in `docs/DECISIONS.md` and flagging it to the integrator.**
 
 ## 0. Product summary
 - Educational differential-drive robot, "tractor / bulldozer" look, ages **8–14** (adult supervision for assembly and charging). Not for children under 3 (small parts).
@@ -13,7 +13,7 @@ Version: 0.1 (2026-12-21). Every sub-team reads this first. **Do not change an i
 | MCU | **ESP32-C3-MINI-1-N4** module (pre-certified RF module → simplifies RED; Wi-Fi + BLE 5; native USB; RISC-V; ~€2) on custom PCB, SMD assembled by JLCPCB (PCBA) |
 | Link | **BLE only in v1** (Nordic UART Service style). Phone keeps its internet for cloud sync; no Wi-Fi setup for kids/schools. Wi-Fi reserved for future OTA. |
 | Battery | **1× 18650 protected Li-ion** (built-in PCM, button-top, ≥2500 mAh, steel can), in a holder inside a **screw-secured** compartment. |
-| Charging | On-board USB-C (5 V) charger IC with NTC input, input OVP, safety timer, charge-status LED; ~0.5C (≤1 A) charge. Electronics team selects exact IC (candidates: TI BQ24075/BQ24072 power-path; check JLC stock). Motors are disabled by firmware while USB power is present. |
+| Charging | **TI BQ24075** power-path charger, USB-C 5 V, 28 V input OVP, NTC (0.5–50 °C window), 6.8 h safety timer, ICHG 0.89 A; robot load on charger OUT. Motors disabled by firmware while USB power is present. |
 | Power path | Battery → reverse-polarity P-MOSFET → load switch (P-MOSFET) controlled by small slide switch → VSYS (3.0–4.2 V). VSYS → DRV8833 VM (motors) and → LDO 3.3 V (≥500 mA, low dropout, e.g. RT9080/ME6211/AP2112 class). |
 | Motor driver | **TI DRV8833** (2.7–10.8 V, 1.5 A RMS/bridge). nSLEEP pulled up (10 k) to 3V3. Current-sense pins to GND (or sense resistors if team justifies). |
 | Motors | 2× **TT yellow gear motor 1:48, 3–6 V**, double-D shaft (ubiquitous, cheap, replaceable). |
@@ -29,9 +29,10 @@ Version: 0.1 (2026-12-21). Every sub-team reads this first. **Do not change an i
 ## 2. PCB mechanical interface (fixed — mechanical team designs around this)
 - Board **70 mm (X, left→right) × 50 mm (Y, rear→front)**, 1.6 mm FR4, 2 layers. Origin = rear-left corner seen from top. Robot forward = +Y.
 - 4× mounting holes Ø3.2 mm (M3) at (4,4), (66,4), (4,46), (66,46). Mounted on 6 mm standoffs/printed bosses. **No components on bottom side.** Max component height on top 12 mm (JST-XH vertical ≈ 9.8 mm) → keep 15 mm clearance above PCB.
-- Rear edge (Y=0): USB-C receptacle centred at X=35 (flush to edge, opening needs ≥ 10×5 mm cut-out in body); slide power switch at X=14 (actuator protrudes ≤ 2 mm beyond edge); battery JST-XH 2-pin at X≈56.
+- Rear edge (Y=0): USB-C receptacle centred at X=35 (flush to edge, opening needs ≥ 10×5 mm cut-out in body); slide power switch at X=14 (**actuator protrudes ≈ 4 mm** beyond edge; shell slot ≥ 8×4 mm).
 - Left edge (X=0): motor-L JST-XH 2-pin at Y≈25. Right edge (X=70): motor-R JST-XH 2-pin at Y≈25.
-- Front edge (Y=50): line-L JST-XH 3-pin X≈10, ultrasonic JST-XH 4-pin X≈35, line-R JST-XH 3-pin X≈60; expansion JST-XH 4-pin (3V3, GND, GPIO20, VSYS) at X≈22 Y≈44.
+- Front area: **battery JST-XH 3-pin (BAT+, GND, NTC) at (15, 47.15)**; ultrasonic JST-XH 4-pin X≈35 at front edge; line-L 3-pin at (10, 39), line-R 3-pin at (61, 39); expansion 4-pin (3V3, GND, n.c., VSYS) at (22.5, 36.5).
+- **ESP32-C3 antenna at the front edge, X 41.9–55.1: keep metal (battery, motors, screws) ≥ 10 mm away.** (Open issue: chassis rev 0 violates this, see docs/INTEGRATION.md.)
 - Top side: RGB LED at (35,40) (light-pipe hole in shell), USER/BOOT tactile switch (6×6, actuator ~5 mm) at (56,10), piezo at (20,25) (sound holes in shell), charge LED at (44,4) and power LED at (26,4) (visible through rear slots).
 - ±1 mm placement tolerance for connectors; electronics team publishes final coordinates in `electronics/INTERFACE.md`.
 
@@ -39,8 +40,8 @@ Version: 0.1 (2026-12-21). Every sub-team reads this first. **Do not change an i
 | GPIO | Function | Notes |
 |---|---|---|
 | 0 | VBAT_SENSE (ADC1_CH0) | divider 100 k / 100 k from VSYS(after switch), 100 nF to GND; Vbat = 2×Vadc |
-| 1 | LINE_L (ADC1_CH1) | TCRT5000 AO |
-| 3 | LINE_R (ADC1_CH3) | TCRT5000 AO |
+| 1 | LINE_L (ADC1_CH1) | TCRT5000 AO via 10 k/33 k divider (ADC linear range ≈ 2.5 V); firmware rescales to 0–4095 |
+| 3 | LINE_R (ADC1_CH3) | as LINE_L |
 | 4 | US_ECHO | input |
 | 21 | US_TRIG | U0TXD at boot → boot log just fires harmless pings |
 | 5 | AIN1 (motor L) | DRV8833 has internal pull-downs → coast at boot |
@@ -50,9 +51,9 @@ Version: 0.1 (2026-12-21). Every sub-team reads this first. **Do not change an i
 | 2 | PIEZO | strapping pin: 10 k pull-up; piezo via 100 Ω series (high-impedance load) |
 | 8 | RGB LED DIN (WS2812B-2020) | strapping pin: 10 k pull-up |
 | 9 | USER/BOOT button | 10 k pull-up, button to GND, active low |
-| 20 | EXPANSION (U0RXD) | to expansion header |
+| 20 | **PGOOD_N** from BQ24075 (U0RXD) | open-drain, 10 k pull-up, LOW = USB power present (rev A) |
 | 18/19 | USB D−/D+ | native USB-Serial-JTAG for flashing |
-USB VBUS detection: firmware reads charger status via **EXT signal**: if the charger IC exposes PGOOD/CHG open-drain outputs they go to LEDs only (no spare GPIO). USB-present is inferred in firmware from USB-Serial-JTAG connection state *or* VBAT rising — electronics team: if a pin can be freed, route PGOOD to it and record it.
+USB presence = GPIO20 LOW (charger PGOOD). With USB present VBAT_SENSE reads the charger output (≈4.6–5 V), not the cell; firmware reports 100 % / charging then. Factory test: hold USER button 2 s within 5 s after boot (holding at reset = ROM download mode).
 
 ## 4. BLE protocol (fixed — firmware and app both implement exactly this)
 - Advertised name: `M-Bot-XXXX` (XXXX = last 2 bytes of MAC, hex upper). Robot hardware ID = full 6-byte MAC as 12 hex upper chars.

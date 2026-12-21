@@ -1,6 +1,6 @@
 # M-Bot manufacturing - batch of 5
 
-Assumes: one operator, 1-2 FDM printers (>= 220x220 mm bed), JLCPCB assembles the PCB (zero soldering by us), all cables pre-crimped JST-XH. Print/assembly times are ESTIMATES until `mechanical/` publishes slicer data.
+Assumes: one operator, 1-2 FDM printers (>= 220x220 mm bed), JLCPCB assembles all SMD parts; **the 10 through-hole parts (7 JST-XH headers, power switch, button, piezo) are hand-soldered by our technician, ≈5 min per board** (electronics DECISIONS E6). The end user does no soldering. All cables are pre-crimped JST-XH. Print times are from PrusaSlicer (mechanical/PRINTING.md): ≈28 h and ≈257 g per robot.
 
 ## 1. Tools
 | Tool | Purpose |
@@ -33,13 +33,15 @@ Plan: order PCBA first; everything else arrives within the same window. Total ~3
 | PLA parts print time | ~12 h | 60 h |
 | TPU tyres (2) | ~1.5 h | 7.5 h |
 | Scrap allowance 10% | | ~7 h |
-| **Printer-hours** | | **~75 h** (about 3.2 days on 1 printer, 1.6 days on 2) |
+| **Printer-hours** | | **≈140 h per batch of 5 (+≈28 h spare set)**, about 7 days on 1 printer, 3.5 days on 2 and 1.8 days on 4. Recommendation: at least 2 printers. Shrinking the shell and chassis is a rev B goal. |
 Notes: print plates of 2 robots (shell halves) overnight; print one spare set. Inspect for stringing, warp; reject parts failing the fit gauge (3 mm test pegs).
 
 ## 4. Assembly order and time (per robot)
 | # | Step | Min | Skill |
 |---|---|---:|---|
-| 1 | Clean/deburr parts, press nuts (M3) | 10 | basic |
+| 0 | (Per board, technician) hand-solder 7 JST-XH, SW1, SW2, BZ1; visual check | 5 | soldering |
+| 0b | Prepare battery lead: 3-wire JST-XH (BAT+, GND, NTC); fix the 10 k NTC against the cell holder | 4 | technician |
+| 1 | Clean/deburr parts (self-tapping M3 screws, no nuts) | 10 | basic |
 | 2 | Fit tyres on wheels, wheels on TT motors | 5 | basic |
 | 3 | Motors into chassis mounts, screws | 5 | basic |
 | 4 | Caster ball + cap | 3 | basic |
@@ -49,7 +51,7 @@ Notes: print plates of 2 robots (shell halves) overnight; print one spare set. I
 | 8 | Insert protected 18650 (observe polarity), close compartment (captive screw) | 3 | basic |
 | 9 | Fit shell, light pipe, ultrasonic bezel, screws | 8 | basic |
 | 10 | Label, QC checklist, pack | 10 | |
-| | **Total** | **~60 min** | no soldering |
+| | **Total** | **~70 min** (of which ≈9 min technician soldering/prep) | |
 
 ## 5. Firmware flashing station
 1. Connect board by USB-C (native USB-Serial-JTAG). Hold USER/BOOT while plugging in if download mode is needed.
@@ -57,7 +59,8 @@ Notes: print plates of 2 robots (shell halves) overnight; print one spare set. I
 3. Read hardware ID: BLE MAC (12 hex) - this is the **serial number** (BLE `I` command returns it). Print label `M-BOT <MAC>` + QR with the same string.
 4. Do not flash with a cell inserted while USB is attached for the first power-up test of a new board; check no component heats in the first 10 s.
 
-## 6. Test procedure (factory-test mode: hold USER button during power-on)
+## 6. Test procedure (factory-test mode: switch on, then hold USER button for 2 s within 5 s of boot)
+Holding the button *at* power-on selects the ESP32-C3 ROM download mode (GPIO9 strap), so the firmware uses a delayed hold. A test fixture can drive test pad TP5 (GPIO9, PCB (62.3, 18.5)) instead.
 | Step | Check | Pass criteria |
 |---|---|---|
 | T1 | Power-on: slide switch, power LED | LED on; current < spec in idle (measure with USB meter / bench supply) |
