@@ -1,0 +1,3 @@
+(sym_lib_table
+  (lib (name "mbot")(type "KiCad")(uri "${KIPRJMOD}/lib/mbot.kicad_sym")(options "")(descr "ESP32-C3-MINI-1 symbol from espressif/kicad-libraries (CC-BY-SA 4.0 w/ design exception)"))
+)

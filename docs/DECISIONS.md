@@ -35,3 +35,27 @@ Format: decision, alternatives considered, why. Append-only; later entries super
 
 ## D7 Child authentication
 - Children never give an email. An adult (parent or teacher) owns the account, gives consent under GDPR Art. 8, and creates child profiles. A child logs in with family code + username + PIN or picture password. Persistent refresh-token sessions on trusted devices mean children rarely type anything. A forgotten PIN is reset by the adult.
+
+## E1 Charger: TI BQ24075RGTR, system load on OUT (power path)
+- Alternatives considered: TP4056 (no input OVP, no timer, no power path), MCP73831 (no OVP, no power path, 500 mA max), BQ25171/BQ21040 (no power path), IP2312/CN3058 (sparse datasheets, no OVP).
+- Why: 28 V input OVP and 6.6 V cutoff, a hardware safety timer, NTC (TS) input, a 1.5 A input current limit and 4.5 A battery-to-OUT discharge capability (5 A absolute maximum), all in one IC. It is a JLC part (C15464, extended).
+- The load hangs on **OUT**, not on the cell. Charge termination and the safety timer then see only the charge current, so a running robot cannot make the timer expire or stop termination. USB powers the robot directly, so the cell is not cycled while plugged in. The battery-to-OUT FET adds 50 mV of drop at 1 A. Above 4.5 A, OUT is protected with a hiccup short-circuit mode.
+- Settings: ICHG 0.89 A (≈0.36C for 2500 mAh), IIN limit 1.07 A, safety timer 6.8 h typical, pre-charge 41 min. The NTC window is 0.5–50.8 °C (10 k B3435).
+- Power switch SW1 drives a P-FET load switch on VSYS after OUT, so charging works with the robot switched off.
+
+## E2 Battery connector: JST-XH 3-pin (BAT+, GND, NTC) at the front edge (supersedes SPEC §2 2-pin rear)
+- The 18650 bay is in front of the PCB. The NTC is required for safe charging. Without it the TS pin reads cold and charging is blocked (fail-safe). A reverse-polarity P-FET (AO3401A) protects against a cell inserted backwards.
+
+## E3 GPIO20 = charger PGOOD_N (supersedes SPEC §3 "GPIO20 = expansion")
+- Firmware can see USB presence without guessing from VBAT. The expansion header keeps 3V3/GND/VSYS. Its pin 3 is a no-connect, with a DNP 0 Ω link (R28) to GPIO20 for later use. Details are in electronics/INTERFACE.md D-E1.
+
+## E4 Motor driver: DRV8833PWPR (C50506) with 1.0 A current regulation per bridge
+- 2 × 0.1 Ω (1206, basic part) in series per bridge sets I_trip = 0.2 V / 0.2 Ω = 1.0 A. This limits TT-motor stall current, so VSYS sag and battery peaks stay bounded. Internal OCP is above 2 A. 4.7 k pull-downs keep the motors coasting during ESP32 reset.
+- Rejected: TB6612 (needs 3 extra pins: PWM and STBY), L9110S (no thermal or current protection), MX1508 (unreliable second-source parts).
+
+## E5 WS2812B-2020 on VSYS with an SN74LV1T34 level shifter
+- VSYS ranges from 3.0 V (low battery) to about 5.0 V (USB). At 5 V, the 3.3 V DIN fails the WS2812 VIH of 0.7 × VDD = 3.5 V. The LV1T34 is supplied from VSYS and accepts 3.3 V inputs (VIH 1.35 V at 5 V VCC). It costs one extended part.
+
+## E6 JLC assembly scope: SMT only; all through-hole parts are hand-soldered
+- JST-XH ×7, SW1, SW2 and BZ1 are hand-soldered (≈ 5 min per board) rather than JLC THT assembly. THT assembly adds setup cost and a per-joint fee, which is not worth it at 5 boards.
+- 8 unique extended SMT parts (BQ24075, DRV8833, ESP32-C3-MINI-1, ME6211, USBLC6-2SC6, HRO USB-C, SN74LV1T34, WS2812B-2020). At $3.07 each that is ≈ $4.91 per board at a 5-board run. Every passive, the MOSFETs and the LEDs are JLC basic parts.

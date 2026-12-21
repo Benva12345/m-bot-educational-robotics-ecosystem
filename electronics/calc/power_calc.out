@@ -1,0 +1,68 @@
+==============================================================================
+M-Bot main board rev A - calculations
+==============================================================================
+
+1. Current budget (from the battery, VSYS)
+   idle, BLE connected, sensors on                    92 mA
+   driving, 2 motors running (typ)                   607 mA
+   BLE TX peak + both motors running                 697 mA
+   worst: both motors stalled (DRV limit)           2597 mA
+   future Wi-Fi OTA peak (motors locked)             402 mA
+   DRV8833 current regulation: Itrip = 200 mV / 0.20 ohm = 1.00 A per motor (0.80..1.20 A over VTRIP tolerance)
+   without limit a stalled TT motor at 4.2 V would draw ~1.01 A (R_wind 3.5 ohm ESTIMATE)
+
+2. Motor supply: VSYS = Vcell - drops; TT motors rated 3-6 V
+   Vcell 4.20 V -> VSYS ~4.09 V while driving (path drop 110 mV at 0.5 A)
+   Vcell 3.70 V -> VSYS ~3.59 V while driving (path drop 110 mV at 0.5 A)
+   Vcell 3.45 V -> VSYS ~3.34 V while driving (path drop 110 mV at 0.5 A)
+
+3. Trace widths (IPC-2221 external layer, 1 oz = 35 um)
+    0.5 A : dT=10 C -> 0.12 mm ; dT=20 C -> 0.08 mm
+    1.0 A : dT=10 C -> 0.30 mm ; dT=20 C -> 0.20 mm
+    2.0 A : dT=10 C -> 0.78 mm ; dT=20 C -> 0.51 mm
+    2.5 A : dT=10 C -> 1.06 mm ; dT=20 C -> 0.70 mm
+   Rule used: VBAT/BAT_RAW/VOUT/VSYS (<=2.5 A peak, short) >= 0.8 mm where pads allow, motor outputs (<=1.2 A) >= 0.6 mm;
+   short necks to 0.5 mm QFN / 0.65 mm HTSSOP pads are 0.25-0.4 mm for < 3 mm length (negligible heating). GND = pours both layers.
+   R(0.8 mm x 40 mm) = 26.5 mOhm  -> 58 mV at 2.2 A
+
+4. Thermal
+   DRV8833 running 2 x 0.25 A                       Rds 450 mOhm: P=0.06 W, dT=2 C -> Tj@40C amb 42 C (TSD 150 C)
+   DRV8833 running 2 x 0.25 A                       Rds 650 mOhm: P=0.08 W, dT=3 C -> Tj@40C amb 43 C (TSD 150 C)
+   DRV8833 both in current limit 2 x 1.2 A (worst)  Rds 450 mOhm: P=1.30 W, dT=52 C -> Tj@40C amb 92 C (TSD 150 C)
+   DRV8833 both in current limit 2 x 1.2 A (worst)  Rds 650 mOhm: P=1.87 W, dT=76 C -> Tj@40C amb 116 C (TSD 150 C)
+   LDO battery 4.2 V, avg               I=  88 mA P=  79 mW dT~ 20 C
+   LDO battery 4.2 V, BLE peak          I= 178 mA P= 160 mW dT~ 40 C
+   LDO USB (VSYS ~5.0 V), BLE peak      I= 178 mA P= 303 mW dT~ 76 C
+   LDO USB, Wi-Fi TX peak (ms)          I= 400 mA P= 680 mW dT~170 C
+   BQ24075 charging at VBAT 3.0 V, 0.89 A: P=1.78 W dT=79 C (Tj>125 C -> IC's thermal loop reduces ICHG automatically)
+   BQ24075 charging at VBAT 3.6 V, 0.89 A: P=1.25 W dT=55 C (Tj>125 C -> IC's thermal loop reduces ICHG automatically)
+   BQ24075 charging at VBAT 4.0 V, 0.89 A: P=0.89 W dT=40 C (Tj>125 C -> IC's thermal loop reduces ICHG automatically)
+   AO3401A (Q1 or Q2) at 0.60 A: P=31 mW dT=4 C
+   AO3401A (Q1 or Q2) at 2.60 A: P=573 mW dT=72 C
+
+5. BQ24075 settings
+   ICHG  = KISET/RISET  = 0.80 / 0.89 / 0.97 A (min/typ/max)
+   IPRE  = KPRE/RISET   = 88 mA typ;  ITERM = 0.1 x ICHG = 89 mA
+   IINmax= KILIM/RILIM  = 1.00 / 1.07 / 1.15 A (EN2=1, EN1=0)
+   t_prechg = RTMR*KTMR = 31 / 41 / 51 min
+   t_fast   = 10*RTMR*KTMR = 5.1 / 6.8 / 8.5 h
+   VBAT(REG) 4.20 V (4.16-4.23), input OVP 6.6 V (6.4-6.8), IN rated 28 V, OUT regulated 5.5 V max
+   10k NTC B=3435: charging allowed  0.5 C .. 50.8 C (TS 75 uA; open TS -> 'cold' fault -> no charge)
+   10k NTC B=3950: charging allowed  3.5 C .. 47.2 C (TS 75 uA; open TS -> 'cold' fault -> no charge)
+
+6. Battery runtime and charge time
+   2500 mAh: drive continuously  3.5 h | classroom (30 % driving)  8.6 h | idle 23.0 h | charge 0->100 % ~3.0 h (timer min 5.1 h)
+   3000 mAh: drive continuously  4.2 h | classroom (30 % driving) 10.3 h | idle 27.6 h | charge 0->100 % ~3.4 h (timer min 5.1 h)
+   3500 mAh: drive continuously  4.9 h | classroom (30 % driving) 12.1 h | idle 32.2 h | charge 0->100 % ~3.9 h (timer min 5.1 h)
+
+7. ADC (ESP32-C3, 12 dB attenuation, linear ~0..2.5 V)
+   VSYS 3.00 V (cell empty     ) -> GPIO0 1.50 V
+   VSYS 3.45 V (motor lock     ) -> GPIO0 1.73 V
+   VSYS 4.20 V (full           ) -> GPIO0 2.10 V
+   VSYS 4.60 V (USB, worst low ) -> GPIO0 2.30 V
+   VSYS 5.00 V (USB typ        ) -> GPIO0 2.50 V
+   VSYS 5.50 V (USB max (OUT reg)) -> GPIO0 2.75 V
+   LINE input 3.3 V, module source  0.0 k -> 10k/33k divider -> 2.53 V at ADC
+   LINE input 3.3 V, module source  4.7 k -> 10k/33k divider -> 2.28 V at ADC
+   LINE input 3.3 V, module source 10.0 k -> 10k/33k divider -> 2.05 V at ADC
+   divider source impedance 10k||33k = 7.7 k + 10 nF -> tau 77 us

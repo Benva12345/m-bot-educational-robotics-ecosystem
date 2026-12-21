@@ -1,0 +1,80 @@
+imported 975 track segments, 64 vias
+net        min_w  width-weighted (mm)   length@min
++3V3       0.30   0.54    45.5 mm of 176.5 mm
+BAT_RAW    0.60   0.66     8.7 mm of  10.2 mm
+ML_ISEN    0.40   0.60    12.1 mm of  19.5 mm
+ML_ISEN_M  1.00   1.00     3.9 mm of   3.9 mm
+ML_OUT1    0.40   0.42    35.1 mm of  36.3 mm
+ML_OUT2    0.40   0.47    12.1 mm of  39.4 mm
+MR_ISEN    0.40   0.59     7.9 mm of  20.3 mm
+MR_ISEN_M  0.40   0.56     3.0 mm of   4.0 mm
+MR_OUT1    0.40   0.47    23.4 mm of  39.2 mm
+MR_OUT2    0.40   0.43    31.8 mm of  37.1 mm
+VBAT       0.30   0.72     0.7 mm of 106.0 mm
+VBUS       0.30   0.75     0.2 mm of  51.1 mm
+VOUT       0.30   0.78     0.6 mm of  59.6 mm
+VSYS       0.50   0.75     1.4 mm of 120.1 mm
+patch_route: open nets after patch: none
+ mm): Reference 'R11'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(160.5000 mm, 116.8300 mm): Reference 'R27'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(110.0000 mm, 118.3400 mm): Reference 'C18'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(152.8300 mm, 119.0000 mm): Reference 'R18'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(129.5700 mm, 135.0000 mm): Reference 'C9'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(128.4800 mm, 128.0000 mm): Reference 'RS4'
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(100.0000 mm, 100.0000 mm): Line on Edge.Cuts
+    @(100.0000 mm, 129.1000 mm): Line on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(100.0000 mm, 100.0000 mm): Line on Edge.Cuts
+    @(100.0000 mm, 127.8500 mm): Line on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(170.0000 mm, 150.0000 mm): Line on Edge.Cuts
+    @(170.0000 mm, 120.9000 mm): Line on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(170.0000 mm, 150.0000 mm): Line on Edge.Cuts
+    @(170.0000 mm, 122.1500 mm): Line on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(170.0000 mm, 100.0000 mm): Line on Edge.Cuts
+    @(141.9000 mm, 100.0000 mm): Line on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(170.0000 mm, 100.0000 mm): Line on Edge.Cuts
+    @(141.9000 mm, 116.6000 mm): Line on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(170.0000 mm, 100.0000 mm): Line on Edge.Cuts
+    @(155.1000 mm, 100.0000 mm): Line on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(170.0000 mm, 100.0000 mm): Line on Edge.Cuts
+    @(155.3000 mm, 99.8000 mm): Line on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(100.0000 mm, 150.0000 mm): Line on Edge.Cuts
+    @(130.3000 mm, 148.3500 mm): Line on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(100.0000 mm, 150.0000 mm): Line on Edge.Cuts
+    @(139.7000 mm, 148.3500 mm): Line on F.Silkscreen
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **
+

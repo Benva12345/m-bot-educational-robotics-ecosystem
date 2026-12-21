@@ -1,0 +1,6 @@
+(version 1)
+# A thermal relief that resolves to a single spoke is accepted (hand-soldered THT GND pins next to other
+# copper; 1 spoke of 0.5 mm carries > 2 A and eases hand soldering).
+(rule "single spoke ok"
+   (condition "A.Type == 'Pad'")
+   (constraint min_resolved_spokes 1))
