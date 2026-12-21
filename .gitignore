@@ -24,3 +24,5 @@ fp-info-cache
 # OS/editor
 .DS_Store
 *.swp
+# compiled host test binary
+firmware/test/test_logic
