@@ -1,0 +1,213 @@
+// Host-side unit tests for the pure logic headers. Build: see Makefile (g++ -std=c++17).
+#include <cstdio>
+#include <cstring>
+#include "../mbot/protocol.h"
+#include "../mbot/battery_logic.h"
+#include "../mbot/motion_logic.h"
+using namespace mbot;
+
+static int fails = 0, checks = 0;
+#define CHECK(c) do { ++checks; if (!(c)) { ++fails; printf("FAIL %s:%d  %s\n", __FILE__, __LINE__, #c); } } while (0)
+
+static Parse P(const char* l, Command& c, char* info = nullptr) { static char tmp[16]; return parseCommand(l, c, info ? info : tmp, 16); }
+
+static void test_parser() {
+  Command c; char info[16];
+  CHECK(P("P", c) == Parse::Ok && c.type == CmdType::Ping);
+  CHECK(P("I", c) == Parse::Ok && c.type == CmdType::Info);
+  CHECK(P("S\r", c) == Parse::Ok && c.type == CmdType::Stop);
+  CHECK(P("W", c) == Parse::Ok && c.type == CmdType::Identify);
+  CHECK(P("M 50 -50", c) == Parse::Ok && c.type == CmdType::Motor && c.a == 50 && c.b == -50);
+  CHECK(P("M  100   -100  ", c) == Parse::Ok && c.a == 100 && c.b == -100);
+  CHECK(P("M 101 0", c) == Parse::BadArgs);
+  CHECK(P("M 0 -101", c) == Parse::BadArgs);
+  CHECK(P("M 5", c) == Parse::BadArgs);
+  CHECK(P("M 5 5 5", c) == Parse::BadArgs);
+  CHECK(P("M a b", c) == Parse::BadArgs);
+  CHECK(P("M 5x 5", c) == Parse::BadArgs);
+  CHECK(P("M - 5", c) == Parse::BadArgs);
+  CHECK(P("M 99999999999 0", c) == Parse::BadArgs);
+  CHECK(P("G 60 60 1500", c) == Parse::Ok && c.type == CmdType::Go && c.c == 1500);
+  CHECK(P("G 60 60 10000", c) == Parse::Ok);
+  CHECK(P("G 60 60 10001", c) == Parse::BadArgs);
+  CHECK(P("G 60 60 -1", c) == Parse::BadArgs);
+  CHECK(P("G 60 60", c) == Parse::BadArgs);
+  CHECK(P("B 100 2000", c) == Parse::Ok && c.a == 100 && c.b == 2000);
+  CHECK(P("B 5000 1", c) == Parse::Ok);
+  CHECK(P("B 99 100", c) == Parse::BadArgs);
+  CHECK(P("B 5001 100", c) == Parse::BadArgs);
+  CHECK(P("B 1000 2001", c) == Parse::BadArgs);
+  CHECK(P("L 255 0 128", c) == Parse::Ok && c.a == 255 && c.c == 128);
+  CHECK(P("L 256 0 0", c) == Parse::BadArgs);
+  CHECK(P("L 0 0 -1", c) == Parse::BadArgs);
+  CHECK(P("T 0", c) == Parse::Ok && c.a == 0);
+  CHECK(P("T 50", c) == Parse::Ok);
+  CHECK(P("T 2000", c) == Parse::Ok);
+  CHECK(P("T 49", c) == Parse::BadArgs);
+  CHECK(P("T 2001", c) == Parse::BadArgs);
+  CHECK(P("T 100 1", c) == Parse::BadArgs);
+  CHECK(P("C trimL -20", c) == Parse::Ok && c.key == CfgKey::TrimL && c.a == -20);
+  CHECK(P("C trimR 20", c) == Parse::Ok && c.key == CfgKey::TrimR && c.a == 20);
+  CHECK(P("C trimR 21", c) == Parse::BadArgs);
+  CHECK(P("C maxspd 20", c) == Parse::Ok && c.key == CfgKey::MaxSpd);
+  CHECK(P("C maxspd 19", c) == Parse::BadArgs);
+  CHECK(P("C maxspd 101", c) == Parse::BadArgs);
+  CHECK(P("C safestop 1", c) == Parse::Ok && c.key == CfgKey::SafeStop && c.a == 1);
+  CHECK(P("C safestop 2", c) == Parse::BadArgs);
+  CHECK(P("C name Tractor1", c) == Parse::Ok && c.key == CfgKey::Name && !strcmp(c.name, "Tractor1"));
+  CHECK(P("C name 123456789012", c) == Parse::Ok);       // 12 chars
+  CHECK(P("C name 1234567890123", c) == Parse::BadArgs); // 13 chars
+  CHECK(P("C name", c) == Parse::BadArgs);
+  CHECK(P("C bogus 1", c) == Parse::BadArgs);
+  CHECK(P("X 1 2", c, info) == Parse::Unknown && !strcmp(info, "X"));
+  CHECK(P("MOVE 1 2", c, info) == Parse::Unknown && !strcmp(info, "MOVE"));
+  CHECK(P("m 1 2", c) == Parse::Unknown);               // case-sensitive
+  CHECK(P("P extra", c) == Parse::BadArgs);
+  CHECK(P("", c) == Parse::Empty);
+  CHECK(P("   ", c) == Parse::Empty);
+  CHECK(P("\r", c) == Parse::Empty);
+  P("A B C D E F G H", c);                                // must not crash
+  CHECK(P("M 1 2 3 4 5 6 7 8", c) == Parse::BadArgs);
+}
+
+static void test_assembler() {
+  LineAssembler a; const char* in = "P\nM 1 2\r\nS";
+  int lines = 0; char got[3][16] = {};
+  for (const char* p = in; *p; ++p) if (a.feed((uint8_t)*p) == LineAssembler::Line) strcpy(got[lines++], a.line());
+  CHECK(lines == 2 && !strcmp(got[0], "P") && !strcmp(got[1], "M 1 2"));
+  CHECK(a.feed('\n') == LineAssembler::Line && !strcmp(a.line(), "S"));   // split across chunks
+  // exactly 100 bytes ok, 101 overflow, recovers afterwards
+  for (int i = 0; i < 100; ++i) a.feed('A');
+  CHECK(a.feed('\n') == LineAssembler::Line && strlen(a.line()) == 100);
+  for (int i = 0; i < 101; ++i) a.feed('A');
+  CHECK(a.feed('\n') == LineAssembler::Overflow);
+  a.feed('P'); CHECK(a.feed('\n') == LineAssembler::Line && !strcmp(a.line(), "P"));
+}
+
+static void test_battery() {
+  CHECK(batteryPercentFromMv(4200) == 100);
+  CHECK(batteryPercentFromMv(5000) == 100);
+  CHECK(batteryPercentFromMv(3300) == 0);
+  CHECK(batteryPercentFromMv(2500) == 0);
+  CHECK(batteryPercentFromMv(3450) == 3);
+  int prev = -1; bool mono = true;
+  for (int mv = 3200; mv <= 4300; ++mv) { int p = batteryPercentFromMv(mv); if (p < prev) mono = false; prev = p; }
+  CHECK(mono);
+  CHECK(batteryPercentFromMv(3800) == 45);
+  CHECK(batteryPercentFromMv(3820) == 50);   // interpolation 45 + 20/40*10
+
+  // Low-battery lock with hysteresis; deep sleep request; USB detection.
+  BatteryMonitor b; uint32_t t = 0;
+  auto run = [&](int mv, uint32_t ms) { for (uint32_t e = t + ms; t < e; t += 20) b.update(t, mv); };
+  run(3900, 2000);
+  CHECK(!b.lowLock() && !b.externalPowerByVsys() && b.percent() > 60 && b.percent() < 70);
+  run(3400, 300); CHECK(!b.lowLock());            // below threshold but not long enough (EMA + hold)
+  run(3400, 2000); CHECK(b.lowLock() && !b.sleepRequested());
+  run(3500, 2000); CHECK(b.lowLock());            // 3.5 V: still locked (hysteresis, < 3.6 V)
+  run(3650, 2000); CHECK(!b.lowLock());           // recovered
+  run(3200, 4000); CHECK(b.sleepRequested() && b.lowLock());
+  // brief sag during motor start must not lock
+  BatteryMonitor c; t = 0;
+  auto runc = [&](int mv, uint32_t ms) { for (uint32_t e = t + ms; t < e; t += 20) c.update(t, mv); };
+  runc(3800, 2000); runc(3300, 100); runc(3800, 1000);
+  CHECK(!c.lowLock() && !c.sleepRequested());
+  // External power by VSYS
+  BatteryMonitor d; t = 0;
+  auto rund = [&](int mv, uint32_t ms) { for (uint32_t e = t + ms; t < e; t += 20) d.update(t, mv); };
+  rund(4100, 1000); CHECK(!d.externalPowerByVsys());
+  rund(4200, 1000); CHECK(!d.externalPowerByVsys());   // full cell alone is not "USB"
+  rund(4800, 1500); CHECK(d.externalPowerByVsys());
+  CHECK(d.percent() == 100 && !d.lowLock());
+  rund(4270, 1500); CHECK(d.externalPowerByVsys());    // inside hysteresis band stays on
+  rund(4100, 2000); CHECK(!d.externalPowerByVsys());
+  // empty cell + USB: never low-lock / sleep while charging
+  BatteryMonitor e2; t = 0;
+  for (; t < 5000; t += 20) e2.update(t, 4500);
+  CHECK(e2.externalPowerByVsys() && !e2.lowLock() && !e2.sleepRequested());
+  // percent hysteresis: +-1 does not change the shown value
+  BatteryMonitor h; t = 0;
+  for (; t < 2000; t += 20) h.update(t, 3900);
+  int p0 = h.percent();
+  for (; t < 4000; t += 20) h.update(t, 3902);
+  CHECK(h.percent() == p0);
+}
+
+static void test_motion() {
+  MotionSupervisor m;
+  m.manual(50, -50, 1000);
+  auto o = m.update(1100); CHECK(o.l == 50 && o.r == -50 && !o.deadmanTripped);
+  o = m.update(1599); CHECK(o.l == 50 && !o.deadmanTripped);
+  m.manual(40, 40, 1500);                       // refresh
+  o = m.update(2099); CHECK(o.l == 40);         // 599 ms since last M
+  o = m.update(2100); CHECK(o.l == 0 && o.r == 0 && o.deadmanTripped);   // exactly 600 ms
+  o = m.update(2200); CHECK(!o.deadmanTripped && o.l == 0);               // trips once
+  // wrap-around of millis()
+  m.manual(30, 30, 0xFFFFFF00u);
+  o = m.update(0xFFFFFF00u + 599); CHECK(o.l == 30);
+  o = m.update(0xFFFFFF00u + 600); CHECK(o.deadmanTripped);
+  // timed move: no deadman during G, completes once
+  m.timed(60, 60, 2000, 10000);
+  o = m.update(11500); CHECK(o.l == 60 && !o.timedDone && !o.deadmanTripped);
+  o = m.update(12000); CHECK(o.timedDone && o.l == 0);
+  o = m.update(12001); CHECK(!o.timedDone);
+  // S cancels a G without completion
+  m.timed(60, 60, 2000, 20000); m.stop(); o = m.update(20100); CHECK(!o.timedDone && o.l == 0);
+  // M cancels G
+  m.timed(60, 60, 2000, 30000); m.manual(10, 10, 30100); o = m.update(30200); CHECK(o.l == 10 && !o.timedDone);
+  // G 0 completes immediately
+  m.timed(60, 60, 0, 40000); o = m.update(40000); CHECK(o.timedDone && o.l == 0);
+}
+
+static void test_scale_ramp() {
+  CHECK(scaleSpeed(100, 0, 100) == 1000);
+  CHECK(scaleSpeed(50, 0, 100) == 500);
+  CHECK(scaleSpeed(100, 0, 50) == 500);
+  CHECK(scaleSpeed(100, 10, 100) == 1000);   // clamps
+  CHECK(scaleSpeed(50, 10, 100) == 550);
+  CHECK(scaleSpeed(50, -20, 100) == 400);
+  CHECK(scaleSpeed(-50, -20, 50) == -200);
+  CHECK(scaleSpeed(0, 20, 100) == 0);
+  // ramp: 0 -> 1000 at 3/ms
+  int cur = 0; uint32_t t = 0;
+  while (cur != 1000) { cur = rampStep(cur, 1000, 1, 3, 10); ++t; }
+  CHECK(t == 334);
+  cur = 1000; t = 0; while (cur != 0) { cur = rampStep(cur, 0, 1, 3, 10); ++t; }
+  CHECK(t == 100);
+  // reversal passes through zero decelerating first
+  cur = 500; cur = rampStep(cur, -500, 10, 3, 10); CHECK(cur == 400);
+  cur = rampStep(5, -500, 10, 3, 10); CHECK(cur == 0);
+  cur = rampStep(0, -500, 10, 3, 10); CHECK(cur == -30);
+  CHECK(rampStep(100, 100, 5, 3, 10) == 100);
+  CHECK(rampStep(100, 90, 5, 3, 10) == 90);       // no overshoot
+}
+
+static void test_gate() {
+  ObstacleGate g; int l = 50, r = 50;
+  g.update(500, 0); g.filter(l, r); CHECK(!g.blocked() && l == 50);
+  g.update(79, 10); CHECK(g.blocked());
+  l = 50; r = 50; g.filter(l, r); CHECK(l == 0 && r == 0);
+  l = -50; r = -50; g.filter(l, r); CHECK(l == -50);                 // reverse allowed
+  l = 50; r = -50; g.filter(l, r); CHECK(l == 50 && r == -50);       // spin allowed
+  g.update(90, 20); CHECK(g.blocked());                              // hysteresis
+  g.update(100, 30); CHECK(!g.blocked());
+  g.update(79, 40); g.update(0, 50); CHECK(g.blocked());             // no echo (blind zone): stays blocked
+  g.update(0, 300); CHECK(g.blocked());
+  g.update(0, 560); CHECK(!g.blocked());                             // released after 500 ms of nothing
+  CHECK(median3(5, 1, 3) == 3); CHECK(median3(0, 0, 300) == 0); CHECK(median3(300, 0, 310) == 300);
+  CHECK(median3(1, 2, 3) == 2); CHECK(median3(3, 2, 1) == 2); CHECK(median3(2, 2, 9) == 2);
+}
+
+static void test_ring() {
+  SpscRing<8> r; uint8_t b;
+  CHECK(!r.pop(b));
+  for (int i = 0; i < 7; ++i) CHECK(r.push((uint8_t)i));
+  CHECK(!r.push(99));                                  // full (N-1 usable)
+  for (int i = 0; i < 7; ++i) { CHECK(r.pop(b) && b == i); }
+  CHECK(!r.pop(b));
+}
+
+int main() {
+  test_parser(); test_assembler(); test_battery(); test_motion(); test_scale_ramp(); test_gate(); test_ring();
+  printf("%d checks, %d failed\n", checks, fails);
+  return fails ? 1 : 0;
+}
