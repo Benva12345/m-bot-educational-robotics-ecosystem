@@ -35,7 +35,7 @@ void ftn(const char* k, int v) { Serial.printf("FT %s %d\n", k, v); }
 void motorStep(int l, int r, uint32_t ms) { motors::setTarget(l, r); wait(ms); motors::setTarget(0, 0); wait(350); }
 
 bool waitDist() {
-  led::setRaw(0, 0, 255);
+  led::setRaw(0, 255, 0);      // green = ultrasonic prompt
   int ok = 0;
   for (uint32_t t = millis(); millis() - t < 10000;) {
     tick();
@@ -47,7 +47,7 @@ bool waitDist() {
   return false;
 }
 bool waitLine(bool left) {
-  led::setRaw(0, 255, 255);
+  led::setRaw(255, 255, 0);    // yellow = line sensor prompt
   wait(300);
   int base = left ? sensors::lineL() : sensors::lineR();
   for (uint32_t t = millis(); millis() - t < 10000;) {
@@ -58,7 +58,7 @@ bool waitLine(bool left) {
   return false;
 }
 bool waitButton() {
-  led::setRaw(255, 255, 255);
+  led::setRaw(255, 0, 0);      // red = button prompt
   while (button::pressed()) tick();
   for (uint32_t t = millis(); millis() - t < 10000;) { tick(); if (button::pressed()) return true; }
   return false;
@@ -74,7 +74,7 @@ void run() {
   uint8_t mask = 0;
 
   // 1. LED colours + buzzer pitches
-  const uint8_t cols[4][3] = {{255,0,0},{0,255,0},{0,0,255},{255,255,255}};
+  const uint8_t cols[4][3] = {{255,0,0},{0,255,0},{255,255,0},{0,0,0}};   // red, green, both, off (no blue LED on rev B)
   for (int i = 0; i < 4; ++i) { led::setRaw(cols[i][0], cols[i][1], cols[i][2]); beepWait(800 + 400 * i, 250); wait(150); }
   led::off();
   for (int f = 500; f <= 3000; f += 250) beepWait(f, 40);
@@ -84,12 +84,12 @@ void run() {
   ftn("BATT_MV", mv);
   bool usb = isUsbPowerPresent();
   ftn("USB", usb);
-  bool battOk = (mv >= 3000 && mv <= 4500);
+  bool battOk = (mv >= 4000 && mv <= 6800);
   if (!battOk && !fail) fail = 1;
   if (battOk) mask |= 1;
 
   // 3. Motors (skipped when locked: on USB the lock is by design; report so QC runs on battery)
-  if (usb || mv < 3500) {
+  if (usb || mv < 4400) {
     ft("MOTORS", "SKIPPED(usb-or-lowbatt)");
   } else {
     led::setRaw(255, 128, 0);

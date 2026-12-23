@@ -16,6 +16,14 @@ inline int scaleSpeed(int power, int trimPct, int maxspdPct) {
   return (int)v;
 }
 
+// Motor voltage protection: TT motors are rated 3-6 V but 4 fresh alkaline AA give ~6.4 V.
+// Duty limit (permille) = min(1000, 6.0 V / VBAT). Use the filtered VBAT. Applied on top of trim/maxspd.
+constexpr int kMotorMaxMv = 6000;
+inline int vbatDutyLimitPermille(int vbatMv) {
+  if (vbatMv <= kMotorMaxMv) return 1000;
+  return (int)(1000L * kMotorMaxMv / vbatMv);
+}
+
 inline int iabs(int v) { return v < 0 ? -v : v; }
 
 // Slew-rate limiter. Rates are permille per millisecond. Reversal first decelerates through zero.

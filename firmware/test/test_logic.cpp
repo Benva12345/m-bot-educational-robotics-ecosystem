@@ -54,6 +54,10 @@ static void test_parser() {
   CHECK(P("C maxspd 101", c) == Parse::BadArgs);
   CHECK(P("C safestop 1", c) == Parse::Ok && c.key == CfgKey::SafeStop && c.a == 1);
   CHECK(P("C safestop 2", c) == Parse::BadArgs);
+  CHECK(P("C chem nimh", c) == Parse::Ok && c.key == CfgKey::Chem && c.a == 0);
+  CHECK(P("C chem alk", c) == Parse::Ok && c.key == CfgKey::Chem && c.a == 1);
+  CHECK(P("C chem lipo", c) == Parse::BadArgs);
+  CHECK(P("C chem 1", c) == Parse::BadArgs);
   CHECK(P("C name Tractor1", c) == Parse::Ok && c.key == CfgKey::Name && !strcmp(c.name, "Tractor1"));
   CHECK(P("C name 123456789012", c) == Parse::Ok);       // 12 chars
   CHECK(P("C name 1234567890123", c) == Parse::BadArgs); // 13 chars
@@ -85,51 +89,78 @@ static void test_assembler() {
 }
 
 static void test_battery() {
-  CHECK(batteryPercentFromMv(4200) == 100);
-  CHECK(batteryPercentFromMv(5000) == 100);
-  CHECK(batteryPercentFromMv(3300) == 0);
-  CHECK(batteryPercentFromMv(2500) == 0);
-  CHECK(batteryPercentFromMv(3450) == 3);
+  // NiMH table (4 cells): 1.0..1.35 V/cell, flat near 1.2 V/cell
+  CHECK(batteryPercentFromMv(5400) == 100);
+  CHECK(batteryPercentFromMv(6600) == 100);            // fresh alkaline on the NiMH table is clamped
+  CHECK(batteryPercentFromMv(4000) == 0);
+  CHECK(batteryPercentFromMv(3600) == 0);
+  CHECK(batteryPercentFromMv(4200) == 5);
+  CHECK(batteryPercentFromMv(4800) == 40);
+  CHECK(batteryPercentFromMv(4860) == 47);             // interpolation: 40 + 60/80*10 = 47
+  CHECK(batteryPercentFromMv(4880) - batteryPercentFromMv(4800) == 10);   // flat plateau: 10 % per 80 mV
   int prev = -1; bool mono = true;
-  for (int mv = 3200; mv <= 4300; ++mv) { int p = batteryPercentFromMv(mv); if (p < prev) mono = false; prev = p; }
+  for (int mv = 3500; mv <= 7000; ++mv) {
+    int p = batteryPercentFromMv(mv); int q = batteryPercentFromMv(mv, CHEM_ALK);
+    if (p < prev || p > 100 || q > 100) mono = false;
+    prev = p;
+  }
   CHECK(mono);
-  CHECK(batteryPercentFromMv(3800) == 45);
-  CHECK(batteryPercentFromMv(3820) == 50);   // interpolation 45 + 20/40*10
+  prev = -1; mono = true;
+  for (int mv = 3500; mv <= 7000; ++mv) { int q = batteryPercentFromMv(mv, CHEM_ALK); if (q < prev) mono = false; prev = q; }
+  CHECK(mono);
+  // Alkaline table
+  CHECK(batteryPercentFromMv(6400, CHEM_ALK) == 100);
+  CHECK(batteryPercentFromMv(6600, CHEM_ALK) == 100);
+  CHECK(batteryPercentFromMv(5600, CHEM_ALK) == 60);
+  CHECK(batteryPercentFromMv(4000, CHEM_ALK) == 0);
+  CHECK(batteryPercentFromMv(5000, CHEM_ALK) < batteryPercentFromMv(5000, CHEM_NIMH));   // same V, alkaline is emptier
 
-  // Low-battery lock with hysteresis; deep sleep request; USB detection.
+  // Low-battery lock (4.20 V) with hysteresis (unlock 4.40 V); deep sleep < 4.00 V for 2 s.
   BatteryMonitor b; uint32_t t = 0;
   auto run = [&](int mv, uint32_t ms) { for (uint32_t e = t + ms; t < e; t += 20) b.update(t, mv); };
-  run(3900, 2000);
-  CHECK(!b.lowLock() && !b.externalPowerByVsys() && b.percent() > 60 && b.percent() < 70);
-  run(3400, 300); CHECK(!b.lowLock());            // below threshold but not long enough (EMA + hold)
-  run(3400, 2000); CHECK(b.lowLock() && !b.sleepRequested());
-  run(3500, 2000); CHECK(b.lowLock());            // 3.5 V: still locked (hysteresis, < 3.6 V)
-  run(3650, 2000); CHECK(!b.lowLock());           // recovered
-  run(3200, 4000); CHECK(b.sleepRequested() && b.lowLock());
+  run(5000, 2000);
+  CHECK(!b.lowLock() && b.percent() == 70);
+  run(4150, 300); CHECK(!b.lowLock());            // below threshold but not long enough (EMA + hold)
+  run(4150, 2000); CHECK(b.lowLock() && !b.sleepRequested());
+  run(4300, 2000); CHECK(b.lowLock());            // inside hysteresis band stays locked
+  run(4500, 2000); CHECK(!b.lowLock());           // recovered
+  run(3900, 4000); CHECK(b.sleepRequested() && b.lowLock());
   // brief sag during motor start must not lock
   BatteryMonitor c; t = 0;
   auto runc = [&](int mv, uint32_t ms) { for (uint32_t e = t + ms; t < e; t += 20) c.update(t, mv); };
-  runc(3800, 2000); runc(3300, 100); runc(3800, 1000);
+  runc(5000, 2000); runc(3900, 100); runc(5000, 1000);
   CHECK(!c.lowLock() && !c.sleepRequested());
-  // External power by VSYS
+  // Fresh alkaline (6.4 V) is a normal battery state: no lock, 100 %
   BatteryMonitor d; t = 0;
-  auto rund = [&](int mv, uint32_t ms) { for (uint32_t e = t + ms; t < e; t += 20) d.update(t, mv); };
-  rund(4100, 1000); CHECK(!d.externalPowerByVsys());
-  rund(4200, 1000); CHECK(!d.externalPowerByVsys());   // full cell alone is not "USB"
-  rund(4800, 1500); CHECK(d.externalPowerByVsys());
-  CHECK(d.percent() == 100 && !d.lowLock());
-  rund(4270, 1500); CHECK(d.externalPowerByVsys());    // inside hysteresis band stays on
-  rund(4100, 2000); CHECK(!d.externalPowerByVsys());
-  // empty cell + USB: never low-lock / sleep while charging
-  BatteryMonitor e2; t = 0;
-  for (; t < 5000; t += 20) e2.update(t, 4500);
-  CHECK(e2.externalPowerByVsys() && !e2.lowLock() && !e2.sleepRequested());
+  for (; t < 3000; t += 20) d.update(t, 6400);
+  CHECK(!d.lowLock() && !d.sleepRequested() && d.percent() == 100);
+  // chem switch re-bases the percentage
+  d.setChem(CHEM_ALK); d.update(t, 5600); t += 20;
+  for (; t < 6000; t += 20) d.update(t, 5600);
+  CHECK(d.chem() == CHEM_ALK && d.percent() >= 59 && d.percent() <= 63);
   // percent hysteresis: +-1 does not change the shown value
   BatteryMonitor h; t = 0;
-  for (; t < 2000; t += 20) h.update(t, 3900);
+  for (; t < 2000; t += 20) h.update(t, 4880);
   int p0 = h.percent();
-  for (; t < 4000; t += 20) h.update(t, 3902);
+  for (; t < 4000; t += 20) h.update(t, 4884);
   CHECK(h.percent() == p0);
+  // thresholds as specified
+  CHECK(kLowLockMv == 4200 && kDeepSleepMv == 4000);
+}
+
+static void test_vbat_limit() {
+  CHECK(vbatDutyLimitPermille(0) == 1000);          // no valid reading: no limit
+  CHECK(vbatDutyLimitPermille(4800) == 1000);
+  CHECK(vbatDutyLimitPermille(6000) == 1000);
+  CHECK(vbatDutyLimitPermille(6400) == 937);        // 6.0/6.4
+  CHECK(vbatDutyLimitPermille(6600) == 909);
+  CHECK(vbatDutyLimitPermille(7500) == 800);
+  // effective motor voltage never exceeds 6 V at full command, on top of trim/maxspd
+  for (int mv = 4000; mv <= 7000; mv += 50) {
+    int d = scaleSpeed(100, 0, 100) * vbatDutyLimitPermille(mv) / 1000;
+    CHECK(mv * d / 1000 <= 6000);
+  }
+  CHECK(scaleSpeed(100, 10, 80) * vbatDutyLimitPermille(6400) / 1000 == 880 * 937 / 1000);
 }
 
 static void test_motion() {
@@ -207,7 +238,7 @@ static void test_ring() {
 }
 
 int main() {
-  test_parser(); test_assembler(); test_battery(); test_motion(); test_scale_ramp(); test_gate(); test_ring();
+  test_parser(); test_assembler(); test_battery(); test_motion(); test_scale_ramp(); test_vbat_limit(); test_gate(); test_ring();
   printf("%d checks, %d failed\n", checks, fails);
   return fails ? 1 : 0;
 }

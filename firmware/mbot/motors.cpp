@@ -4,6 +4,7 @@
 #include "config.h"
 #include "settings.h"
 #include "motion_logic.h"
+#include "sensors.h"
 using namespace mbot;
 
 namespace {
@@ -12,26 +13,43 @@ int curL = 0, curR = 0;       // permille, ramped
 uint32_t lastMs = 0;
 bool locked = false, coasting = true;
 
-struct Chan { int in1, in2; };
-constexpr Chan chL{PIN_AIN1, PIN_AIN2}, chR{PIN_BIN1, PIN_BIN2};
+struct Chan { int in1, in2; uint8_t ledc; int pwmPin; };   // pwmPin: pin currently owned by the LEDC channel (-1 = none)
+Chan chL{PIN_AIN1, PIN_AIN2, CH_MOTL, -1}, chR{PIN_BIN1, PIN_BIN2, CH_MOTR, -1};
 
-// duty (permille, signed): >0 forward, <0 reverse. brake: both inputs high.
-void drive(const Chan& c, int duty, bool invert, bool brake) {
-  if (invert) duty = -duty;
-  int a = 0, b = 0;   // LEDC duty (0..kPwmFull) for in1 / in2
-  if (duty == 0) {
-    a = b = brake ? kPwmFull : 0;
-  } else {
-    int mag = (iabs(duty) * kPwmFull) / 1000;
-#if MBOT_SLOW_DECAY
-    int pwmInv = kPwmFull - mag;                // PWM'd input is high during the OFF (brake) part
-    if (duty > 0) { a = kPwmFull; b = pwmInv; } else { a = pwmInv; b = kPwmFull; }
-#else
-    if (duty > 0) { a = mag; b = 0; } else { a = 0; b = mag; }
-#endif
+void setStatic(Chan& c, int pin, int level) {
+  if (c.pwmPin == pin) { ledcDetach(pin); c.pwmPin = -1; }
+  pinMode(pin, OUTPUT);
+  digitalWrite(pin, level);
+}
+void setPwm(Chan& c, int pin, int duty) {
+  if (c.pwmPin != pin) {
+    if (c.pwmPin >= 0) { ledcDetach(c.pwmPin); c.pwmPin = -1; }
+    ledcAttachChannel(pin, kPwmHz, kPwmBits, c.ledc);
+    c.pwmPin = pin;
   }
-  ledcWrite(c.in1, a);
-  ledcWrite(c.in2, b);
+  ledcWrite(pin, duty);
+}
+
+// duty (permille, signed): >0 forward, <0 reverse. brake: both inputs high. One input is always static,
+// the other carries the PWM, so a single LEDC channel per motor is enough.
+void drive(Chan& c, int duty, bool invert, bool brake) {
+  if (invert) duty = -duty;
+  if (duty == 0) {
+    setStatic(c, c.in1, brake ? HIGH : LOW);
+    setStatic(c, c.in2, brake ? HIGH : LOW);
+    return;
+  }
+  int mag = (iabs(duty) * kPwmFull) / 1000;
+  int pwmPin = duty > 0 ? c.in2 : c.in1;     // slow decay: PWM'd input high during the OFF (brake) part
+  int stPin  = duty > 0 ? c.in1 : c.in2;
+#if MBOT_SLOW_DECAY
+  setStatic(c, stPin, HIGH);
+  setPwm(c, pwmPin, kPwmFull - mag);
+#else
+  pwmPin = duty > 0 ? c.in1 : c.in2; stPin = duty > 0 ? c.in2 : c.in1;   // fast decay: PWM on the driven input
+  setStatic(c, stPin, LOW);
+  setPwm(c, pwmPin, mag);
+#endif
 }
 
 void writeBoth(bool brake) {
@@ -43,10 +61,6 @@ void writeBoth(bool brake) {
 namespace motors {
 
 void begin() {
-  ledcAttachChannel(PIN_AIN1, kPwmHz, kPwmBits, CH_AIN1);
-  ledcAttachChannel(PIN_AIN2, kPwmHz, kPwmBits, CH_AIN2);
-  ledcAttachChannel(PIN_BIN1, kPwmHz, kPwmBits, CH_BIN1);
-  ledcAttachChannel(PIN_BIN2, kPwmHz, kPwmBits, CH_BIN2);
   coast();
   lastMs = millis();
 }
@@ -69,6 +83,8 @@ void update(uint32_t now) {
   if (locked) return;
   int wl = scaleSpeed(tgtL, g_cfg.trimL, g_cfg.maxspd);
   int wr = scaleSpeed(tgtR, g_cfg.trimR, g_cfg.maxspd);
+  int lim = vbatDutyLimitPermille(sensors::battery.mv());   // keep motor voltage <= 6 V on fresh alkaline
+  wl = wl * lim / 1000; wr = wr * lim / 1000;
   int nl = rampStep(curL, wl, dt, kRampUpPerMs, kRampDownPerMs);
   int nr = rampStep(curR, wr, dt, kRampUpPerMs, kRampDownPerMs);
   if (nl != curL || nr != curR || coasting) {

@@ -1,6 +1,6 @@
-# M-Bot main board rev A1: electronics design
+# M-Bot main board rev B: electronics design
 
-> Rev A1 (decision E7): ESP32-C3-MINI-1 rotated 180° to (53.0, 8.3), antenna at the rear edge. The charger block moved to the front-right. The circuit is unchanged. Coordinates are in INTERFACE.md.
+> Rev B (decision E8, 2026-12-23): cost reduction. The 18650 + BQ24075 charger is replaced by a **4×AA pack (NiMH or alkaline) with no on-board charging**. The WS2812B + level shifter become two plain LEDs. The USBLC6 is removed, the LDO is replaced and SW2 is now an SMD part. Board outline, holes, antenna-at-rear placement (rev A1), connector centres and the GPIO map (except GPIO8/GPIO20) are unchanged. The change list is in INTERFACE.md. The rev A/A1 charger design is in git history.
 
 Single source: `kicad/design.py` (parts, nets, LCSC numbers, placement). Everything else is generated from it
 (`kicad/run_all.sh`). Calculations: `calc/power_calc.py`, with its output in `calc/power_calc.out`. The numbers below come from that script.
@@ -8,128 +8,120 @@ Single source: `kicad/design.py` (parts, nets, LCSC numbers, placement). Everyth
 ## 1. Block diagram
 
 ```
- USB-C (J1, HRO TYPE-C-31-M-12)            CC1/CC2: 5.1k to GND each (USB-C sink, 5 V only)
-   │ VBUS ──C1 1µF──┐                       D+/D-: USBLC6-2SC6 (U5, rail pin to 3V3) ─► ESP32-C3 GPIO19/18 (native USB)
-   │                ▼
-   │         ┌───────────────┐  ISET 1.00k → ICHG 0.89 A     ILIM 1.5k → IIN ≤1.07 A   TMR 51k → 41 min / 6.8 h
-   │         │  BQ24075 (U2) │  TS ◄── J2 pin 3: 10k NTC on cell   CE,EN1,SYSOFF=GND  EN2=OUT
-   │         │ IN   OUT  BAT │  /CHG ─► red LED D2 (from VBUS)      /PGOOD ─► GPIO20 (10k to 3V3)
-   │         └──┬─────┬──────┘
-   │            │VOUT │VBAT ◄── Q1 AO3401A (reverse-polarity P-FET, gate 10k→GND) ◄── J2 pin 1 BAT+ (18650, front edge)
-   │            ▼
-   │   Q2 AO3401A load switch, gate: SW1 slide (ON=GND / OFF=VOUT) + 100k to source
-   │            ▼ VSYS (3.0–4.2 V on battery, ≈4.6–5.2 V with USB present)
-   │   ├─► DRV8833 VM (U4): BOUT→J3 motor L, AOUT→J4 motor R, xISEN = 2×0.1 Ω → Itrip 1.0 A
-   │   ├─► ME6211C33 LDO (U3) → +3V3 → ESP32-C3-MINI-1, sensors, pull-ups
-   │   ├─► WS2812B-2020 VDD (D3); DIN through SN74LV1T34 (U6, VCC=VSYS) from GPIO8
-   │   ├─► 100k/100k divider → GPIO0 (VBAT_SENSE), green power LED D1
-   │   └─► expansion J8 pin 4
+ 4×AA pack (off-board holder, 3.6–6.6 V) ── J2 (XH-2, front edge) ── BAT_RAW
+                                                                       │
+                     Q1 AO3401A reverse-polarity P-FET (gate 10k → GND) ▼
+                                                                     VBAT ── TP4
+                     Q2 AO3401A load switch, gate: SW1 slide (ON = GND / OFF = VBAT) + 100k to source
+                                                                       ▼
+                                                                     VSYS = switched VBAT ── TP1
+   ├─► DRV8833 VM (U4): BOUT→J3 motor L, AOUT→J4 motor R, xISEN = 2×0.1 Ω → Itrip 1.0 A
+   ├─► 100k/39k divider → GPIO0 (VBAT_SENSE, Vbat = Vadc × 139/39), green power LED D1 (1k)
+   ├─► expansion J8 pin 4 (up to 6.6 V)
+   └─► D4 B5819W ──┐
+                    ├── VIN_LDO ── C8 10µF ── HT7833 (U3, SOT-89, 8 V max, 500 mA) ── +3V3 ── ESP32-C3-MINI-1, sensors
+ USB-C (J1) VBUS ─► D5 B5819W ──┘          (USB = programming / bench power only; never reaches the battery)
+   CC1/CC2: 5.1k to GND (5 V sink).  D+/D−: direct to GPIO19/18 (native USB-Serial-JTAG).
+
+ Status LEDs under the light pipe (35, 40):  GPIO20 → 470 Ω → RED D2 → GND (active high)
+                                             3V3 → 100 Ω → GREEN D3 → GPIO8 (active low, 10k pull-up keeps the strap high)
 ```
 
 ## 2. Schematic description (by function)
 
 | Block | Parts | Notes |
 |---|---|---|
-| USB-C input | J1, R1/R2 5.1 k, U5 USBLC6-2SC6, C1 | Sink only, default USB power. USBLC6 rail pin goes to 3V3, not VBUS, because VBUS can legally reach 6.4 V (BQ OVP range) and the USBLC6 rail is meant for ≤5.5 V. |
-| Charger / power path | U2 BQ24075RGTR, R3/R4/R5, C2/C3, D2+R6, R7 | 28 V-tolerant input, OVP 6.6 V, 4.20 V regulation, NTC (TS), pre-charge and fast-charge safety timers, thermal regulation, power path (the robot runs from USB with a flat or missing cell). /PGOOD goes to GPIO20 = USB present. /CHG drives the charge LED. |
-| Battery input | J2 (XH-3: BAT+, GND, NTC), Q1 AO3401A + R8 | Reverse-polarity P-FET. A reversed cell leaves Q1 off and its body diode reverse-biased. |
-| Power switch | Q2 AO3401A, SW1 C&K OS102011MA1Q, R9 100 k | The slide switch only switches the FET gate (no load current through the switch). **Charging works with the switch OFF**, because the charger sits before the switch. |
-| VSYS loads | C4/C5 22 µF, C6, C17 | Bulk capacitance for the motor driver (the DRV8833 datasheet asks for ≥10 µF). |
-| 3V3 | U3 ME6211C33M5G-N, C8, C9, C10, C11 | 500 mA, Vin max 6 V (VSYS reaches ≤5.6 V on USB). |
-| MCU | U1 ESP32-C3-MINI-1-N4, R13/C12 EN RC, R14/R16/R18 strap pull-ups | Pin map as in SPEC §3, except **GPIO20 = charger PGOOD** (see INTERFACE.md, D-E1). |
-| Motor driver | U4 DRV8833PWPR, C15 2.2 µF VINT, C16 10 nF VCP, R23 nSLEEP 10 k to 3V3, RS1–RS4, R19–R22 | Current regulation at 1.0 A per bridge (0.8–1.2 A) using 2×0.1 Ω in series per bridge. The 4.7 k pull-downs on the four inputs keep the motors coasting during reset whatever the ESP32's internal reset pulls are. **Layout note:** U4 sits rotated so that its bridge B faces the left connector, so the left motor (SPEC AIN1/AIN2 = GPIO5/6) is wired to DRV pins BIN1/BIN2 and the right motor (SPEC BIN1/BIN2 = GPIO7/10) to AIN1/AIN2. Nets are named ML_*/MR_* (motor left/right). The GPIO→motor mapping of SPEC §3 is unchanged; firmware sees no difference. |
-| RGB LED | D3 WS2812B-2020, U6 SN74LV1T34 level shifter, R17 100 Ω, C13/C14 | The LV1T34 input threshold is TTL-like (VIH 1.35–2.0 V) at any VCC, so 3.3 V logic drives the LED correctly even when VSYS is 5 V on USB. |
-| Piezo | BZ1 TDK PS1240P02BT, R15 100 Ω, R14 10 k pull-up (GPIO2 strap) | The piezo is capacitive, so the strap pull-up sees no DC load. |
-| Sensors | J5/J6 (XH-3: 3V3, GND, AO), R24–R27 10 k/33 k divider + C18/C19 10 nF, J7 (XH-4: 3V3, TRIG, ECHO, GND) | Line inputs are scaled to ≤2.53 V (ADC linear range). |
-| Expansion | J8 (XH-4: 3V3, GND, EXP_IO, VSYS), R28 0 Ω DNP | EXP_IO is not connected by default. Fitting R28 joins it to GPIO20, which is shared with PGOOD. |
-| Test pads | TP1 VSYS, TP2 3V3, TP3 GND, TP4 VBAT, TP5 BOOT/GPIO9, TP6 VBUS, TP7 U0TXD/GPIO21 | 1.5 mm pads, top side, for the factory test jig. |
+| USB-C input | J1, R1/R2 5.1 k, C1 | Sink only, 5 V. Used for flashing, the serial console and bench power. **No ESD array** (no JLC basic part exists, see AUDIT §7). |
+| Battery input | J2 (XH-2: BAT+, GND), Q1 AO3401A + R8 10 k | Reverse-polarity P-FET. A reversed pack leaves Q1 off and its body diode reverse-biased. |
+| Power switch | Q2 AO3401A, SW1 C&K OS102011MA1QN1, R9 100 k | The slide switch only switches the FET gate (no load current through the switch). Off-state drain < 1 µA. |
+| VSYS loads | C4/C5 22 µF 25 V, C6, C17 | Bulk capacitance for the motor driver (DRV8833 asks for ≥ 10 µF). |
+| Logic supply | D4/D5 B5819W, U3 HT7833, C8 10 µF 25 V, C9/C10 10 µF, C11 | Diode-OR of VSYS and VBUS. D4 stops USB from back-feeding the battery (alkalines must never be charged). D5 stops the battery from driving VBUS. |
+| MCU | U1 ESP32-C3-MINI-1-N4, R13/C12 EN RC, R14/R16/R18 strap pull-ups | Pin map as in SPEC §3, except GPIO8 = green LED (active low) and GPIO20 = red LED (active high). |
+| Motor driver | U4 DRV8833PWPR, C15 2.2 µF VINT, C16 10 nF VCP, R23 nSLEEP 10 k to 3V3, RS1–RS4, R19–R22 | VM = VSYS, up to 6.6 V (VM max 10.8 V). Current regulation at 1.0 A per bridge (0.8–1.2 A): 2 × 0.1 Ω in series per bridge. The 4.7 k pull-downs keep the motors coasting during reset. Bridge B drives the left motor and bridge A the right motor (layout); firmware sees the SPEC mapping. |
+| Status LEDs | D2 red NCD0805R1 + R6 470 Ω (GPIO20), D3 green KT-0805G + R17 100 Ω (GPIO8), R16 10 k | Red ≈ 2.8 mA. Green 2–7 mA depending on Vf (2.6–3.1 V). With GPIO8 high (or floating at boot through R16) the green LED has 0 V across it. |
+| Piezo | BZ1 TDK PS1240P02BT, R15 100 Ω, R14 10 k pull-up (GPIO2 strap) | unchanged |
+| Sensors | J5/J6 (XH-3: 3V3, GND, AO) with 10 k/33 k dividers + 10 nF, J7 (XH-4: 3V3, TRIG, ECHO, GND) | unchanged |
+| Expansion | J8 (XH-4: 3V3, GND, EXP_IO, VSYS), R28 0 Ω DNP | EXP_IO not connected by default; R28 would join it to GPIO20 (red LED). |
+| Test pads | TP1 VSYS, TP2 3V3, TP3 GND, TP4 VBAT, TP5 BOOT/GPIO9, TP6 VBUS, TP7 U0TXD/GPIO21 | unchanged positions |
 
-The KiCad schematic (`kicad/mbot.kicad_sch`, PDF in `kicad/mbot_schematic.pdf`) is **generated**. Symbols are placed on a grid and connected with net labels on the pin ends; there are no drawn wires. It is electrically complete (the netlist exported from it is checked against design.py), but it is not a hand-drawn, presentation-quality schematic. The diagram above and the table are the readable form.
+The KiCad schematic (`kicad/mbot.kicad_sch`, PDF `kicad/mbot_schematic.pdf`) is generated: symbols on a grid, connected by net labels on the pin ends. It is electrically complete (the netlist exported from it is checked against design.py), but it is not a presentation-quality drawing.
 
-## 3. Charger choice (TI BQ24075RGTR, LCSC C15464)
+## 3. Battery and regulator choice
 
-| Candidate | OVP | NTC | Timer | Power path | JLC (2026-12-21) | Verdict |
-|---|---|---|---|---|---|---|
-| **BQ24075** | 6.6 V, IN rated 28 V | yes (TS, 0–50 °C) | yes (programmable) | yes, OUT regulated 5.5 V, SYSOFF | $0.81 @10, 19.6 k stock | **chosen** |
-| BQ24072 | 6.6 V | yes | yes | yes, OUT = VBAT+225 mV | $0.86, 394 stock | low stock. The lower VSYS on USB would make the WS2812 easier, but there is no SYSOFF and the price is the same. |
-| BQ24074 | 10.5 V | yes | yes | yes | $1.88 | 2× the price, and the higher OVP is not needed. |
-| TP4056 (module) | no | TEMP pin | no | no | ~$0.05 | rejected in D3 (no OVP, no timer, no power path) |
-| BQ21040 / BQ25170 | yes | yes | yes | no | not stocked at JLC | no power path, so the robot would not run on USB with a flat cell |
+**Battery (integrator/user decision E8).** 4×AA in series covers both chemistries: NiMH 4.8 V nominal (5.8 V off the charger, 3.8 V empty) and alkaline 5.0 V nominal under load (6.4–6.6 V fresh, 3.6 V empty). 3×AA was rejected: NiMH would sit at 3.6 V nominal, below what the LDO needs. AAA has a third of the capacity at a similar price. Without on-board charging there is no charger IC, NTC, OVP or safety timer, and no lithium cell to ship (no UN38.3 paperwork).
 
-**Where the load connects.** The load hangs on the power-path **OUT** pin, not on the battery node. From the TI datasheet (SLUS810N, checked on ti.com):
-* OUT and BAT discharge current: 4.5 A recommended, 5 A absolute maximum. Our worst case is about 2.6 A, so there is margin.
-* The BAT→OUT FET drops 50 mV typ / 100 mV max at 1 A, which is roughly 50 mΩ.
-* With no input connected, the IC still runs **short-circuit protection on OUT**: if VOUT falls below VBAT−250 mV for 250 µs, OUT switches off and retries every 60 ms. This protects the VSYS and expansion wiring before the cell PCM has to act.
-* The charge current is measured on the battery side, so the system load does not upset termination or the timer. Input current is shared between system and charger with DPPM and supplement mode.
-* The board runs from USB without a battery fitted, which makes factory flashing and testing possible.
+**3.3 V regulator.** Requirements: Vin max ≥ 7 V (fresh alkaline 6.6 V), ≥ 300 mA (Wi-Fi TX bursts of 350 mA), low dropout (the pack ends at 3.6 V minus a Schottky drop). JLC parts search on 2026-12-23, basic library only:
 
-Settings: ICHG = 890/1.00 k = 0.89 A (0.80–0.97 A), about 0.36 C for a 2500 mAh cell (≤0.5 C ✓). IIN,max = 1610/1.5 k = 1.07 A. Pre-charge is 88 mA and termination about 89 mA. Pre-charge timer 41 min typ, fast-charge timer 6.8 h typ (5.1 h minimum). A 3500 mAh cell finishes in about 3.9 h, so the timer does not cut a healthy charge short.
+| Basic part | Vin max | Iout | Dropout | Verdict |
+|---|---|---|---|---|
+| AMS1117-3.3 (C6186) | 15 V | 1 A | 1.1 V | needs VBAT ≥ 4.8 V (1.2 V/cell): the robot would stop at half capacity. Rejected. |
+| XC6206P332MR (C5446) | 6 V | 200 mA | 0.25 V | Vin and current too low. Rejected. |
+| HT7533-1 (C14289) | 30 V | 100 mA | low | current too low. Rejected. |
+
+No basic LDO meets all three requirements, so U3 is the **extended part Holtek HT7833 (C50936, SOT-89, 8 V, 500 mA, about 0.35 V dropout at 350 mA)**. Second source with the same footprint and pinout: UMW HT7833-A (C347195, 12 V, $0.06). The extended fee is $0.61 per board at a batch of 5. An AMS1117 would be cheaper by that amount but loses about half the battery life.
+
+**Diodes.** B5819W (C8598, basic, 40 V, 1 A). D4 drop: about 0.2 V at 40 mA and 0.42 V at 350 mA.
 
 ## 4. Current budget (calc/power_calc.out §1)
 
-| Case | Current from the cell |
+| Case | Current from the battery |
 |---|---|
-| Idle, BLE connected, ultrasonic + 2 line sensors on | 92 mA |
-| Driving, two TT motors running (typ 0.25 A each, ESTIMATE) | 0.61 A |
-| BLE TX peak plus motors | 0.70 A |
-| **Worst case: both motors stalled.** The DRV8833 regulates them to 1.0 A each (1.2 A max) | **2.6 A** |
-| Future Wi-Fi OTA peak (motors locked) | 0.40 A |
+| Idle, BLE connected, ultrasonic + 2 line sensors on, green LED | 97 mA |
+| Idle, Wi-Fi connected instead of BLE | 152 mA |
+| Driving, two TT motors running (typ 0.25 A each, ESTIMATE) | 0.60 A |
+| Wi-Fi TX peak + both motors running | 0.91 A |
+| **Worst case: both motors stalled**, DRV8833 regulation at 1.0 A each (1.2 A max) | **2.8 A** (transient) |
+| 3V3 rail | 94 mA typ, 403 mA peak (HT7833 rated 500 mA) |
 
-ESP32-C3 currents (BLE avg 40 mA, peak 130 mA, Wi-Fi TX 350 mA) are ESTIMATEs from the Espressif datasheet. They could not be re-checked here because espressif.com is blocked. The TT motor figures are ESTIMATEs and need a bench measurement (no-load, running and stall current at 3.7 V). Without the current limit, a stalled TT motor would draw about 1.0 A at 4.2 V if R_wind ≈ 3.5 Ω. Cheap motors vary, and the 0.2 Ω sense resistors keep the worst case bounded.
+**Motor current limit at 4×AA voltages.** A TT motor (R_wind ≈ 4 Ω, ESTIMATE) would stall at 1.42 A from 6.6 V and 1.38 A from fresh alkaline at 6.4 V. The DRV8833 still regulates each bridge to 1.0 A, so the 1.0 A setting is kept. Its OCP (≥ 2 A) is not reached.
+
+**3.3 V headroom (calc §3).** Full regulation needs VBAT ≥ 3.59 V at 40 mA, ≥ 3.80 V at 150 mA and ≥ 4.07 V at a 350 mA Wi-Fi burst. At the empty-pack voltage of 3.6 V the module still gets 3.3 V at BLE load. During a Wi-Fi burst it gets about 2.83 V, below the ESP32-C3 3.0 V minimum. Firmware should therefore treat **VBAT < 4.0 V (loaded) as "battery low": lock the motors and warn**, and go to deep sleep below 3.6 V. On USB alone, VIN_LDO ≈ 4.6 V, which leaves 0.9 V of margin.
+
+**Battery sag (calc §4).** NiMH (pack Ri ≈ 0.12 Ω) drops only 0.07 V when driving. Alkaline (pack Ri ≈ 0.8 Ω fresh, 2–3× that when used) drops 0.48 V when driving and up to about 2 V at a double stall. With nearly empty alkalines, a hard motor start can brown out the ESP32. The firmware ramps the PWM (soft start), and the 44 µF on VSYS plus the D4 diode (which isolates C8 from VSYS dips) ride through short dips. 🔬 Test the motor start on a part-used alkaline pack. **NiMH is the recommended classroom battery.**
 
 ## 5. Traces and thermal
 
-Trace widths follow IPC-2221 (external layer, 1 oz): 1 A needs 0.30 mm for a 10 °C rise, and 2 A needs 0.78 mm. Routing (`kicad/run_all.sh`) works like this:
-1. Fixed pre-routes from `design.py` (PREROUTE_*): the USB-C VBUS pad pairs are joined by vias and a 0.8 mm bar on B.Cu, and the DRV8833 VCP, VM and VINT pins escape straight down to their capacitors.
-2. Freerouting pass 1 routes the rails at a minimum width that leaves routing room: VBUS/VBAT/BAT_RAW/VOUT/VSYS 0.6 mm, motor nets 0.4 mm (motor current is regulated to 1.0 A), 3V3 0.3 mm.
-3. Pass 2 completes the remaining connections. Rail wiring may be ripped up and rerouted at 0.5/0.3/0.3 mm.
-4. `widen()` grows every rail segment toward 0.8–1.0 mm as far as 0.2 mm clearance allows.
-5. `patch_route.py` then checks every net for completeness on its own (KiCad's anchor connectivity) and routes any leftover with a grid A* router. In the final run nothing was left over.
+Trace widths follow IPC-2221 (external layer, 1 oz): 1 A needs 0.30 mm for a 10 °C rise, and 2 A needs 0.78 mm. The routing flow is unchanged from rev A1 (fixed pre-routes, 2-pass Freerouting, `widen()`, `patch_route.py` completeness check). Rev B pass 1 uses rails at 0.5 mm and 3V3 at 0.3 mm (three settings tried; this was the one that completed).
 
-Achieved widths are in `kicad/widen.log`. Rev A1 width-weighted averages: VBUS 0.61, VBAT 0.57, VOUT 0.81, VSYS 0.67 mm (minimum 0.5 mm), 3V3 0.51 mm, motor nets 0.40–0.74 mm (minimum 0.4 mm, which is enough for 1.0 A). In rev A1, pass 1 uses 0.5 mm rails and 0.25 mm 3V3. The 0.3 mm minimums on VBUS, VBAT and VOUT are pad necks under 1 mm long. Both layers carry a GND pour.
+Achieved widths (`kicad/widen.log`), as width-weighted average / minimum in mm: VSYS 0.73 / 0.5, VBAT 0.65 / 0.5 (100 mm long, from Q1 at the front to Q2 at the rear), BAT_RAW 0.73 / 0.5, VIN_LDO 0.70 / 0.5, VBUS 0.93 / 0.6, 3V3 0.52 / 0.3, motor nets 0.48–0.91 / 0.4. A 0.5 mm trace carries the 0.6 A driving current with < 5 °C rise. The 2.8 A double stall is a transient (the DRV8833 chops at 1 A per bridge, and firmware stops a stalled motor). Both layers have a GND pour.
 
 | Part | Condition | Dissipation | ΔT / Tj |
 |---|---|---|---|
-| DRV8833 (RθJA 40.5 °C/W) | 2×0.25 A running | 0.06–0.08 W | +3 °C |
-| DRV8833 | both bridges in current limit, 1.2 A, Rds hot | 1.87 W | Tj ≈ 116 °C at 40 °C ambient (TSD 150 °C) |
-| ME6211 (≈250 °C/W, ESTIMATE) | battery 4.2 V, BLE peak 178 mA | 0.16 W | +40 °C |
-| ME6211 | USB, VSYS 5.0 V, BLE peak | 0.30 W | +76 °C. Acceptable because it is not continuous; LDO thermal shutdown is the backstop |
-| BQ24075 (44.5 °C/W) | charging 0.89 A at VBAT 3.0 / 3.6 / 4.0 V | 1.78 / 1.25 / 0.89 W | +79 / +55 / +40 °C. The IC's own thermal loop reduces ICHG at TJ 125 °C, so a hot board only charges more slowly |
-| AO3401A Q1/Q2 (85 mΩ max @ −2.5 V) | 0.6 A / 2.6 A | 31 / 573 mW | +4 / +72 °C (stall is transient) |
+| HT7833 (SOT-89, ≈110 °C/W with copper, ESTIMATE) | fresh alkaline 6.6 V, 130 mA typ | 0.39 W | +43 °C |
+| HT7833 | 6.6 V, 350 mA Wi-Fi burst | 1.04 W | burst only (ms). Thermal shutdown is the backstop |
+| HT7833 | NiMH 5.8 V / 4.8 V, 130 mA | 0.28 / 0.15 W | +31 / +17 °C |
+| DRV8833 (RθJA 40.5 °C/W) | both bridges at 1.2 A, Rds hot | 1.45 W | Tj ≈ 99 °C at 40 °C ambient (TSD 150 °C) |
+| D4 B5819W | 0.35 A | 0.15 W | fine |
+| AO3401A Q1/Q2 | 2.6 A stall (Vgs ≥ −3.6 V) | ≤ 0.58 W each | transient only |
 
-The EP vias are 0.3 mm drill (JLC standard). They are placed under U2 (4 vias) and U4 (8 vias) into the bottom GND pour.
+The DRV8833 EP has 8 × 0.3 mm vias to the bottom GND pour.
 
-## 6. Battery runtime and charging (calc §6)
+## 6. Battery runtime (calc §6, ESTIMATE)
 
-| Cell | Continuous driving | Classroom (30 % driving) | Idle connected | Charge 0→100 % |
-|---|---|---|---|---|
-| 2500 mAh | 3.5 h | 8.6 h | 23 h | ≈3.0 h |
-| 3000 mAh | 4.2 h | 10.3 h | 28 h | ≈3.4 h |
-| 3500 mAh | 4.9 h | 12.1 h | 32 h | ≈3.9 h |
+| Pack | Continuous driving (0.60 A) | Classroom: 30 % driving (0.25 A avg) | Idle, connected (97 mA) |
+|---|---|---|---|
+| 4 × NiMH 2000 mAh | 3.2 h | 7.7 h | 19.5 h |
+| 4 × alkaline AA | 2.2 h (≈1300 mAh usable at 0.6 A) | 6.9 h | 23.6 h |
 
-Runtime assumes 85 % usable capacity above the 3.45 V motor lock-out (ESTIMATE).
+Alkaline capacity collapses at high current, so NiMH lasts longer when driving and costs less over a school year (≈500 cycles). The motor and ESP32 currents are ESTIMATEs, so measure them on the first boards.
 
 ## 7. Protection summary
 
 | Hazard | Protection |
 |---|---|
-| Cell inserted or wired backwards | Q1 P-FET stays off and its body diode is reversed. If USB is plugged in at the same time, the charger's BAT short-circuit detection (VBAT < 1.8 V, 7.5 mA source) limits current to a few mA. This is by analysis only; it must be tested. |
-| Over-voltage charger / bad cable | BQ24075 IN is rated 28 V and blocks above 6.6 V (OVP) |
-| Over-charge | BQ24075 regulates to 4.20 V ±1 %. The safety timers and the cell's PCM are back-ups. |
-| Over-temperature while charging | 10 k NTC on the cell, so charging only runs between 0.5 °C and 51 °C (B3435). The IC's thermal regulation works independently. |
-| NTC lead missing or a 2-pin cable fitted | TS floats high, the IC sees a "cold" fault and **does not charge** (fail-safe) |
-| Over-discharge | Firmware locks the motors below 3.45 V and sleeps below 3.30 V. The cell PCM (~2.5–3.0 V) is the last resort. |
-| Short on VSYS / expansion / motor wires | BQ24075 OUT short-circuit detection (hiccup) and the DRV8833 OCP (≥2 A, retry). The cell PCM is the last resort. |
-| Motor stall | DRV8833 current regulation at 1.0 A per motor, plus its thermal shutdown |
-| ESD on USB | USBLC6-2SC6 on D+/D−. VBUS relies on the BQ24075 (2 kV HBM) plus C1. **No dedicated VBUS TVS.** Pre-compliance ESD testing (IEC 61000-4-2) is needed. |
-| ESD on external sensor connectors | Series 10 k on the line inputs. The ultrasonic lines go directly to the GPIOs (ESP32-C3 has ±2 kV HBM on-chip). Open issue: consider series resistors or a TVS array. |
+| Pack inserted or wired backwards | Q1 P-FET stays off and its body diode is reversed: no current flows. |
+| USB charging the battery (alkaline leakage/rupture risk) | **Impossible by topology**: D4 blocks VIN_LDO → VSYS. The tiny D4 reverse leakage (µA) is absorbed by the 139 k divider and the power LED on VSYS, so VSYS stays below VBAT and Q2's body diode never conducts. |
+| Battery driving the USB host | D5 blocks VIN_LDO → VBUS. |
+| Over-voltage on USB (bad charger) | HT7833 Vin max 8 V. No OVP; a USB source above 8 V would damage U3 (USB-C without PD only supplies 5 V; this 5.1 k sink never asks for more). |
+| Over-discharge | Firmware locks the motors below about 4.0 V (loaded) and sleeps below 3.6 V (0.9 V/cell). |
+| Short on VSYS / expansion / motor wires | DRV8833 OCP (≥ 2 A, retry) for the motors. **No electronic fuse on VSYS or J8**: an AA pack can deliver > 5 A into a short. Mitigation: J8 is not user-facing; add a PTC in the battery lead (kit item, ESTIMATE $0.05) if wanted. |
+| Motor stall | DRV8833 current regulation at 1.0 A per motor, plus thermal shutdown |
+| ESD on USB | **None on the board (USBLC6 removed).** ESP32-C3 pins have about ±2 kV HBM on-chip. See AUDIT §7. |
+| ESD on sensor connectors | Series 10 k on the line inputs. The ultrasonic lines go directly to the GPIOs. |
 
-## 8. Charging procedure (user / teacher instructions)
+## 8. Battery instructions (user / teacher)
 
-1. Charge the robot with an adult present, indoors, on a hard non-flammable surface, at 5–40 °C room temperature.
-2. Use a USB-C phone charger or computer port that supplies **5 V, at least 1 A**. The board draws up to 1.07 A. A 500 mA computer port may cut out or charge very slowly.
-3. The power switch can be ON or OFF. With it OFF the robot stays off and simply charges. With it ON the robot works, but the motors are locked while the cable is connected.
-4. The **red** charge LED is on while charging and goes off when the battery is full, after about 3–4 h. **Fast blinking (2 Hz) means a safety-timer fault.** Unplug the robot, wait, and try once more. If it blinks again, the cell or the robot needs checking (contact support).
-5. If the red LED never comes on with a cable connected and the battery not full, check the battery cable. It must be the 3-wire cable with the temperature sensor.
-6. Do not charge a damaged, swollen or wet battery. Only use the protected 18650 cell type that was supplied.
-7. Unplug the robot once charging is finished. Store it switched OFF.
+1. Use 4 × AA: rechargeable NiMH (recommended, charge them in an external charger) or alkaline. Do not mix old and new cells or different types.
+2. The robot never charges batteries. USB-C is for programming and can power the robot's brain from a computer while the switch is OFF (the motors do not run on USB alone).
+3. Switch OFF and remove the batteries for long storage (alkaline leakage).
+4. Red LED blinking (firmware) = battery low: replace or recharge the cells.

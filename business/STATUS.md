@@ -1,4 +1,21 @@
-# business/ status (2026-12-21)
+# business/ status (updated 2026-12-23, rev B cost reduction)
+
+## Rev B cost result (batch of 5, EUR per robot, VAT 21% not reclaimed)
+| Scenario | cells excluded | + 4 alkaline AA | + cheap NiMH |
+|---|---:|---:|---:|
+| (1) JLC order of 30 boards | 29.59 | 31.48 | 34.84 |
+| (2) JLC order of 5 boards | 39.79 | 41.68 | 45.04 |
+| (1) VAT reclaimed | 25.18 | 26.75 | 29.52 |
+Target EUR 40 met in scenario (1); scenario (2) is borderline (39.79 without cells, 41.68 with).
+
+## Caveats
+- electronics/BOM.csv still holds rev A; cost_model.py applies a rev B transform (drops BQ24075 + RGB/level shifter/USB ESD, basic AMS1117 LDO, SS12D07 switch, 2 basic LEDs; 3 JLC extended SMT parts: ESP32, DRV8833, USB-C). Re-run when electronics publishes the rev B BOM (transform becomes a no-op).
+- AliExpress-class kit prices (motors, ultrasonic, TCRT5000, XH cables, POM ball, M3 screws, cheap NiMH) are ESTIMATES: AliExpress listings are not reachable by search; reference EU/US prices are in prices.csv. Uncertainty about +/-EUR 3 per robot.
+- 4xAA fresh alkaline = 6.4 V at the motors/DRV8833 (TT motors rated 3-6 V): cap max duty in firmware (maxspd ~80%).
+- Rev B removes battery safety cost items (no Li-ion): compliance docs in BUSINESS_PLAN.md/docs/SAFETY_COMPLIANCE.md still describe rev A (18650) and are out of date for battery sections; compliance cost ignored per user for now.
+- 3D-design idea images were requested by the user but not part of this task (out of scope for business/).
+
+## Earlier status (2026-12-21, rev A)
 
 ## Done
 - `prices.csv` (43 rows): verified rows from search snapshots (LCSC ESP32-C3-MINI, DRV8833, BQ24075, AP2112K, USB-C; EU shops for motors, ultrasonic, XH cables, cells, holder, filament) and JLCPCB Economic PCBA fee table fetched directly from jlcpcb.com.

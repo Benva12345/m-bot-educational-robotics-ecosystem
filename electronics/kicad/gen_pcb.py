@@ -173,8 +173,8 @@ def place():
         board.Add(z)
 
     # board texts
-    for txt, x, y, layer, size in [("M-Bot rev A1", 8.0, 30.0, pcbnew.F_SilkS, 1.2),
-                                   ("M-Bot main board rev A1  2026-12", 35.0, 25.0, pcbnew.B_SilkS, 1.2),
+    for txt, x, y, layer, size in [("M-Bot rev B", 8.0, 30.0, pcbnew.F_SilkS, 1.2),
+                                   ("M-Bot main board rev B  2026-12", 35.0, 25.0, pcbnew.B_SilkS, 1.2),
                                    ("ON", 9.5, 1.2, pcbnew.F_SilkS, 0.8), ("OFF", 18.5, 1.2, pcbnew.F_SilkS, 0.8)]:
         t = pcbnew.PCB_TEXT(board)
         t.SetText(txt); t.SetPosition(K(x, y)); t.SetLayer(layer)
@@ -191,13 +191,13 @@ def place():
 
 ROUTE_CLASSES = {
     # pass 1: power nets at a minimum width that still leaves routing room (widen() grows them to 0.8/1.0 later)
-    # (rev A1: rails 0.5 / 3V3 0.25 in pass 1 -- the only setting of four tried that Freerouting completed)
-    1: [("PWRHI", ["VBUS", "VBAT", "BAT_RAW", "VOUT", "VSYS"], 0.5, "Via[0-1]_800:400_um"),
+    # (rev A1: rails 0.5 / 3V3 0.25; rev B: rails 0.5 / 3V3 0.3 -- the setting of three tried that completed)
+    1: [("PWRHI", ["VBUS", "VBAT", "BAT_RAW", "VIN_LDO", "VSYS"], 0.5, "Via[0-1]_800:400_um"),
         ("PWRMOT", ["ML_OUT1", "ML_OUT2", "MR_OUT1", "MR_OUT2", "ML_ISEN", "MR_ISEN", "ML_ISEN_M", "MR_ISEN_M"], 0.4, "Via[0-1]_800:400_um"),
-        ("P3V3", ["+3V3"], 0.25, "Via[0-1]_600:300_um")],
+        ("P3V3", ["+3V3"], 0.3, "Via[0-1]_600:300_um")],
     # pass 2: completes the board starting from pass-1 wiring; any non-GND wiring may be ripped up and is then
     # rerouted at these (narrower) widths; widen() afterwards grows rail tracks wherever clearance allows
-    2: [("PWRHI", ["VBUS", "VBAT", "BAT_RAW", "VOUT", "VSYS"], 0.5, "Via[0-1]_800:400_um"),
+    2: [("PWRHI", ["VBUS", "VBAT", "BAT_RAW", "VIN_LDO", "VSYS"], 0.5, "Via[0-1]_800:400_um"),
         ("PWRMOT", ["ML_OUT1", "ML_OUT2", "MR_OUT1", "MR_OUT2", "ML_ISEN", "MR_ISEN", "ML_ISEN_M", "MR_ISEN_M"], 0.3, "Via[0-1]_800:400_um"),
         ("P3V3", ["+3V3"], 0.3, "Via[0-1]_600:300_um")],
 }

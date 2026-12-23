@@ -1,6 +1,6 @@
 # M-Bot — Central Project Specification (single source of truth)
 
-Version: 0.3 (2026-12-21). v0.3 = PCB rev A1 (antenna at rear, DECISIONS E7). v0.2 adopted PCB rev A changes (electronics/INTERFACE.md §4, DECISIONS E1–E6). Every sub-team reads this first. **Do not change an interface defined here without recording it in `docs/DECISIONS.md` and flagging it to the integrator.**
+Version: 0.4 (2026-12-23). **v0.4 = rev B cost-down** (4×AA, no charger, DECISIONS E8). v0.3 = PCB rev A1 (antenna at rear, DECISIONS E7). v0.2 adopted PCB rev A changes (electronics/INTERFACE.md §4, DECISIONS E1–E6). Every sub-team reads this first. **Do not change an interface defined here without recording it in `docs/DECISIONS.md` and flagging it to the integrator.**
 
 ## 0. Product summary
 - Educational differential-drive robot, "tractor / bulldozer" look, ages **8–14** (adult supervision for assembly and charging). Not for children under 3 (small parts).
@@ -12,15 +12,15 @@ Version: 0.3 (2026-12-21). v0.3 = PCB rev A1 (antenna at rear, DECISIONS E7). v0
 |---|---|
 | MCU | **ESP32-C3-MINI-1-N4** module (pre-certified RF module → simplifies RED; Wi-Fi + BLE 5; native USB; RISC-V; ~€2) on custom PCB, SMD assembled by JLCPCB (PCBA) |
 | Link | **BLE only in v1** (Nordic UART Service style). Phone keeps its internet for cloud sync; no Wi-Fi setup for kids/schools. Wi-Fi reserved for future OTA. |
-| Battery | **1× 18650 protected Li-ion** (built-in PCM, button-top, ≥2500 mAh, steel can), in a holder inside a **screw-secured** compartment. |
-| Charging | **TI BQ24075** power-path charger, USB-C 5 V, 28 V input OVP, NTC (0.5–50 °C window), 6.8 h safety timer, ICHG 0.89 A; robot load on charger OUT. Motors disabled by firmware while USB power is present. |
-| Power path | Battery → reverse-polarity P-MOSFET → load switch (P-MOSFET) controlled by small slide switch → VSYS (3.0–4.2 V). VSYS → DRV8833 VM (motors) and → LDO 3.3 V (≥500 mA, low dropout, e.g. RT9080/ME6211/AP2112 class). |
+| Battery | **4×AA (NiMH recommended, alkaline allowed)** in a bought 4×AA box (2-pin JST-XH lead), under a screwed engine-cover hood. VBAT 3.6–6.6 V. NiMH charged in any external charger: **no on-board charging**. (Rev A used a protected 18650 with an on-board charger.) |
+| Charging | None on board (rev B). USB-C is kept for flashing/programming only; VBUS and switched VBAT are diode-ORed (B5819W) into the LDO, so USB can never back-feed the cells. |
+| Power path | Battery → reverse-polarity P-MOSFET → load switch (P-MOSFET + slide switch) → VBAT_SW (3.6–6.6 V) → DRV8833 VM. VBAT_SW and VBUS → Schottky diode-OR → HT7833 3.3 V LDO (8 V max, 500 mA). |
 | Motor driver | **TI DRV8833** (2.7–10.8 V, 1.5 A RMS/bridge). nSLEEP pulled up (10 k) to 3V3. Current-sense pins to GND (or sense resistors if team justifies). |
 | Motors | 2× **TT yellow gear motor 1:48, 3–6 V**, double-D shaft (ubiquitous, cheap, replaceable). |
 | Wheels | 3D-printed 65 mm hub for TT double-D shaft + TPU tyre (or O-ring fallback). Rear/front caster: printed ball caster with 12.7 mm (½") **POM or glass ball (non-metal, near the antenna)**. |
 | Distance | **HC-SR04P / RCWL-1601** ultrasonic (3.0–5.5 V variant), powered at 3.3 V → echo is 3.3 V. Doubles as the robot's "eyes". |
 | Line sensors | 2× TCRT5000 module (analog AO output used), powered 3.3 V, mounted under front. Optional in kit but PCB supports them. |
-| Feedback | 1× WS2812B-2020 RGB LED (VDD from VSYS, DIN 3.3 V), passive **piezo** buzzer (GPIO-driven, quiet → toy acoustic limits), charge LED (hardware), power LED. |
+| Feedback | Two discrete LEDs under the light pipe (green GPIO8 active-low, red GPIO20 active-high; `L r g b` uses r and g), passive **piezo** buzzer, power LED. |
 | Firmware | Arduino-ESP32 core 3.x + **NimBLE-Arduino**; PlatformIO and arduino-cli builds. |
 | App | **React + TypeScript + Vite PWA**, wrapped with **Capacitor** for Android/iOS; BLE via `@capacitor-community/bluetooth-le` (uses Web Bluetooth in Chrome/Edge/Chromebooks); programming via **Blockly**. |
 | Backend | **Supabase** (Postgres + Row Level Security + Auth + Edge Functions), EU region (Frankfurt). Open source → self-hostable, no lock-in. |
@@ -39,7 +39,7 @@ Version: 0.3 (2026-12-21). v0.3 = PCB rev A1 (antenna at rear, DECISIONS E7). v0
 ## 3. Pin assignment (fixed)
 | GPIO | Function | Notes |
 |---|---|---|
-| 0 | VBAT_SENSE (ADC1_CH0) | divider 100 k / 100 k from VSYS(after switch), 100 nF to GND; Vbat = 2×Vadc |
+| 0 | VBAT_SENSE (ADC1_CH0) | divider 100 k / 39 k from switched VBAT, 100 nF; Vbat = Vadc × 139/39 |
 | 1 | LINE_L (ADC1_CH1) | TCRT5000 AO via 10 k/33 k divider (ADC linear range ≈ 2.5 V); firmware rescales to 0–4095 |
 | 3 | LINE_R (ADC1_CH3) | as LINE_L |
 | 4 | US_ECHO | input |
@@ -49,11 +49,11 @@ Version: 0.3 (2026-12-21). v0.3 = PCB rev A1 (antenna at rear, DECISIONS E7). v0
 | 7 | BIN1 (motor R) | |
 | 10 | BIN2 (motor R) | |
 | 2 | PIEZO | strapping pin: 10 k pull-up; piezo via 100 Ω series (high-impedance load) |
-| 8 | RGB LED DIN (WS2812B-2020) | strapping pin: 10 k pull-up |
+| 8 | GREEN LED, active LOW | strapping pin: 10 k pull-up keeps it high at boot |
 | 9 | USER/BOOT button | 10 k pull-up, button to GND, active low |
-| 20 | **PGOOD_N** from BQ24075 (U0RXD) | open-drain, 10 k pull-up, LOW = USB power present (rev A) |
+| 20 | RED LED, active HIGH (U0RXD) | rev B (was PGOOD_N in rev A) |
 | 18/19 | USB D−/D+ | native USB-Serial-JTAG for flashing |
-USB presence = GPIO20 LOW (charger PGOOD). With USB present VBAT_SENSE reads the charger output (≈4.6–5 V), not the cell; firmware reports 100 % / charging then. Factory test: hold USER button 2 s within 5 s after boot (holding at reset = ROM download mode).
+USB presence = USB-Serial-JTAG host connected (firmware). Switch OFF + USB: logic runs from VBUS, VBAT_SENSE ≈ 0 V, so firmware must not treat that as a flat battery. Factory test: hold USER button 2 s within 5 s after boot (holding at reset = ROM download mode).
 
 ## 4. BLE protocol (fixed — firmware and app both implement exactly this)
 - Advertised name: `M-Bot-XXXX` (XXXX = last 2 bytes of MAC, hex upper). Robot hardware ID = full 6-byte MAC as 12 hex upper chars.
@@ -80,7 +80,7 @@ Robot → app:
 | `T <dist_mm> <lineL> <lineR> <batt_mV> <batt_pct> <flags>` | telemetry. dist_mm = 0 if no echo/out of range (>2000). line 0–4095. flags bitmask: 1=usb/charging power present, 2=low battery (<3.45 V), 4=motors locked (usb or low batt), 8=safestop active, 16=button pressed |
 | `K <0/1>` | button event (1 = pressed) |
 | `OK <cmd>` / `E <code> <info>` | ack / error. Codes: 1 unknown cmd, 2 bad args, 3 motors locked, 4 low battery |
-- Battery: <3.45 V under load → motors locked, red LED pulse; <3.30 V → deep sleep (cell PCM is last resort). batt_pct from a Li-ion OCV lookup table.
+- Battery (4×AA): < 4.20 V under load → motors locked (unlock > 4.40 V), red LED pulse; < 4.00 V for 2 s → deep sleep (not while USB is connected or VBAT < 1 V). Motor duty × min(1, 6.0 V / VBAT) so TT motors never see more than 6 V. batt_pct from NiMH or alkaline table (`C chem nimh|alk`).
 
 ## 5. Identity & data model (summary — backend team owns full schema)
 - **Adult** account (parent or teacher): email + password, verified email, password reset by email, records GDPR consent version + timestamp.

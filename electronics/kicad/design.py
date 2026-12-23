@@ -1,4 +1,4 @@
-"""M-Bot main board rev A -- single source of truth for the schematic, netlist and placement.
+"""M-Bot main board rev B (4xAA, no charger) -- single source of truth for the schematic, netlist and placement.
 
 Everything (KiCad schematic, ERC, netlist, PCB placement, BOM, CPL) is generated from this file:
     gen_sch.py  -> mbot.kicad_sch  (symbols + net labels, ERC with kicad-cli)
@@ -41,48 +41,37 @@ PARTS = {
             "A8": None, "B8": None}, "SMT"),
     "R1": R("5.1k", "C25905", "CC1", "GND"),
     "R2": R("5.1k", "C25905", "CC2", "GND"),
-    "U5": ("Power_Protection:USBLC6-2SC6", "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6", "C2687116", "USBLC6-2SC6",
-           {"1": "USB_DN", "6": "USB_DN", "3": "USB_DP", "4": "USB_DP", "2": "GND", "5": "+3V3"}, "SMT"),
     "C1": C("1uF 25V", "C52923", "VBUS", "GND"),
-    # ---------------- Charger / power path (TI BQ24075) ----------------
-    "U2": ("Battery_Management:BQ24075RGT", "BQ24075RGTR",
-           "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm", "C15464", "BQ24075RGTR",
-           {"1": "NTC", "2": "VBAT", "3": "VBAT", "4": "GND", "5": "VOUT", "6": "GND", "7": "PGOOD_N",
-            "8": "GND", "9": "CHG_N", "10": "VOUT", "11": "VOUT", "12": "ILIM", "13": "VBUS", "14": "TMR",
-            "15": "GND", "16": "ISET", "17": "GND"}, "SMT"),
-    "R3": R("1.00k 1%", "C11702", "ISET", "GND"),     # ICHG = 890/1000 = 0.89 A (0.80..0.98 A)
-    "R4": R("1.5k 1%", "C25867", "ILIM", "GND"),      # IIN,max = 1610/1500 = 1.07 A
-    "R5": R("51k 1%", "C25794", "TMR", "GND"),        # t_prechg = 41 min, t_fastchg = 6.8 h typ (5.1 h min)
-    "C2": C("10uF", "C19702", "VBAT", "GND", fp=C0603),
-    "C3": C("10uF", "C19702", "VOUT", "GND", fp=C0603),
-    "R6": R("1.5k", "C25867", "VBUS", "LED_CHG_A"),
-    "D2": ("Device:LED", "RED CHG", "LED_SMD:LED_0603_1608Metric", "C2286", "KT-0603R",
-           {"1": "CHG_N", "2": "LED_CHG_A"}, "SMT"),
-    "R7": R("10k", "C25744", "PGOOD_N", "+3V3"),
-    "J2": ("Connector_Generic:Conn_01x03", "BATT+/GND/NTC", XH.format(n=3), "C144394", "B3B-XH-A(LF)(SN)",
-           {"1": "BAT_RAW", "2": "GND", "3": "NTC"}, "THT"),
+    # ---------------- Battery: 4xAA (NiMH or alkaline) off-board holder, VBAT 3.6..6.6 V (rev B) ----------------
+    "J2": ("Connector_Generic:Conn_01x02", "BATT+/GND 4xAA", XH.format(n=2), "C158012", "B2B-XH-A(LF)(SN)",
+           {"1": "BAT_RAW", "2": "GND"}, "THT"),
     "Q1": ("Transistor_FET:AO3401A", "AO3401A (rev. pol.)", SOT23, "C15127", "AO3401A",
            {"1": "Q1_G", "2": "VBAT", "3": "BAT_RAW"}, "SMT"),
     "R8": R("10k", "C25744", "Q1_G", "GND"),
     "Q2": ("Transistor_FET:AO3401A", "AO3401A (load sw.)", SOT23, "C15127", "AO3401A",
-           {"1": "SW_G", "2": "VOUT", "3": "VSYS"}, "SMT"),
-    "R9": R("100k", "C25741", "SW_G", "VOUT"),
+           {"1": "SW_G", "2": "VBAT", "3": "VSYS"}, "SMT"),
+    "R9": R("100k", "C25741", "SW_G", "VBAT"),
     "SW1": ("Switch:SW_SPDT", "POWER", "Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q", "C226259",
-            "C&K OS102011MA1QN1", {"1": "GND", "2": "SW_G", "3": "VOUT"}, "THT"),
-    # ---------------- VSYS rail ----------------
+            "C&K OS102011MA1QN1", {"1": "GND", "2": "SW_G", "3": "VBAT"}, "THT"),
+    # ---------------- VSYS rail = switched VBAT (3.6..6.6 V) ----------------
     "C4": C("22uF 25V", "C45783", "VSYS", "GND", fp=C0805),
     "C5": C("22uF 25V", "C45783", "VSYS", "GND", fp=C0805),
     "C6": C("100nF", "C1525", "VSYS", "GND"),
     "R10": R("100k 1%", "C25741", "VSYS", "VBAT_SENSE"),
-    "R11": R("100k 1%", "C25741", "VBAT_SENSE", "GND"),
+    "R11": R("39k 1%", "C23153", "VBAT_SENSE", "GND", fp="Resistor_SMD:R_0603_1608Metric"),   # Vbat = Vadc*139/39
     "C7": C("100nF", "C1525", "VBAT_SENSE", "GND"),
     "R12": R("1k", "C11702", "VSYS", "LED_PWR_A"),
     "D1": ("Device:LED", "GREEN PWR", "LED_SMD:LED_0805_2012Metric", "C2297", "KT-0805G",
            {"1": "GND", "2": "LED_PWR_A"}, "SMT"),
-    # ---------------- 3.3 V LDO ----------------
-    "U3": ("Regulator_Linear:AP2112K-3.3", "ME6211C33M5G-N", SOT235, "C82942", "ME6211C33M5G-N",
-           {"1": "VSYS", "2": "GND", "3": "VSYS", "4": None, "5": "+3V3"}, "SMT"),
-    "C8": C("1uF 25V", "C52923", "VSYS", "GND"),
+    # ---------------- logic supply: VBUS / VSYS diode-OR -> 3.3 V LDO (rev B) ----------------
+    # D4/D5 block USB -> battery back-feed (alkalines must never be charged) and battery -> VBUS.
+    "D4": ("Device:D_Schottky", "B5819W", "Diode_SMD:D_SOD-123", "C8598", "B5819W SL",
+           {"1": "VIN_LDO", "2": "VSYS"}, "SMT"),
+    "D5": ("Device:D_Schottky", "B5819W", "Diode_SMD:D_SOD-123", "C8598", "B5819W SL",
+           {"1": "VIN_LDO", "2": "VBUS"}, "SMT"),
+    "U3": ("Regulator_Linear:HT75xx-1-SOT89", "HT7833", "Package_TO_SOT_SMD:SOT-89-3", "C50936", "Holtek HT7833",
+           {"1": "GND", "2": "VIN_LDO", "3": "+3V3"}, "SMT"),
+    "C8": C("10uF 25V", "C15850", "VIN_LDO", "GND", fp=C0805),
     "C9": C("10uF", "C19702", "+3V3", "GND", fp=C0603),
     # ---------------- MCU ----------------
     "U1": ("mbot:ESP32-C3-MINI-1", "ESP32-C3-MINI-1-N4", "mbot:ESP32-C3-MINI-1", "C2838502", "ESP32-C3-MINI-1-N4",
@@ -95,12 +84,12 @@ PARTS = {
             "19": "ML_IN1",       # GPIO5  (SPEC: AIN1 = motor L IN1)
             "20": "ML_IN2",       # GPIO6  (SPEC: AIN2 = motor L IN2)
             "21": "MR_IN1",       # GPIO7  (SPEC: BIN1 = motor R IN1)
-            "22": "LED_DIN_3V3",  # GPIO8  (strap, pulled up)
+            "22": "LED_G_K",      # GPIO8  (strap, pulled up) -- green LED cathode, active LOW (rev B)
             "23": "BOOT",         # GPIO9  (strap, pulled up, button)
             "16": "MR_IN2",       # GPIO10 (SPEC: BIN2 = motor R IN2)
             "26": "USB_DN",       # GPIO18
             "27": "USB_DP",       # GPIO19
-            "30": "PGOOD_N",      # GPIO20 (U0RXD) -- charger PGOOD (deviation D-E1)
+            "30": "LED_RED",      # GPIO20 (U0RXD) -- red LED, active HIGH (rev B; PGOOD removed)
             "31": "US_TRIG",      # GPIO21 (U0TXD)
             **{p: "GND" for p in ["1", "2", "11", "14", "36", "37", "38", "39", "40", "41", "42", "43", "44",
                                   "45", "46", "47", "48", "49", "50", "51", "52", "53"]},
@@ -111,22 +100,21 @@ PARTS = {
     "R13": R("10k", "C25744", "+3V3", "ESP_EN"),
     "C12": C("1uF", "C52923", "ESP_EN", "GND"),
     "R18": R("10k", "C25744", "+3V3", "BOOT"),
-    "SW2": ("Switch:SW_Push", "USER/BOOT", "Button_Switch_THT:SW_PUSH_6mm_H5mm", "C110153", "K2-1102DP-C4SW-04",
-            {"1": "BOOT", "2": "GND"}, "THT"),
+    "SW2": ("Switch:SW_Push", "USER/BOOT", "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A", "C318884", "XKB TS-1187A-B-A-B",
+            {"1": "BOOT", "2": "GND"}, "SMT"),
     # ---------------- piezo ----------------
     "R14": R("10k", "C25744", "+3V3", "PIEZO"),
     "R15": R("100", "C25076", "PIEZO", "PIEZO_DRV"),
     "BZ1": ("Device:Buzzer", "PIEZO", "Buzzer_Beeper:Buzzer_TDK_PS1240P02BT_D12.2mm_H6.5mm", "C76871",
             "TDK PS1240P02BT", {"1": "PIEZO_DRV", "2": "GND"}, "THT"),
-    # ---------------- RGB LED + level shifter ----------------
-    "R16": R("10k", "C25744", "+3V3", "LED_DIN_3V3"),
-    "U6": ("74xGxx:74LVC1G34", "SN74LV1T34DBVR", SOT235, "C100024", "SN74LV1T34DBVR",
-           {"1": None, "2": "LED_DIN_3V3", "3": "GND", "4": "LED_DIN_5V", "5": "VSYS"}, "SMT"),
-    "C13": C("100nF", "C1525", "VSYS", "GND"),
-    "R17": R("100", "C25076", "LED_DIN_5V", "LED_DIN"),
-    "D3": ("LED:WS2812B-2020", "WS2812B-2020", "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm", "C52917434",
-           "WS2812B-2020-V6", {"1": None, "2": "GND", "3": "LED_DIN", "4": "VSYS"}, "SMT"),
-    "C14": C("100nF", "C1525", "VSYS", "GND"),
+    # ---------------- status LEDs under the light pipe (rev B, replaces WS2812B + level shifter) ----------------
+    "R16": R("10k", "C25744", "+3V3", "LED_G_K"),          # keeps GPIO8 HIGH at boot (strap)
+    "R17": R("100", "C25076", "+3V3", "LED_G_A"),
+    "D3": ("Device:LED", "GREEN", "LED_SMD:LED_0805_2012Metric", "C2297", "KT-0805G",
+           {"1": "LED_G_K", "2": "LED_G_A"}, "SMT"),
+    "R6": R("470", "C25117", "LED_RED", "LED_R_A"),
+    "D2": ("Device:LED", "RED", "LED_SMD:LED_0805_2012Metric", "C84256", "NCD0805R1",
+           {"1": "GND", "2": "LED_R_A"}, "SMT"),
     # ---------------- motor driver ----------------
     "U4": ("Driver_Motor:DRV8833PWP", "DRV8833PWPR",
            "Package_SO:HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.46x2.31mm", "C50506", "DRV8833PWPR",
@@ -165,7 +153,7 @@ PARTS = {
            {"1": "+3V3", "2": "US_TRIG", "3": "US_ECHO", "4": "GND"}, "THT"),
     "J8": ("Connector_Generic:Conn_01x04", "EXPANSION", XH.format(n=4), "C144395", "B4B-XH-A(LF)(SN)",
            {"1": "+3V3", "2": "GND", "3": "EXP_IO", "4": "VSYS"}, "THT"),
-    "R28": R("0R DNP", "C17168", "EXP_IO", "PGOOD_N", asm="DNP"),
+    "R28": R("0R DNP", "C17168", "EXP_IO", "LED_RED", asm="DNP"),   # option: GPIO20 to J8 pin 3 (NC by default)
     # ---------------- test points (bare pads, no BOM line) ----------------
     "TP1": ("Connector:TestPoint", "VSYS", "TestPoint:TestPoint_Pad_D1.5mm", None, None, {"1": "VSYS"}, "PAD"),
     "TP2": ("Connector:TestPoint", "3V3", "TestPoint:TestPoint_Pad_D1.5mm", None, None, {"1": "+3V3"}, "PAD"),
@@ -177,7 +165,7 @@ PARTS = {
 }
 
 # power flags for ERC (nets driven only by passive pins)
-PWR_FLAGS = ["VBUS", "GND", "VSYS", "VBAT", "BAT_RAW", "VOUT", "VINT"]  # VINT: DRV8833 internal regulator output, typed power_in in the KiCad library
+PWR_FLAGS = ["VBUS", "GND", "VSYS", "VBAT", "BAT_RAW", "VIN_LDO", "VINT"]  # VINT: DRV8833 internal regulator output, typed power_in in the KiCad library
 
 # ---------------------------------------------------------------------------------------------
 # Placement (SPEC board coordinates). See INTERFACE.md for the published connector data.
@@ -193,29 +181,26 @@ PLACE = {
     "J7": ("c", 34.9, 47.15, 0),    # ultrasonic
     "J6": ("c", 61.0, 39.0, 0),     # line R
     "J8": ("c", 22.5, 36.5, 0),     # expansion
-    "D3": ("c", 35.0, 40.0, 0),     # RGB
+    "D2": ("c", 34.0, 40.0, 90),    # red status LED   } both under the light pipe at (35, 40)
+    "D3": ("c", 36.0, 40.0, 90),    # green status LED }
     "SW2": ("c", 57.6, 46.1, 0),    # user/boot button (rev A1: front-right corner)
     "BZ1": ("c", 20.0, 25.0, 0),    # piezo
-    "D2": ("c", 43.0, 2.5, 0),      # charge LED (rev A1: left of the antenna keep-out)
     "D1": ("c", 26.0, 4.0, 0),      # power LED
     "U1": ("o", 53.0, 8.3, 180),    # ESP32-C3-MINI-1, rev A1: antenna at the REAR edge (Y 0..5.4)
     # free placement
-    "U5": ("c", 35.0, 11.0, 0), "R1": ("c", 31.0, 10.2, 90), "R2": ("c", 39.0, 10.2, 90),
+    "R1": ("c", 31.0, 10.2, 90), "R2": ("c", 39.0, 10.2, 90),
     "C1": ("c", 41.0, 7.5, 90),
-    # rev A1: charger block moved from the rear-right to the front-right (old module area), offset (+3.0, +27.0)
-    "U2": ("c", 47.8, 39.2, 0), "R3": ("c", 45.0, 37.5, 90), "R4": ("c", 46.0, 42.5, 0), "R5": ("c", 48.5, 42.5, 0),
-    "C2": ("c", 53.5, 39.5, 90), "C3": ("c", 48.0, 35.2, 0), "R6": ("c", 43.0, 5.0, 0), "R7": ("c", 51.0, 42.5, 0),
     "Q1": ("c", 18.5, 41.4, 0), "R8": ("c", 22.0, 41.4, 90),
     "Q2": ("c", 22.0, 10.0, 0), "R9": ("c", 18.5, 10.0, 90),
     "C4": ("c", 28.0, 20.0, 90), "C5": ("c", 49.0, 22.0, 90), "C6": ("c", 31.0, 18.0, 0),
     "R10": ("c", 51.0, 22.0, 90), "R11": ("c", 52.2, 22.0, 90), "C7": ("c", 53.4, 22.0, 90),
     "R12": ("c", 23.0, 4.0, 0),
-    "U3": ("c", 28.0, 15.0, 0), "C8": ("c", 25.0, 15.0, 90), "C9": ("c", 31.0, 15.0, 90),
+    "U3": ("c", 27.6, 15.0, 0), "C8": ("c", 24.0, 15.0, 90), "C9": ("c", 32.6, 15.0, 90),
+    "D4": ("c", 21.8, 15.6, 90), "D5": ("c", 35.0, 11.6, 0),
     "C10": ("c", 44.0, 12.0, 90), "C11": ("c", 44.0, 15.3, 90), "R13": ("c", 42.2, 12.0, 90), "C12": ("c", 42.2, 14.6, 90),
     "R18": ("c", 54.0, 31.0, 90),
     "R14": ("c", 44.0, 31.0, 90), "R15": ("c", 28.5, 29.0, 0),
-    "R16": ("c", 52.5, 31.0, 90), "U6": ("c", 36.5, 36.5, 0), "C13": ("c", 33.5, 36.5, 90), "R17": ("c", 38.0, 40.0, 90),
-    "C14": ("c", 33.0, 40.0, 90),
+    "R16": ("c", 52.5, 31.0, 90), "R17": ("c", 37.7, 40.0, 90), "R6": ("c", 32.3, 40.0, 90),
     "U4": ("c", 38.0, 22.0, 270),
     # DRV8833 support caps sit under their pins (pin 11 VCP / 12 VM / 14 VINT, 0.65 mm pitch) so no escape crosses
     "C16": ("c", 37.5, 17.3, 0), "C17": ("c", 37.98, 15.9, 270), "C15": ("c", 39.0, 16.6, 270),
@@ -230,8 +215,7 @@ PLACE = {
 }
 
 # thermal/ground vias (0.3 mm drill, 0.6 mm pad) in exposed pads, SPEC coords relative to part centre
-EP_VIAS = {"U2": [(-0.45, -0.45), (0.45, -0.45), (-0.45, 0.45), (0.45, 0.45)],
-           "U4": [(dx, dy) for dx in (-1.6, -0.55, 0.55, 1.6) for dy in (-0.8, 0.8)]}
+EP_VIAS = {"U4": [(dx, dy) for dx in (-1.6, -0.55, 0.55, 1.6) for dy in (-0.8, 0.8)]}
 
 # fixed pre-routes (SPEC coordinates), placed before autorouting and kept fixed by it.
 # USB-C: the two VBUS pad pairs (A4/B9 left, A9/B4 right) are joined by a via right behind each pad and a
@@ -255,7 +239,7 @@ BOARD_W, BOARD_H = 70.0, 50.0
 ANTENNA_KEEPOUT = (53.0 - 6.6 - 1.0, 0.0, 53.0 + 6.6 + 1.0, 8.3 - 2.9)   # x0, y0, x1, y1 = 45.4, 0, 60.6, 5.4
 
 # Net classes for routing (track width mm, clearance mm)
-NETCLASS_POWER = (["VBUS", "VBAT", "BAT_RAW", "VOUT", "VSYS", "ML_OUT1", "ML_OUT2", "MR_OUT1", "MR_OUT2",
+NETCLASS_POWER = (["VBUS", "VBAT", "BAT_RAW", "VIN_LDO", "VSYS", "ML_OUT1", "ML_OUT2", "MR_OUT1", "MR_OUT2",
                    "ML_ISEN", "MR_ISEN", "ML_ISEN_M", "MR_ISEN_M"], 1.0, 0.2)
 NETCLASS_3V3 = (["+3V3"], 0.5, 0.2)
 

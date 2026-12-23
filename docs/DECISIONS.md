@@ -65,3 +65,11 @@ Format: decision, alternatives considered, why. Append-only; later entries super
 - Change: U1 is rotated 180° to centre (53.0, 8.3). Its antenna occupies X 46.4–59.6, Y 0–5.4, and the copper keep-out (both layers, no tracks, vias or pour) is X 45.4–60.6, Y 0–5.4, extended past the edge. The charger block (U2 and its R/C) moved to the freed front-right area. The charge LED D2 moved to (43.0, 2.5), still rear-visible. The BOOT button SW2 moved to (57.6, 46.1). The ESP decoupling and EN RC moved next to the module.
 - Unchanged: outline, holes, USB-C (X 35), SW1 (X 14), all JST positions, the GPIO map, the RGB LED and the piezo.
 - Rejected alternatives: keeping the antenna at the front with a plastic spacer (the gap to the cell would still be under 10 mm); moving the battery bay (that is a mechanical redesign).
+
+## E8 PCB rev B: cost reduction, 4×AA without on-board charging, fewer JLC extended parts
+- Reason: the whole robot must cost ≤ €40 at a batch of 5 (user request). The integrator contract set 4×AA (NiMH or alkaline, VBAT 3.6–6.6 V) in an off-board holder on JST-XH 2-pin J2 at (15, 47.15).
+- Removed: BQ24075 + NTC + charger passives + charge LED + PGOOD, WS2812B-2020 + SN74LV1T34, USBLC6-2SC6 (no JLC basic ESD array exists; risk in electronics/AUDIT.md §7.1), ME6211 (Vin max 6 V is below the 6.6 V of fresh alkalines).
+- Logic supply: VSYS (switched VBAT) and VBUS are diode-ORed by two B5819W (basic) into an HT7833 (SOT-89, 8 V, 500 mA). USB can never feed the battery. No basic LDO qualifies: AMS1117 has 1.1 V dropout (it would stop at about 1.2 V/cell), XC6206 is 6 V/200 mA and HT7533 is 100 mA. The HT7833 is therefore the 4th extended part (+$0.61/board). Second source: UMW HT7833-A, C347195.
+- GPIO20 = red LED (active high); GPIO8 = green LED (active low, 10 k pull-up keeps the boot strap high). VBAT_SENSE = 100 k/39 k (Vbat = Vadc × 139/39). The DRV8833 VM rises to 6.6 V, and the 1.0 A current regulation is kept.
+- SW2 → XKB TS-1187A (SMD, basic, JLC-placed). SW1 stays the C&K OS102011MA1QN1: the cheap SK12D07VG3 could not be footprint-verified (datasheet host blocked).
+- Result: on-board parts $8.22 → $7.04 per board. Extended SMT parts 8 → 4 (ESP32-C3-MINI-1, DRV8833, HRO USB-C, HT7833); the fee drops from $4.91 to $2.46 per board. DRC: 0 errors, 0 unconnected.

@@ -11,7 +11,7 @@ constexpr size_t kMaxLine = 100;      // bytes of a message, excluding the '\n'
 constexpr size_t kNameMax = 12;       // `C name` limit
 
 enum class CmdType : uint8_t { Ping, Info, Motor, Go, Stop, Beep, Led, Telemetry, Config, Identify };
-enum class CfgKey : uint8_t { TrimL, TrimR, MaxSpd, SafeStop, Name };
+enum class CfgKey : uint8_t { TrimL, TrimR, MaxSpd, SafeStop, Name, Chem };
 
 struct Command {
   CmdType type = CmdType::Ping;
@@ -112,6 +112,12 @@ inline Parse parseCommand(const char* line, Command& out, char* info, size_t inf
         for (size_t i = 0; i < l; ++i) if (v[i] < 0x21 || v[i] > 0x7E) return Parse::BadArgs;
         memcpy(out.name, v, l + 1);
         return Parse::Ok;
+      }
+      if (!strcmp(k, "chem")) {
+        out.key = CfgKey::Chem;
+        if (!strcmp(v, "nimh")) { out.a = 0; return Parse::Ok; }
+        if (!strcmp(v, "alk"))  { out.a = 1; return Parse::Ok; }
+        return Parse::BadArgs;
       }
       if (!parseInt(v, out.a)) return Parse::BadArgs;
       if (!strcmp(k, "trimL"))        { out.key = CfgKey::TrimL;    return inRange(out.a, -20, 20) ? Parse::Ok : Parse::BadArgs; }

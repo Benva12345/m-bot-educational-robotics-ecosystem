@@ -2,6 +2,7 @@
 #include "power.h"
 #include "config.h"
 #include "sensors.h"
+#include "battery_logic.h"
 #include "motors.h"
 #include "led.h"
 #include "esp_sleep.h"
@@ -9,14 +10,12 @@
 #include "driver/usb_serial_jtag.h"
 
 // ---------------------------------------------------------------------------------------------
-// isUsbPowerPresent(): PCB rev A routes the BQ24075 PGOOD (active low) to GPIO20, so this is a
-//  direct read. The old heuristics are kept as a fallback (VSYS > 4.30 V for 300 ms, or a USB host
-//  seen) in case PGOOD is not fitted on a hand-built board.
+// isUsbPowerPresent(): PCB rev B has no charger and no PGOOD. "USB present" = a USB-Serial-JTAG host
+// is connected (SOF frames seen). VSYS-level heuristics are gone: VBAT may legitimately be 6.4 V.
+// A USB wall charger with no data host is NOT detected (the robot is battery powered anyway, so
+// the lockout only matters for a programming/debug cable that could back-power the board).
 // ---------------------------------------------------------------------------------------------
-bool isUsbPowerPresent() {
-  return digitalRead(PIN_PGOOD_N) == LOW
-      || sensors::battery.externalPowerByVsys() || usb_serial_jtag_is_connected();
-}
+bool isUsbPowerPresent() { return usb_serial_jtag_is_connected(); }
 
 namespace power {
 
@@ -30,7 +29,7 @@ void startWatchdog() {
 }
 void feedWatchdog() { esp_task_wdt_reset(); }
 
-void begin() { pinMode(PIN_PGOOD_N, INPUT); }   // external 10k pull-up on PCB
+void begin() {}
 
 void deepSleep() {
   motors::coast();
@@ -41,11 +40,11 @@ void deepSleep() {
 }
 
 void bootBatteryGate() {
-  // Single-shot, called before BLE starts. If the cell is empty and nothing is charging, go back to sleep.
+  // Single-shot, called before BLE starts. If the batteries are flat, go back to sleep.
   int mv = sensors::rawBatteryMv();
-  if (mv > 1000 && mv < 3300) {
+  if (mv > 1000 && mv < mbot::kDeepSleepMv) {
     if (esp_sleep_get_wakeup_cause() != ESP_SLEEP_WAKEUP_TIMER) {   // cold boot: short red warning
-      led::setRaw(255, 0, 0); delay(250); led::off();
+      led::setRaw(255, 0, 0); delay(250); led::off();   // short red warning
     }
     deepSleep();
   }

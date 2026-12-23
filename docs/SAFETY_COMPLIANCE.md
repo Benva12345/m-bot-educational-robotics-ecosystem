@@ -1,5 +1,7 @@
 # M-Bot - EU safety and compliance map (research, 2026-12-21)
 
+> **Rev B note (2026-12-23):** the product now uses **4×AA cells (NiMH or alkaline) with no on-board charger**, not the 18650 + BQ24075 described in places below. Current costs are in `business/COSTS.md` (rev B). Li-ion-specific items (UN 38.3, charger safety, NTC) no longer apply. AA-cell items do: an alkaline-charging warning, a battery cover that needs a tool, and polarity marking.
+
 **This document does not claim compliance.** M-Bot is "designed with these requirements in mind"; every item needs testing and a signed Declaration of Conformity (DoC) by the manufacturer. Not legal advice; confirm with a notified lab/lawyer. Items marked (BK) come from background knowledge and were not verified by search in this session.
 
 ## 1. Applicable legislation

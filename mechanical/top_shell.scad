@@ -4,7 +4,8 @@ zb = plate_z1;          // shell bottom edge sits on plate top
 module outer(s=0){
   // cab (wide) and hood
   rbox(-body_hw_rear+s, s, body_hw_rear-s, rear_len-s, zb-(s>0?1:0), cab_top-s, 6, 6);
-  rbox(-body_hw_front+s, rear_len-20, body_hw_front-s, nose_y0-s, zb-(s>0?1:0), hood_top-s, 4, 4);
+  // rev B: raised hood (rear wall at hood_y0) over the AA box; roof opening + engine cover on top
+  rbox(-body_hw_front+s, hood_y0+s, body_hw_front-s, nose_y0-s, zb-(s>0?1:0), hood_top-s, 4, hood_rt);
 }
 module px(p) { translate([p[0],p[1],0]) children(); }
 usb=[0,0]; 
@@ -22,7 +23,8 @@ module top_shell(){
       translate([rgb[0],rgb[1],pcb_z0+pcb_t+0.8]) cylinder(d=9,h=cab_top-(pcb_z0+pcb_t+0.8)-0.5);
       // button plunger guide tube (chamber below, bore above)
       translate([bt[0],bt[1],30]) cylinder(d=12,h=cab_top-30-0.5);   // rev A1: starts at z30, clear of J6 plug (top ~z28)
-      // piezo: none (holes only)
+      // engine-cover screw bosses hanging from the hood roof (print roof-down: no overhang)
+      for(p=cov_pts) translate([p[0]-4,p[1]-2.25,hood_top-shell_wall-12]) cube([8,4.5,12+0.5]);
     }
     // inner cavity reopen for tube holes
     translate([rgb[0],rgb[1],pcb_z0]) cylinder(d=5,h=cab_top+2);
@@ -37,6 +39,9 @@ module top_shell(){
     translate([-6,-1,16]) cube([12,shell_wall+2,6.5]);                                  // USB-C 12x6.5
     translate([pcb2g([sw_x,0])[0]-6,-1,15.8]) cube([12,shell_wall+2,7]);               // slide switch
     for(l=[led_chg,led_pwr]) translate([pcb2g(l)[0],-1,pcb_z0+pcb_t+0.9]) rotate([-90,0,0]) cylinder(d=3.2,h=shell_wall+2);
+    // roof opening for the AA box + cover tap holes
+    translate([-open_hw,open_y0,hood_top-shell_wall-1]) cube([2*open_hw,open_y1-open_y0,shell_wall+2]);
+    for(p=cov_pts) translate([p[0],p[1],hood_top-11]) cylinder(d=m3_tap,h=12);
     // shaft passages in hood sides
     for(sx=[-1,1]) translate([sx*(mot_x1+1),axle_y,axle_z]) rotate([0,90,0]) cylinder(d=14,h=8,center=true);
     // front doorway for cables to face

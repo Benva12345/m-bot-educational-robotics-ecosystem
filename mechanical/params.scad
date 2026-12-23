@@ -30,9 +30,9 @@ tt_shaft_from_gear_end = 18.5; // shaft axis distance from gearbox front end (Y)
 // --- Chassis ---
 plate_z0 = 7;  plate_t = 3;  plate_z1 = plate_z0 + plate_t;   // ground clearance 5
 axle_z   = wheel_r;
-bay_in_w = 22.5; bay_in_l = 78; bay_in_h = 19.5;  // 1x18650 case w/ leads (77x21x19 class) [VERIFY]
+gap_w = 22.5;   // rev B: empty cable channel between the motors (18650 bay removed)
 wall     = 2;
-bay_half = bay_in_w/2;                // 11.25
+bay_half = gap_w/2;                   // 11.25 (inner cradle wall outer face)
 mot_x0   = bay_half + wall;           // 13.25 inner face of motor
 mot_x1   = mot_x0 + tt_w;             // 35.75
 body_hw_front = mot_x1 + 2.25;        // 38.0
@@ -42,27 +42,32 @@ mot_y0    = 58;                       // rear end of motors
 mot_y1    = mot_y0 + tt_len;          // 128
 axle_y    = mot_y1 - tt_shaft_from_gear_end;   // 109.5
 wheel_in_x= 38.8;                     // inner face of wheel
-bay_y0    = mot_y0 + 1;               // 59
-bay_y1    = bay_y0 + bay_in_l;        // 137
-nose_y0   = bay_y1 + wall;            // 139
+nose_y0   = 139;                      // (unchanged from rev A: 59 + 78 + 2)
 nose_depth= 26;
 nose_y1   = nose_y0 + nose_depth;     // 161
 nose_hw   = 37.5;
-lid_t = 3; lid_z0 = plate_z0 - lid_t;   // lid under plate: z 4..7 (ground clearance 4 under lid)
-bay_z0    = plate_z0;                 // cavity floor = lid top
-bay_z1    = bay_z0 + bay_in_h;        // 27.5 cavity top
-bay_roof  = 2;                        // roof top 29.5; shaft lowest ~29.8 only over gearbox
 mot_z0    = axle_z - tt_h/2;          // 23.25
 mot_z1    = axle_z + tt_h/2;          // 41.75
-clamp_t   = 3.5;
+clamp_t   = 3.95;   // bar top = mot_z1+0.3+3.95 = 46.0 = AA-box seat height
 // --- PCB 70x50 ---
 pcb_w=70; pcb_l=50; pcb_t=1.6; pcb_x0=-35; pcb_y0=4.5;
 pcb_boss_h = 6; pcb_z0 = plate_z1 + pcb_boss_h;   // PCB underside
 pcb_holes = [[4,4],[66,4],[4,46],[66,46]];
 pcb_comp_h = 12;
 // --- shell ---
-shell_wall = 2;
-cab_top = 56;   hood_top = 50;
+shell_wall = 1.2;   // rev B: 3 perimeters of 0.4 (rev A: 2.0)
+// --- rev B: 4xAA box on top of the motors under the hood ---
+aa_w = 62;  aa_l = 58;  aa_h = 16;      // X, Y, Z of a "4xAA holder with cover+screw, no switch", flat 2x2 [VERIFY]
+aa_clear = 0.5;
+seat_z = mot_z1 + 0.3 + clamp_t;        // 46.0 : box rests on clamp bars, inner rails, front lips
+aa_y0 = 65;  aa_y1 = aa_y0 + aa_l;      // 65..123
+aa_z1 = seat_z + aa_h;                  // 62
+hood_y0 = 58; hood_rt = 3;
+hood_top = aa_z1 + 1;                   // 63 : roof top = engine-cover seat (cover adds 2 -> overall H 65)
+cab_top  = hood_top;                    // single flat roof so the shell prints roof-down without supports
+cov_t = 2; cov_hw = 34.5; cov_y0 = 60.5; cov_y1 = 131.5;      // engine cover (hatch) plate
+cov_pts = [[0,62.4],[0,127.2]];         // 2x M3x12 down into roof bosses
+open_hw = aa_w/2 + aa_clear + 0.5; open_y0 = aa_y0 - aa_clear; open_y1 = aa_y1 + aa_clear;   // roof opening for inserting the box
 // --- ultrasonic HC-SR04P [VERIFY] ---
 us_w=45; us_h=20; us_t=1.6; us_tr_d=16.0; us_tr_dx=13; us_tr_len=12; us_cz = 22;
 // --- TCRT5000 module [VERIFY] ---
@@ -81,5 +86,4 @@ clamp_x_in = bay_half - 3; clamp_x_out = 39.2; clamp_y = mot_y0 + 9;
 shell_pts = [[-39.5,30],[39.5,30],[-29,134.5],[29,134.5]];
 face_pts  = [[-28,nose_y0+3],[28,nose_y0+3]];
 cap_pts   = [[-10,caster_y],[0,caster_y+11]];   // rev A1: no screw near the rear-right antenna (PCB X 45-61, Y 0-5)
-lid_pts   = [[-15.5,63],[15.5,63],[-15.5,124],[15.5,124]];
 blade_z = 12; blade_x = 31; blade_R = 14; blade_t = 3;

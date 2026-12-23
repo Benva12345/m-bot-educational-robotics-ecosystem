@@ -1,68 +1,65 @@
 ==============================================================================
-M-Bot main board rev A - calculations
+M-Bot main board rev B - calculations (4xAA)
 ==============================================================================
 
-1. Current budget (from the battery, VSYS)
-   idle, BLE connected, sensors on                    92 mA
-   driving, 2 motors running (typ)                   607 mA
-   BLE TX peak + both motors running                 697 mA
-   worst: both motors stalled (DRV limit)           2597 mA
-   future Wi-Fi OTA peak (motors locked)             402 mA
-   DRV8833 current regulation: Itrip = 200 mV / 0.20 ohm = 1.00 A per motor (0.80..1.20 A over VTRIP tolerance)
-   without limit a stalled TT motor at 4.2 V would draw ~1.01 A (R_wind 3.5 ohm ESTIMATE)
+0. Pack voltage (open circuit, 4 cells)
+   NiMH 2000 mAh   fresh 5.80 V   nominal 4.80 V   end 3.80 V   Ri pack 0.12 ohm
+   alkaline LR6    fresh 6.40 V   nominal 5.00 V   end 3.60 V   Ri pack 0.80 ohm
+   design range VBAT 3.6 .. 6.6 V (INTERFACE.md); all parts on VSYS rated >= 7 V (DRV8833 VM 10.8 V, HT7833 8 V, 22 uF caps 25 V, AO3401A 30 V)
 
-2. Motor supply: VSYS = Vcell - drops; TT motors rated 3-6 V
-   Vcell 4.20 V -> VSYS ~4.09 V while driving (path drop 110 mV at 0.5 A)
-   Vcell 3.70 V -> VSYS ~3.59 V while driving (path drop 110 mV at 0.5 A)
-   Vcell 3.45 V -> VSYS ~3.34 V while driving (path drop 110 mV at 0.5 A)
+1. Current budget (from the battery)
+   idle, BLE connected, sensors on, green LED           97 mA
+   idle, Wi-Fi connected instead of BLE                152 mA
+   driving, 2 motors running (typ)                     597 mA
+   Wi-Fi TX peak + both motors running                 907 mA
+   worst: both motors stalled (DRV limit, +20 %)      2807 mA
+   3V3 rail typ 94 mA, peak 403 mA (HT7833 rated 500 mA)
 
-3. Trace widths (IPC-2221 external layer, 1 oz = 35 um)
-    0.5 A : dT=10 C -> 0.12 mm ; dT=20 C -> 0.08 mm
-    1.0 A : dT=10 C -> 0.30 mm ; dT=20 C -> 0.20 mm
-    2.0 A : dT=10 C -> 0.78 mm ; dT=20 C -> 0.51 mm
-    2.5 A : dT=10 C -> 1.06 mm ; dT=20 C -> 0.70 mm
-   Rule used: VBAT/BAT_RAW/VOUT/VSYS (<=2.5 A peak, short) >= 0.8 mm where pads allow, motor outputs (<=1.2 A) >= 0.6 mm;
-   short necks to 0.5 mm QFN / 0.65 mm HTSSOP pads are 0.25-0.4 mm for < 3 mm length (negligible heating). GND = pours both layers.
-   R(0.8 mm x 40 mm) = 26.5 mOhm  -> 58 mV at 2.2 A
+2. Motor current limit at the highest pack voltage
+   VBAT 6.6 V: unlimited TT stall ~1.42 A -> DRV8833 regulates to 1.00 A (0.80..1.20 A); OCP >= 2 A not reached
+   VBAT 6.4 V: unlimited TT stall ~1.38 A -> DRV8833 regulates to 1.00 A (0.80..1.20 A); OCP >= 2 A not reached
+   VBAT 5.8 V: unlimited TT stall ~1.25 A -> DRV8833 regulates to 1.00 A (0.80..1.20 A); OCP >= 2 A not reached
+   VBAT 4.8 V: unlimited TT stall ~1.03 A -> DRV8833 regulates to 1.00 A (0.80..1.20 A); OCP >= 2 A not reached
 
-4. Thermal
-   DRV8833 running 2 x 0.25 A                       Rds 450 mOhm: P=0.06 W, dT=2 C -> Tj@40C amb 42 C (TSD 150 C)
-   DRV8833 running 2 x 0.25 A                       Rds 650 mOhm: P=0.08 W, dT=3 C -> Tj@40C amb 43 C (TSD 150 C)
-   DRV8833 both in current limit 2 x 1.2 A (worst)  Rds 450 mOhm: P=1.30 W, dT=52 C -> Tj@40C amb 92 C (TSD 150 C)
-   DRV8833 both in current limit 2 x 1.2 A (worst)  Rds 650 mOhm: P=1.87 W, dT=76 C -> Tj@40C amb 116 C (TSD 150 C)
-   LDO battery 4.2 V, avg               I=  88 mA P=  79 mW dT~ 20 C
-   LDO battery 4.2 V, BLE peak          I= 178 mA P= 160 mW dT~ 40 C
-   LDO USB (VSYS ~5.0 V), BLE peak      I= 178 mA P= 303 mW dT~ 76 C
-   LDO USB, Wi-Fi TX peak (ms)          I= 400 mA P= 680 mW dT~170 C
-   BQ24075 charging at VBAT 3.0 V, 0.89 A: P=1.78 W dT=79 C (Tj>125 C -> IC's thermal loop reduces ICHG automatically)
-   BQ24075 charging at VBAT 3.6 V, 0.89 A: P=1.25 W dT=55 C (Tj>125 C -> IC's thermal loop reduces ICHG automatically)
-   BQ24075 charging at VBAT 4.0 V, 0.89 A: P=0.89 W dT=40 C (Tj>125 C -> IC's thermal loop reduces ICHG automatically)
-   AO3401A (Q1 or Q2) at 0.60 A: P=31 mW dT=4 C
-   AO3401A (Q1 or Q2) at 2.60 A: P=573 mW dT=72 C
+3. 3.3 V headroom: VIN_LDO = VBAT - Vf(D4); regulation needs VIN >= 3.3 V + dropout
+   3V3 load   40 mA: Vf 0.20 V + dropout 0.09 V -> full regulation down to VBAT = 3.59 V (0.90 V/cell)
+   3V3 load  150 mA: Vf 0.32 V + dropout 0.18 V -> full regulation down to VBAT = 3.80 V (0.95 V/cell)
+   3V3 load  350 mA: Vf 0.42 V + dropout 0.35 V -> full regulation down to VBAT = 4.07 V (1.02 V/cell)
+   at VBAT 3.6 V (pack empty), 40 mA: 3V3 ~ 3.30 V  (ESP32-C3 min 3.0 V) -> OK
+   at VBAT 3.6 V (pack empty), 350 mA: 3V3 ~ 2.83 V  (ESP32-C3 min 3.0 V) -> BROWN-OUT RISK
+   USB only: VIN_LDO = 5.0 - 0.4 = 4.6 V -> regulated with 0.9 V margin at 350 mA
+   AMS1117-3.3 (JLC basic) for comparison: dropout ~1.1 V -> needs VBAT >= 4.8 V = 1.2 V/cell: rejected
 
-5. BQ24075 settings
-   ICHG  = KISET/RISET  = 0.80 / 0.89 / 0.97 A (min/typ/max)
-   IPRE  = KPRE/RISET   = 88 mA typ;  ITERM = 0.1 x ICHG = 89 mA
-   IINmax= KILIM/RILIM  = 1.00 / 1.07 / 1.15 A (EN2=1, EN1=0)
-   t_prechg = RTMR*KTMR = 31 / 41 / 51 min
-   t_fast   = 10*RTMR*KTMR = 5.1 / 6.8 / 8.5 h
-   VBAT(REG) 4.20 V (4.16-4.23), input OVP 6.6 V (6.4-6.8), IN rated 28 V, OUT regulated 5.5 V max
-   10k NTC B=3435: charging allowed  0.5 C .. 50.8 C (TS 75 uA; open TS -> 'cold' fault -> no charge)
-   10k NTC B=3950: charging allowed  3.5 C .. 47.2 C (TS 75 uA; open TS -> 'cold' fault -> no charge)
+4. Battery sag under load (Ri x I)
+   NiMH 2000 mAh   2 motors running  0.60 A x 0.12 ohm = 0.07 V sag (nominal 4.80 -> 4.73 V)
+   NiMH 2000 mAh   both stalled      2.81 A x 0.12 ohm = 0.34 V sag (nominal 4.80 -> 4.46 V)
+   alkaline LR6    2 motors running  0.60 A x 0.80 ohm = 0.48 V sag (nominal 5.00 -> 4.52 V)
+   alkaline LR6    both stalled      2.81 A x 0.80 ohm = 2.25 V sag (nominal 5.00 -> 2.75 V)
+   -> alkaline near end of life (Ri x2..3) can brown out at motor start: firmware ramps PWM (soft start) and locks the motors below ~4.0 V loaded
 
-6. Battery runtime and charge time
-   2500 mAh: drive continuously  3.5 h | classroom (30 % driving)  8.6 h | idle 23.0 h | charge 0->100 % ~3.0 h (timer min 5.1 h)
-   3000 mAh: drive continuously  4.2 h | classroom (30 % driving) 10.3 h | idle 27.6 h | charge 0->100 % ~3.4 h (timer min 5.1 h)
-   3500 mAh: drive continuously  4.9 h | classroom (30 % driving) 12.1 h | idle 32.2 h | charge 0->100 % ~3.9 h (timer min 5.1 h)
+5. Thermal
+   HT7833 SOT-89 VBAT 6.6 V, 130 mA: 0.39 W -> + 43 C (RthJA ~110 C/W ESTIMATE, with copper)
+   HT7833 SOT-89 VBAT 6.6 V, 350 mA: 1.04 W -> +115 C (RthJA ~110 C/W ESTIMATE, with copper)
+   HT7833 SOT-89 VBAT 5.8 V, 130 mA: 0.28 W -> + 31 C (RthJA ~110 C/W ESTIMATE, with copper)
+   HT7833 SOT-89 VBAT 4.8 V, 130 mA: 0.15 W -> + 17 C (RthJA ~110 C/W ESTIMATE, with copper)
+   peak 350 mA is burst-only (Wi-Fi TX); average dissipation stays < 0.4 W on fresh alkaline
+   DRV8833 both bridges at 1.2 A: 1.45 W -> Tj ~  99 C at 40 C ambient (TSD 150 C)
+   D4 B5819W at 0.35 A: 0.15 W (SOD-123, fine)
+   Q1+Q2 AO3401A at 2.6 A: 2 x 575 mW (85 mOhm max @ -2.5 V; at VBAT >= 3.6 V Vgs is -3.6 V, Rds lower) -> transient only
 
-7. ADC (ESP32-C3, 12 dB attenuation, linear ~0..2.5 V)
-   VSYS 3.00 V (cell empty     ) -> GPIO0 1.50 V
-   VSYS 3.45 V (motor lock     ) -> GPIO0 1.73 V
-   VSYS 4.20 V (full           ) -> GPIO0 2.10 V
-   VSYS 4.60 V (USB, worst low ) -> GPIO0 2.30 V
-   VSYS 5.00 V (USB typ        ) -> GPIO0 2.50 V
-   VSYS 5.50 V (USB max (OUT reg)) -> GPIO0 2.75 V
-   LINE input 3.3 V, module source  0.0 k -> 10k/33k divider -> 2.53 V at ADC
-   LINE input 3.3 V, module source  4.7 k -> 10k/33k divider -> 2.28 V at ADC
-   LINE input 3.3 V, module source 10.0 k -> 10k/33k divider -> 2.05 V at ADC
-   divider source impedance 10k||33k = 7.7 k + 10 nF -> tau 77 us
+6. Runtime (h); effective capacity depends on load (ESTIMATE, to 0.9-1.0 V/cell)
+   pack              continuous driving  classroom (30% drive)  idle connected
+   NiMH 2000 mAh                    3.2                    7.7            19.5
+   alkaline LR6                     2.2                    6.9            23.6
+   (driving 597 mA, classroom average 247 mA, idle 97 mA)
+
+7. Off-state drain (SW1 OFF): Q2 gate = source, divider/LED/LDO unpowered -> AO3401A leakage < 1 uA (DS IDSS)
+   SW1 ON adds R9 100k from VBAT to GND: 60 uA
+
+8. VBAT_SENSE: Vadc = VSYS x 39/139
+   VSYS 3.6 V -> 1.01 V at GPIO0 (12 dB attenuation range ~2.5 V)
+   VSYS 4.0 V -> 1.12 V at GPIO0 (12 dB attenuation range ~2.5 V)
+   VSYS 4.8 V -> 1.35 V at GPIO0 (12 dB attenuation range ~2.5 V)
+   VSYS 5.8 V -> 1.63 V at GPIO0 (12 dB attenuation range ~2.5 V)
+   VSYS 6.6 V -> 1.85 V at GPIO0 (12 dB attenuation range ~2.5 V)
+   source impedance 28 kOhm, 100 nF -> tau 2.8 ms; reads 0 V when SW1 is OFF (USB-only operation)

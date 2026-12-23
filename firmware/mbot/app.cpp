@@ -110,8 +110,8 @@ void setup() {
 
   motors::begin();                          // outputs low first: motors off
   sensors::begin();
-  power::begin();                           // PGOOD_N input (GPIO20)
-  power::bootBatteryGate();                 // empty cell and no USB -> straight back to deep sleep
+  power::begin();                           
+  power::bootBatteryGate();                 // flat batteries -> straight back to deep sleep
   led::begin();
   piezo::begin();
   button::begin();
@@ -183,7 +183,11 @@ void loop() {
   ble::pump();
 
   // Battery protection: deep sleep when the cell is nearly empty (the cell's PCM is the last resort)
-  if (sensors::battery.sleepRequested()) { motors::stopNow(); power::deepSleep(); }
+  // Rev B: switch OFF + USB = logic powered from VBUS via the diode-OR, VBAT_SENSE ~0 V. That is not a
+  // flat battery: never sleep while a USB host is connected or while no battery voltage is seen (< 1 V).
+  if (sensors::battery.sleepRequested() && !isUsbPowerPresent() && sensors::rawBatteryMv() > 1000) {
+    motors::stopNow(); power::deepSleep();
+  }
 
   vTaskDelay(1);    // yield 1 tick (1 ms) to the idle task / BLE host; not a blocking delay of the control path
 }

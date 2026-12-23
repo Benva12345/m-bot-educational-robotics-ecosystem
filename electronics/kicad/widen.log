@@ -1,41 +1,32 @@
-imported 952 track segments, 72 vias
+imported 702 track segments, 53 vias
 net        min_w  width-weighted (mm)   length@min
-+3V3       0.25   0.51    74.2 mm of 195.3 mm
-BAT_RAW    0.60   0.85     3.8 mm of  10.1 mm
-ML_ISEN    0.40   0.74     2.5 mm of  12.3 mm
++3V3       0.30   0.52    51.8 mm of 224.9 mm
+BAT_RAW    0.50   0.73     4.1 mm of   8.8 mm
+ML_ISEN    0.40   0.70     4.1 mm of  12.3 mm
 ML_ISEN_M  1.00   1.00     3.9 mm of   3.9 mm
-ML_OUT1    0.40   0.48    24.6 mm of  36.3 mm
-ML_OUT2    0.40   0.40    41.3 mm of  41.3 mm
-MR_ISEN    0.40   0.68     7.6 mm of  17.0 mm
+ML_OUT1    0.40   0.49     6.6 mm of  35.8 mm
+ML_OUT2    0.40   0.91     5.2 mm of  37.5 mm
+MR_ISEN    0.40   0.48    11.6 mm of  14.6 mm
 MR_ISEN_M  1.00   1.00     3.9 mm of   3.9 mm
-MR_OUT1    0.40   0.59    19.6 mm of  40.3 mm
-MR_OUT2    0.40   0.74    22.6 mm of  73.0 mm
-VBAT       0.30   0.57     0.4 mm of  85.5 mm
-VBUS       0.30   0.61     0.1 mm of  94.9 mm
-VOUT       0.30   0.81     0.8 mm of  79.1 mm
-VSYS       0.50   0.67    53.9 mm of 115.6 mm
+MR_OUT1    0.40   0.48    14.8 mm of  30.8 mm
+MR_OUT2    0.40   0.51    28.7 mm of  43.7 mm
+VBAT       0.50   0.65    63.6 mm of 100.0 mm
+VBUS       0.60   0.93     7.0 mm of  39.9 mm
+VIN_LDO    0.50   0.70     6.9 mm of  16.6 mm
+VSYS       0.50   0.73    34.2 mm of  93.5 mm
 patch_route: open nets after patch: none
-removed one-sided via MR_OUT1 at (39.62, 26.90)
-sk
+k
     Local override; Severity: warning
-    @(144.3300 mm, 119.0000 mm): Reference 'R19'
+    @(142.5700 mm, 138.0000 mm): Reference 'C10'
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; Severity: warning
-    @(160.5000 mm, 118.3400 mm): Reference 'C19'
+    @(110.0000 mm, 116.8300 mm): Reference 'R25'
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; Severity: warning
-    @(139.8400 mm, 142.5000 mm): Reference 'C1'
+    @(110.0000 mm, 118.3400 mm): Reference 'C18'
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; Severity: warning
-    @(139.1400 mm, 134.1000 mm): Reference 'C17'
-[silk_edge_clearance]: Silkscreen clipped by board edge
-    Rule: board setup constraints silk; Severity: warning
-    @(100.0000 mm, 100.0000 mm): Line on Edge.Cuts
-    @(100.0000 mm, 129.1000 mm): Line on F.Silkscreen
-[silk_edge_clearance]: Silkscreen clipped by board edge
-    Rule: board setup constraints silk; Severity: warning
-    @(100.0000 mm, 100.0000 mm): Line on Edge.Cuts
-    @(100.0000 mm, 127.8500 mm): Line on F.Silkscreen
+    @(152.2400 mm, 128.0000 mm): Reference 'C7'
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; Severity: warning
     @(170.0000 mm, 150.0000 mm): Line on Edge.Cuts
@@ -44,6 +35,14 @@ sk
     Rule: board setup constraints silk; Severity: warning
     @(170.0000 mm, 150.0000 mm): Line on Edge.Cuts
     @(170.0000 mm, 122.1500 mm): Line on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(100.0000 mm, 100.0000 mm): Line on Edge.Cuts
+    @(100.0000 mm, 129.1000 mm): Line on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(100.0000 mm, 100.0000 mm): Line on Edge.Cuts
+    @(100.0000 mm, 127.8500 mm): Line on F.Silkscreen
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; Severity: warning
     @(100.0000 mm, 150.0000 mm): Line on Edge.Cuts
@@ -71,7 +70,7 @@ sk
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; Severity: warning
     @(170.0000 mm, 100.0000 mm): Line on Edge.Cuts
-    @(157.6000 mm, 99.6500 mm): Reference 'SW2'
+    @(157.6000 mm, 100.1500 mm): Reference 'SW2'
 
 ** Found 0 unconnected pads **
 

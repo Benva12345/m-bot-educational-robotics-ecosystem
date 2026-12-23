@@ -1,215 +1,210 @@
 ** Drc report for /home/user/m-bot-educational-robotics-ecosystem/electronics/kicad/mbot.kicad_pcb **
-** Created on 2026-12-21 17:18:32 **
+** Created on 2026-12-23 21:23:45 **
 
-** Found 68 DRC violations **
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(142.8400 mm, 134.7000 mm): Reference 'C11'
-    @(142.5600 mm, 135.5078 mm): Line on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(135.0000 mm, 140.5600 mm): Line on F.Silkscreen
-    @(135.0000 mm, 140.7050 mm): Reference 'J1'
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(135.0000 mm, 140.7050 mm): Reference 'J1'
-    @(135.0000 mm, 140.5600 mm): Line on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(139.1400 mm, 134.1000 mm): Reference 'C17'
-    @(138.6400 mm, 133.2922 mm): Line on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(139.1400 mm, 134.1000 mm): Reference 'C17'
-    @(139.3600 mm, 133.2922 mm): Line on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(131.2100 mm, 128.7271 mm): Line on F.Silkscreen
-    @(130.7800 mm, 128.0000 mm): Reference 'RS3'
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(149.8300 mm, 128.0000 mm): Reference 'R10'
-    @(149.7350 mm, 128.2613 mm): Line on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(151.3300 mm, 119.0000 mm): Reference 'R16'
-    @(151.3800 mm, 119.1536 mm): Line on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(147.3800 mm, 119.1536 mm): Line on F.Silkscreen
-    @(147.3300 mm, 119.0000 mm): Reference 'R21'
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(150.6200 mm, 128.1536 mm): Line on F.Silkscreen
-    @(151.0300 mm, 128.0000 mm): Reference 'R11'
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(151.0300 mm, 128.0000 mm): Reference 'R11'
-    @(151.3800 mm, 128.1536 mm): Line on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(151.8200 mm, 128.1536 mm): Line on F.Silkscreen
-    @(152.2400 mm, 128.0000 mm): Reference 'C7'
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(152.5800 mm, 128.1536 mm): Line on F.Silkscreen
-    @(152.2400 mm, 128.0000 mm): Reference 'C7'
+** Found 69 DRC violations **
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; Severity: warning
     @(152.8300 mm, 119.0000 mm): Reference 'R18'
     @(152.8800 mm, 119.1536 mm): Line on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; Severity: warning
-    @(133.5800 mm, 108.8500 mm): Line on F.Silkscreen
-    @(136.8300 mm, 110.0000 mm): Reference 'R17'
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(136.5000 mm, 111.1000 mm): Reference 'U6'
-    @(136.8300 mm, 110.0000 mm): Reference 'R17'
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(133.5800 mm, 111.1500 mm): Line on F.Silkscreen
-    @(136.5000 mm, 111.1000 mm): Reference 'U6'
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(143.8800 mm, 128.0000 mm): Reference 'RS2'
-    @(144.3100 mm, 128.7271 mm): Line on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(145.8300 mm, 119.0000 mm): Reference 'R20'
-    @(145.8800 mm, 119.1536 mm): Line on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(144.3300 mm, 119.0000 mm): Reference 'R19'
-    @(144.3800 mm, 119.1536 mm): Line on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(142.5700 mm, 138.0000 mm): Reference 'C10'
-    @(142.5800 mm, 138.1536 mm): Line on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(141.4500 mm, 128.0000 mm): Reference 'U4'
-    @(141.5800 mm, 128.0000 mm): Reference 'RS1'
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(147.8000 mm, 107.9700 mm): Reference 'U2'
-    @(148.3464 mm, 107.8800 mm): Line on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; Severity: warning
-    @(160.3464 mm, 116.8800 mm): Line on F.Silkscreen
     @(160.5000 mm, 116.8300 mm): Reference 'R27'
+    @(160.3464 mm, 116.8800 mm): Line on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; Severity: warning
     @(160.3464 mm, 118.3800 mm): Line on F.Silkscreen
     @(160.5000 mm, 118.3400 mm): Reference 'C19'
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; Severity: warning
-    @(108.0000 mm, 120.0000 mm): PCB Text 'M-Bot rev A1' on F.Silkscreen
+    @(145.8300 mm, 119.0000 mm): Reference 'R20'
+    @(145.8800 mm, 119.1536 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(147.3800 mm, 119.1536 mm): Line on F.Silkscreen
+    @(147.3300 mm, 119.0000 mm): Reference 'R21'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(149.7350 mm, 128.2613 mm): Line on F.Silkscreen
+    @(149.8300 mm, 128.0000 mm): Reference 'R10'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(151.3800 mm, 119.1536 mm): Line on F.Silkscreen
+    @(151.3300 mm, 119.0000 mm): Reference 'R16'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(150.6200 mm, 128.1536 mm): Line on F.Silkscreen
+    @(150.7700 mm, 128.0000 mm): Reference 'R11'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(144.3300 mm, 119.0000 mm): Reference 'R19'
+    @(144.3800 mm, 119.1536 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(136.5300 mm, 110.0000 mm): Reference 'R17'
+    @(136.9600 mm, 111.6850 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(135.0400 mm, 111.6850 mm): Line on F.Silkscreen
+    @(133.0400 mm, 111.6850 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(135.0400 mm, 111.6850 mm): Line on F.Silkscreen
+    @(134.9600 mm, 111.6850 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(135.0400 mm, 109.0000 mm): Line on F.Silkscreen
+    @(133.0400 mm, 111.6850 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(135.0400 mm, 109.0000 mm): Line on F.Silkscreen
+    @(134.9600 mm, 111.6850 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(131.9200 mm, 110.1536 mm): Line on F.Silkscreen
+    @(132.3500 mm, 110.0000 mm): Reference 'D2'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(132.6800 mm, 110.1536 mm): Line on F.Silkscreen
+    @(132.3500 mm, 110.0000 mm): Reference 'D2'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(143.8800 mm, 128.0000 mm): Reference 'RS2'
+    @(144.3100 mm, 128.7271 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(141.5800 mm, 128.0000 mm): Reference 'RS1'
+    @(141.4500 mm, 128.0000 mm): Reference 'U4'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(108.0000 mm, 120.0000 mm): PCB Text 'M-Bot rev B' on F.Silkscreen
     @(109.8922 mm, 119.8600 mm): Line on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; Severity: warning
-    @(110.0000 mm, 116.8300 mm): Reference 'R25'
     @(109.8464 mm, 116.8800 mm): Line on F.Silkscreen
+    @(110.0000 mm, 116.8300 mm): Reference 'R25'
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; Severity: warning
-    @(110.0000 mm, 118.3400 mm): Reference 'C18'
     @(109.8464 mm, 118.3800 mm): Line on F.Silkscreen
+    @(110.0000 mm, 118.3400 mm): Reference 'C18'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(122.8000 mm, 136.7600 mm): Line on F.Silkscreen
+    @(122.3200 mm, 135.0000 mm): Reference 'C8'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(130.7800 mm, 128.0000 mm): Reference 'RS3'
+    @(131.2100 mm, 128.7271 mm): Line on F.Silkscreen
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; Severity: warning
     @(118.5000 mm, 106.2000 mm): Reference 'Q1'
-    @(109.9400 mm, 106.3600 mm): Line on F.Silkscreen
+    @(111.1900 mm, 106.3600 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(118.5000 mm, 106.2000 mm): Reference 'Q1'
+    @(118.8100 mm, 106.3600 mm): Line on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(142.5600 mm, 135.5078 mm): Line on F.Silkscreen
+    @(142.8400 mm, 134.7000 mm): Reference 'C11'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(139.3600 mm, 133.2922 mm): Line on F.Silkscreen
+    @(139.1400 mm, 134.1000 mm): Reference 'C17'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(138.6400 mm, 133.2922 mm): Line on F.Silkscreen
+    @(139.1400 mm, 134.1000 mm): Reference 'C17'
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; Severity: warning
+    @(142.5700 mm, 138.0000 mm): Reference 'C10'
+    @(142.5800 mm, 138.1536 mm): Line on F.Silkscreen
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; Severity: warning
-    @(135.0000 mm, 125.0000 mm): PCB Text 'M-Bot main board rev A1  2026-12' on B.Silkscreen
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(109.5000 mm, 148.8000 mm): PCB Text 'ON' on F.Silkscreen
+    @(135.0000 mm, 125.0000 mm): PCB Text 'M-Bot main board rev B  2026-12' on B.Silkscreen
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; Severity: warning
     @(118.5000 mm, 148.8000 mm): PCB Text 'OFF' on F.Silkscreen
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; Severity: warning
-    @(108.0000 mm, 120.0000 mm): PCB Text 'M-Bot rev A1' on F.Silkscreen
+    @(108.0000 mm, 120.0000 mm): PCB Text 'M-Bot rev B' on F.Silkscreen
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; Severity: warning
-    @(142.5700 mm, 138.0000 mm): Reference 'C10'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(152.8300 mm, 119.0000 mm): Reference 'R18'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(149.8300 mm, 128.0000 mm): Reference 'R10'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(147.3300 mm, 119.0000 mm): Reference 'R21'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(151.0300 mm, 128.0000 mm): Reference 'R11'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(161.0000 mm, 107.4500 mm): Reference 'J6'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(151.3300 mm, 119.0000 mm): Reference 'R16'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(136.5000 mm, 111.1000 mm): Reference 'U6'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(152.2400 mm, 128.0000 mm): Reference 'C7'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(110.0000 mm, 116.8300 mm): Reference 'R25'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(128.4800 mm, 128.0000 mm): Reference 'RS4'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(129.5700 mm, 135.0000 mm): Reference 'C9'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(142.8400 mm, 134.7000 mm): Reference 'C11'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(130.7800 mm, 128.0000 mm): Reference 'RS3'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(143.8800 mm, 128.0000 mm): Reference 'RS2'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(160.5000 mm, 116.8300 mm): Reference 'R27'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(147.8000 mm, 107.9700 mm): Reference 'U2'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(110.0000 mm, 118.3400 mm): Reference 'C18'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(137.5000 mm, 131.5400 mm): Reference 'C16'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(145.8300 mm, 119.0000 mm): Reference 'R20'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(144.3300 mm, 119.0000 mm): Reference 'R19'
-[silk_over_copper]: Silkscreen clipped by solder mask
-    Local override; Severity: warning
-    @(160.5000 mm, 118.3400 mm): Reference 'C19'
+    @(109.5000 mm, 148.8000 mm): PCB Text 'ON' on F.Silkscreen
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; Severity: warning
     @(139.8400 mm, 142.5000 mm): Reference 'C1'
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; Severity: warning
+    @(144.3300 mm, 119.0000 mm): Reference 'R19'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(143.8800 mm, 128.0000 mm): Reference 'RS2'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(152.8300 mm, 119.0000 mm): Reference 'R18'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(122.3200 mm, 135.0000 mm): Reference 'C8'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(160.5000 mm, 116.8300 mm): Reference 'R27'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(145.8300 mm, 119.0000 mm): Reference 'R20'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
     @(139.1400 mm, 134.1000 mm): Reference 'C17'
-[silk_edge_clearance]: Silkscreen clipped by board edge
-    Rule: board setup constraints silk; Severity: warning
-    @(100.0000 mm, 100.0000 mm): Line on Edge.Cuts
-    @(100.0000 mm, 129.1000 mm): Line on F.Silkscreen
-[silk_edge_clearance]: Silkscreen clipped by board edge
-    Rule: board setup constraints silk; Severity: warning
-    @(100.0000 mm, 100.0000 mm): Line on Edge.Cuts
-    @(100.0000 mm, 127.8500 mm): Line on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(134.3500 mm, 110.0000 mm): Reference 'D3'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(160.5000 mm, 118.3400 mm): Reference 'C19'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(131.1700 mm, 135.0000 mm): Reference 'C9'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(149.8300 mm, 128.0000 mm): Reference 'R10'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(142.8400 mm, 134.7000 mm): Reference 'C11'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(128.4800 mm, 128.0000 mm): Reference 'RS4'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(151.3300 mm, 119.0000 mm): Reference 'R16'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(147.3300 mm, 119.0000 mm): Reference 'R21'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(136.5300 mm, 110.0000 mm): Reference 'R17'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(137.5000 mm, 131.5400 mm): Reference 'C16'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(130.7800 mm, 128.0000 mm): Reference 'RS3'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(150.7700 mm, 128.0000 mm): Reference 'R11'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(132.3500 mm, 110.0000 mm): Reference 'D2'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(142.5700 mm, 138.0000 mm): Reference 'C10'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(110.0000 mm, 116.8300 mm): Reference 'R25'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(110.0000 mm, 118.3400 mm): Reference 'C18'
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; Severity: warning
+    @(152.2400 mm, 128.0000 mm): Reference 'C7'
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; Severity: warning
     @(170.0000 mm, 150.0000 mm): Line on Edge.Cuts
@@ -218,6 +213,14 @@
     Rule: board setup constraints silk; Severity: warning
     @(170.0000 mm, 150.0000 mm): Line on Edge.Cuts
     @(170.0000 mm, 122.1500 mm): Line on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(100.0000 mm, 100.0000 mm): Line on Edge.Cuts
+    @(100.0000 mm, 129.1000 mm): Line on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; Severity: warning
+    @(100.0000 mm, 100.0000 mm): Line on Edge.Cuts
+    @(100.0000 mm, 127.8500 mm): Line on F.Silkscreen
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; Severity: warning
     @(100.0000 mm, 150.0000 mm): Line on Edge.Cuts
@@ -245,7 +248,7 @@
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; Severity: warning
     @(170.0000 mm, 100.0000 mm): Line on Edge.Cuts
-    @(157.6000 mm, 99.6500 mm): Reference 'SW2'
+    @(157.6000 mm, 100.1500 mm): Reference 'SW2'
 
 ** Found 0 unconnected pads **
 

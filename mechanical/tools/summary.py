@@ -1,7 +1,7 @@
 import re,sys,trimesh,os
 G=sys.argv[1]
-qty={'chassis':1,'battery_lid':1,'wheel_hub':2,'tyre':2,'caster_cap':1,'motor_clamp':2,'button_plunger':1,'top_shell':1,'face':1,'blade':1}
-mat={'chassis':'PETG','battery_lid':'PETG','wheel_hub':'PETG','tyre':'TPU 95A','caster_cap':'PETG','motor_clamp':'PETG','button_plunger':'PLA+','top_shell':'PLA+','face':'PLA+','blade':'PLA+'}
+qty={'chassis':1,'engine_cover':1,'wheel_hub':2,'tyre':2,'caster_cap':1,'motor_clamp':2,'button_plunger':1,'top_shell':1,'face':1,'blade':1}
+mat={'chassis':'PETG','engine_cover':'PLA+','wheel_hub':'PETG','tyre':'TPU 95A','caster_cap':'PETG','motor_clamp':'PETG','button_plunger':'PLA+','top_shell':'PLA+','face':'PLA+','blade':'PLA+'}
 dens={'PETG':1.27,'PLA+':1.24,'TPU 95A':1.21}
 tg=0;tt=0;byM={}
 print("| part | qty | material | solid cm3 | solid g (100%) | sliced g each | time each | total g | total h |")

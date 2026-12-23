@@ -18,18 +18,18 @@ EXT_FEE = 3.07
 
 OFFBOARD = [
     # (item, qty/robot, part number, LCSC, note, fallback price USD or None, source if fallback)
-    ("18650 Li-ion cell, PROTECTED (PCM), button top, >=2500 mAh", 1, "e.g. protected Samsung 25R/35E or LG MJ1 based cell", None,
-     "buy from EU battery dealer; UN38.3 docs required", 7.50, "ESTIMATE (EU retail EUR 6-9, Dec 2026)"),
-    ("18650 holder 1-cell with leads", 1, "BH-18650-B1BA002", "C2988620", "verify lead/solder-tag version; screw-secured bay", None, None),
-    ("10k NTC thermistor, B3435, epoxy bead with leads", 1, "MF52A103J3435", "C5439713", "glued to the cell holder against the cell, to J2 pin 3 / pin 2", None, None),
+    ("4xAA battery holder, 2x2 flat, with ~150 mm leads (rev B)", 1, "generic 4xAA box, e.g. BH-343-style", None,
+     "crimp an XHP-2 housing on the leads (red = pin 1 BAT+); battery bay in the chassis must be screw-secured", 0.70, "ESTIMATE (AliExpress/EU bulk, Dec 2026)"),
+    ("AA cells x4: alkaline (kit default) -- NiMH 2000 mAh recommended for classrooms", 4, "LR6 alkaline / HR6 NiMH", None,
+     "NiMH (~USD 1.50/cell) charged in an external charger; the board never charges", 0.30, "ESTIMATE (EU bulk alkaline, Dec 2026)"),
     ("TT gear motor 1:48, 3-6 V, double-D shaft", 2, "generic TT 1:48", None, "solder 100 nF ceramic across terminals", 1.60, "ESTIMATE (AliExpress/EU hobby, 2026)"),
     ("Ultrasonic sensor 3.3 V capable (HC-SR04P or RCWL-1601)", 1, "HC-SR04P", None, "must be the 3.0-5.5 V variant", 1.30, "ESTIMATE"),
     ("TCRT5000 line sensor module (with AO output)", 2, "generic TCRT5000 module", None, "optional in kit", 0.45, "ESTIMATE"),
-    ("JST-XH housing 2p (motors)", 2, "XHP-2", "C144401", "", None, None),
-    ("JST-XH housing 3p (battery+NTC, 2x line)", 3, "XHP-3", "C144402", "", None, None),
+    ("JST-XH housing 2p (2x motor, battery)", 3, "XHP-2", "C144401", "", None, None),
+    ("JST-XH housing 3p (2x line)", 2, "XHP-3", "C144402", "", None, None),
     ("JST-XH housing 4p (ultrasonic)", 1, "XHP-4", "C495659", "XHP-4-R used (stock)", None, None),
-    ("JST-XH crimp contact", 15, "SXH-001T-P0.6", "C140573", "or buy pre-crimped cable sets", None, None),
-    ("Wire 24 AWG (motors/battery) + 26 AWG (sensors), ~1.5 m", 1, "-", None, "", 0.40, "ESTIMATE"),
+    ("JST-XH crimp contact", 16, "SXH-001T-P0.6", "C140573", "or buy pre-crimped cable sets", None, None),
+    ("Wire 24 AWG (motors) + 26 AWG (sensors), ~1.2 m", 1, "-", None, "", 0.40, "ESTIMATE"),
     ("100 nF ceramic capacitor across each motor (THT)", 2, "50V X7R 2.54 mm", None, "EMC: motor noise suppression", 0.03, "ESTIMATE"),
 ]
 

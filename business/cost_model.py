@@ -1,160 +1,179 @@
 #!/usr/bin/env python3
-"""M-Bot per-robot cost model. Run: python3 cost_model.py  -> writes COSTS.md
-Prices come from prices.csv (see status column). All parameters below are editable."""
-import math, os
+"""M-Bot per-robot cost model (rev B: 4xAA, no on-board charger). Run: python3 cost_model.py -> COSTS.md
+PCBA parts are read from ../electronics/BOM.csv. If that file still holds the rev A charger (BQ24075 U2), the
+rev B transform below is applied automatically; once electronics publishes the rev B BOM the transform is a no-op.
+Prices of kit parts: prices.csv (verified|ESTIMATE)."""
+import csv, os
 
 # ---------------- PARAMETERS ----------------
-VAT = 0.21                 # Lithuania/EU standard rate (change per country)
-VAT_RECLAIMABLE = False    # True if the company is VAT-registered and reclaims input VAT (then costs shown net)
-USD_EUR = 0.92             # ESTIMATE exchange rate - update
-GBP_EUR = 1.15
-BATCH_SIZES = [5, 50, 500]
+VAT = 0.21                  # Lithuania/EU standard rate
+VAT_RECLAIMABLE = False     # base: VAT not reclaimed (gross costs). A reclaimed row is shown too.
+USD_EUR = 0.92              # ESTIMATE
 BASE_BATCH = 5
-PLA_G, TPU_G = 237, 20     # mechanical/PRINTING.md: PETG 138 + PLA+ 99 (priced as PLA), TPU 20 (PrusaSlicer)
-SCRAP = 0.10               # failed-print allowance
-PLA_EUR_KG, TPU_EUR_KG = 19.99, 33.99     # incl VAT (aio.lv listings)
-PRINT_HOURS, MACHINE_EUR_H = 28, 0.12     # ESTIMATE: energy + wear per print-hour
-SPARE_PCT = 0.05           # spare-parts allowance on purchased parts
-INCLUDE_USB_CABLE = False
-USB_CABLE_EUR = 1.50       # ESTIMATE
-PACKAGING_EUR = 1.50       # ESTIMATE
-BATTERY_EUR = 8.25         # nkon Keeppower 3500 (low confidence). Pessimistic: 15.55 (Soshine, galaxus.de)
-BATTERY_PESSIMISTIC = 15.55
-HOLDER_EUR = 3.49
-MOTOR_EUR = 2.54           # funduinoshop; ESTIMATE EUR 1.30 via AliExpress packs
-ULTRASONIC_EUR = 3.68      # HC-SR04P gleanntronics; Olimex RCWL-1604 1.70
-LINE_MODULE_EUR = 1.00     # ESTIMATE x2
-N_LINE = 2
-BALL_EUR = 0.40            # ESTIMATE, 12.7 mm POM/glass ball (non-metal, antenna clearance)
-SCREW_PAIR_EUR, SCREW_PAIRS = 0.045, 12   # ESTIMATE
-XH_CABLE_EUR = 0.78        # per cable; cables per robot: 2 motor + 1 batt? (battery on holder leads -> XH) + 1 ultrasonic(4p) + 2 line(3p)
-XH_CABLES = 6
-PARTS_ATTRITION = 0.05     # JLC parts overage/lost during assembly
-JLC_SETUP, JLC_STENCIL, JLC_FEEDER = 8.18, 1.53, 3.07      # USD, Economic PCBA (verified)
-JLC_JOINT_SMT, JLC_JOINT_THT, JLC_HAND = 0.0016, 0.0164, 0.0   # THT hand-soldered in-house (E6)
-SMT_JOINTS, THT_JOINTS = 160, 0                             # ESTIMATE
-PCB_BARE_USD = {5: 2.0, 50: 12.0, 500: 90.0}                # ESTIMATE (5 pcs ~$2, larger quotes extrapolated)
-SHIP_USD = {5: 22.0, 50: 45.0, 500: 180.0}                  # ESTIMATE express shipping to EU
-DISBURSE_EUR, CUSTOMS_FLAT_EUR = 12.0, 3.0                  # ESTIMATE, per parcel
-VOLUME_FACTOR = {5: 1.00, 50: 0.88, 500: 0.75}              # ESTIMATE price-break on purchased parts/modules
-DATE = "2026-12-21"
+PCB_ORDER_QTY = 30          # boards per JLC order (one order covers 6 batches of 5); per-robot share = 1/PCB_ORDER_QTY
+INCLUDE_AA_CELLS = False    # cells sold separately / bought by user; scenarios show both
+AA_CELLS_EUR = 1.80         # 4 x alkaline from 48-pack (Energizer, galaxus.at EUR 0.43-0.50/cell)  [NiMH cheap 5.00 ESTIMATE, Eneloop 25.85 RS]
+# filament (mechanical/PRINTING.md): PETG 138 g + PLA+ 99 g + TPU 20 g, prices EUR/kg incl. VAT
+PETG_G, PLA_G, TPU_G = 123, 87, 20   # mechanical rev B PRINTING.md (PrusaSlicer)
+PETG_KG, PLA_KG, TPU_KG = 17.90, 12.99, 31.99
+SCRAP = 0.10
+PRINT_HOURS, MACHINE_EUR_H = 22.8, 0.12     # ESTIMATE energy+wear
+SPARE_PCT = 0.05
+PACKAGING_EUR = 1.50        # ESTIMATE
+INCLUDE_USB_CABLE, USB_CABLE_EUR = False, 1.50
+# kit parts, EUR per piece incl. VAT/shipping (AliExpress-class values are ESTIMATE, see prices.csv)
+BATT_BOX_EUR = 1.85         # 4xAA box with cover+switch, melopero.com (verified snapshot); AliExpress est. ~0.9
+MOTOR_EUR = 1.20            # ESTIMATE, TT 1:48 in 10-packs
+ULTRASONIC_EUR = 1.30       # ESTIMATE from HC-SR04P 5-pack $5.84 (reach.dog)
+LINE_MODULE_EUR, N_LINE = 0.50, 2   # ESTIMATE TCRT5000 module
+BALL_EUR = 0.25             # ESTIMATE 12.7 mm POM ball
+SCREW_EUR, SCREWS = 0.025, 16       # ESTIMATE M3 self-tapping assortment
+XH_CABLE_EUR, XH_CABLES = 0.20, 6   # ESTIMATE pre-crimped XH 10-packs (EU retail 0.63-0.87)
+PARTS_ATTRITION = 0.05
+# JLCPCB Economic PCBA (verified, jlcpcb.com/help/article/pcb-assembly-price)
+JLC_SETUP, JLC_STENCIL, JLC_FEEDER = 8.18, 1.53, 3.07
+JLC_JOINT_SMT = 0.0016
+SMT_JOINTS = 150            # ESTIMATE (rev B fewer parts)
+PCB_BARE_USD = {5: 2.0, 30: 9.0, 50: 12.0, 500: 90.0}     # ESTIMATE
+SHIP_USD = {5: 22.0, 30: 35.0, 50: 45.0, 500: 180.0}      # ESTIMATE express to EU
+DISBURSE_EUR, CUSTOMS_FLAT_EUR = 12.0, 3.0                # ESTIMATE per parcel
+VOLUME_FACTOR = {5: 1.00, 30: 0.95, 50: 0.88, 500: 0.75} # ESTIMATE
+DATE = "2026-12-23"
 
-# per-board PCBA BOM, loaded from the electronics team's BOM (electronics/BOM.csv, live JLC prices).
-# (name, category, qty, unit USD, extended-feeder fee?) ; THT parts are hand-soldered in-house (DECISIONS E6).
-import csv as _csv
+# ---------------- BOM ----------------
 def _cat(ref):
     r = ref.split(",")[0]
     if r == "U1": return "Microcontroller"
-    if r in ("U4",) or r.startswith("RS") or r == "R19": return "Motor driver"
-    if r in ("U2", "J1", "U5", "Q1", "Q2", "R1", "R3", "R4", "R5", "D2"): return "Charging system"
+    if r == "U4" or r.startswith("RS") or r == "R19": return "Motor driver"
+    if r in ("U2", "R3", "R4", "R5", "D2"): return "Charging system"
+    if r == "J1": return "Other"
     if r.startswith("J"): return "Connectors"
     return "Other"
-BOM = []
-_bom_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "electronics", "BOM.csv")
-for _r in _csv.DictReader(open(_bom_path)):
-    if not _r.get("assembly") or _r["assembly"].startswith(("off-board", "do not")): continue
-    BOM.append((_r["value"], _cat(_r["ref"]), 1, float(_r["ext_price_usd"] or 0),
-                _r["assembly"] == "JLC SMT" and _r["jlc_library"] == "extended"))
 
-def to_eur_gross(usd):             # LCSC USD ex-VAT -> EUR (VAT added at import)
-    return usd * USD_EUR
+# rev B transform (applied only while BOM.csv still contains the rev A charger U2)
+REVB_DROP = {"U2", "R3", "R4", "R5", "D2", "U5", "U6", "D3"}   # charger+NTC divider, USB ESD IC (extended), level shifter, RGB LED
+REVB_ADD = [  # (name, cat, qty, unit USD, jlc smt extended?)
+    ("2x basic LED (power/status) + 2 resistors", "Other", 2, 0.02, False),
+]
+REVB_SWAP = {"SW1": ("SS12D07 slide switch (THT, hand-soldered)", 0.05),            # ESTIMATE, LCSC C22435633 $0.0197@20
+             "U3": ("AMS1117-3.3 basic LDO (ESTIMATE, verify dropout/EN at 4xAA)", 0.07)}
+
+def load_bom():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "electronics", "BOM.csv")
+    rows = list(csv.DictReader(open(path)))
+    revA = any(r["ref"].split(",")[0] == "U2" for r in rows)
+    bom = []
+    for r in rows:
+        asm = r.get("assembly") or ""
+        if not asm or asm.startswith(("off-board", "do not")): continue
+        ref0 = r["ref"].split(",")[0]
+        name, price = r["value"], float(r["ext_price_usd"] or 0)
+        ext = asm == "JLC SMT" and r["jlc_library"] == "extended"
+        if revA:
+            if ref0 in REVB_DROP: continue
+            if ref0 in REVB_SWAP:
+                name, price = REVB_SWAP[ref0]; ext = False
+        bom.append((name, _cat(r["ref"]), 1, price, ext))
+    if revA: bom += REVB_ADD
+    return bom, revA
+BOM, TRANSFORMED = load_bom()
 
 def vat_mult(): return 1.0 if VAT_RECLAIMABLE else 1 + VAT
+def nv(): return 1.0 if not VAT_RECLAIMABLE else 1 / (1 + VAT)
 
-def pcba_cost(n, boards=None):
-    """returns dict category->EUR for an order of n boards (VAT-adjusted)"""
-    vf = VOLUME_FACTOR[n]
-    parts_usd = {}
-    ext_types = 0
-    for name, cat, q, p, ext in BOM:
-        parts_usd[cat] = parts_usd.get(cat, 0) + q * p * n * (1 + PARTS_ATTRITION) * vf
-        ext_types += 1 if ext else 0
-    fees_usd = JLC_SETUP + JLC_STENCIL + ext_types * JLC_FEEDER + SMT_JOINTS * n * JLC_JOINT_SMT \
-               + THT_JOINTS * n * JLC_JOINT_THT + JLC_HAND
-    pcb_usd = PCB_BARE_USD[n]
-    ship_usd = SHIP_USD[n]
-    m = vat_mult()
-    out = {c: v * USD_EUR * m / n for c, v in parts_usd.items()}
-    pcb_eur_total = ((pcb_usd + fees_usd + ship_usd) * USD_EUR) * m + (DISBURSE_EUR + CUSTOMS_FLAT_EUR) * (1 if VAT_RECLAIMABLE else 1)
-    # import VAT also applies to part value (parts_usd) - already included via m
-    out["PCB"] = pcb_eur_total / n
-    out["_fees_usd"], out["_ext"] = fees_usd, ext_types
+def pcba(batch, order):
+    """Per-robot PCBA numbers. Parts scale with the batch; fixed order fees are shared by `order` boards."""
+    key = order if order in PCB_BARE_USD else max(k for k in PCB_BARE_USD if k <= order)
+    vf, m = VOLUME_FACTOR.get(batch, 1.0), vat_mult()
+    parts, ext = {}, 0
+    for name, cat, q, p, e in BOM:
+        parts[cat] = parts.get(cat, 0) + q * p * (1 + PARTS_ATTRITION) * vf
+        ext += 1 if e else 0
+    fees_usd = JLC_SETUP + JLC_STENCIL + ext * JLC_FEEDER + SMT_JOINTS * order * JLC_JOINT_SMT
+    fixed_eur = (PCB_BARE_USD[key] + fees_usd + SHIP_USD[key]) * USD_EUR * m + (DISBURSE_EUR + CUSTOMS_FLAT_EUR)
+    out = {c: v * USD_EUR * m for c, v in parts.items()}
+    out["PCB"] = fixed_eur / order
+    out["_ext"], out["_fees_usd"], out["_fixed_eur"] = ext, fees_usd, fixed_eur
     return out
 
-def robot_cost(n, battery=None):
-    battery = BATTERY_EUR if battery is None else battery
-    vf = VOLUME_FACTOR[n]
-    p = pcba_cost(n)
-    nv = 1.0 if not VAT_RECLAIMABLE else 1/(1+VAT)    # EU retail prices are gross
-    rows = {}
-    rows["Microcontroller"] = p.get("Microcontroller", 0)
-    rows["Motors"] = 2 * MOTOR_EUR * vf * nv
-    rows["Motor driver"] = p.get("Motor driver", 0)
-    rows["Battery"] = (battery + HOLDER_EUR) * vf * nv
-    rows["Charging system"] = p.get("Charging system", 0)
-    rows["Sensors"] = (ULTRASONIC_EUR + N_LINE * LINE_MODULE_EUR) * vf * nv
-    rows["PCB"] = p["PCB"]
-    fil = (PLA_G / 1000 * PLA_EUR_KG + TPU_G / 1000 * TPU_EUR_KG) * (1 + SCRAP) * nv \
-          + PRINT_HOURS * MACHINE_EUR_H * (1 + SCRAP)
-    rows["Filament (incl. 10% scrap + machine time)"] = fil
-    rows["Wheels (POM ball caster; wheels/tyres are printed)"] = BALL_EUR * vf * nv
-    rows["Screws & nuts"] = SCREW_PAIR_EUR * SCREW_PAIRS * vf * nv
-    rows["Connectors (XH headers + cables)"] = (p.get("Connectors", 0) + XH_CABLE_EUR * XH_CABLES * vf * nv)
-    other = p.get("Other", 0) + PACKAGING_EUR * nv + (USB_CABLE_EUR * nv if INCLUDE_USB_CABLE else 0)
-    subtotal = sum(rows.values()) + other
-    spare = SPARE_PCT * (subtotal - fil)
-    rows["Other (LDO, LED, switch, piezo, passives, packaging)"] = other
-    rows["Spare-parts allowance (5%)"] = spare
-    rows["TOTAL"] = sum(rows.values())
-    return rows, p
+def robot_cost(batch=BASE_BATCH, order=None, cells=None):
+    order = order or max(PCB_ORDER_QTY, batch) if batch == BASE_BATCH else (order or batch)
+    cells = INCLUDE_AA_CELLS if cells is None else cells
+    vf, k = VOLUME_FACTOR.get(batch, 1.0), nv()
+    p = pcba(batch, order)
+    r = {}
+    r["Microcontroller"] = p.get("Microcontroller", 0)
+    r["Motors"] = 2 * MOTOR_EUR * vf * k
+    r["Motor driver"] = p.get("Motor driver", 0)
+    r["Battery (4xAA box" + (" + cells)" if cells else ", cells excluded)")] = (BATT_BOX_EUR + (AA_CELLS_EUR if cells else 0)) * vf * k
+    r["Charging system (removed in rev B)"] = p.get("Charging system", 0)
+    r["Sensors"] = (ULTRASONIC_EUR + N_LINE * LINE_MODULE_EUR) * vf * k
+    r["PCB (bare + JLC fees + shipping + import, share of order)"] = p["PCB"]
+    fil = (PETG_G * PETG_KG + PLA_G * PLA_KG + TPU_G * TPU_KG) / 1000 * (1 + SCRAP) * k + PRINT_HOURS * MACHINE_EUR_H * (1 + SCRAP)
+    r["Filament (incl. 10% scrap + machine time)"] = fil
+    r["Wheels (POM ball caster; wheels/tyres printed)"] = BALL_EUR * vf * k
+    r["Screws"] = SCREW_EUR * SCREWS * vf * k
+    r["Connectors (XH headers + cables)"] = p.get("Connectors", 0) + XH_CABLE_EUR * XH_CABLES * vf * k
+    r["Other (LDO, LEDs, switch, piezo, USB-C, passives, packaging)"] = p.get("Other", 0) + PACKAGING_EUR * k + (USB_CABLE_EUR * k if INCLUDE_USB_CABLE else 0)
+    spare = SPARE_PCT * (sum(r.values()) - fil)
+    r["Spare-parts allowance (5%)"] = spare
+    r["TOTAL"] = sum(r.values())
+    return r, p
 
-def fmt(x): return f"{x:6.2f}"
-
-def optimised(n):
-    """Scenario: VAT reclaimed, cheaper motors/ultrasonic, no line sensors in base kit, LDO/MOSFET/switches from JLC basic library (ESTIMATE: availability not verified)."""
-    global VAT_RECLAIMABLE, MOTOR_EUR, ULTRASONIC_EUR, N_LINE, BOM
-    saved = (VAT_RECLAIMABLE, MOTOR_EUR, ULTRASONIC_EUR, N_LINE, BOM)
-    VAT_RECLAIMABLE, MOTOR_EUR, ULTRASONIC_EUR, N_LINE = True, 1.30/1.21, 1.70/1.21, 0
-    BOM = [(a, b, c, d, False if a.startswith(("AP2112", "P-MOSFET", "Slide", "Tactile")) else e) for a, b, c, d, e in saved[4]]
-    try:
-        return robot_cost(n)[0]["TOTAL"]
+def total(batch=BASE_BATCH, order=None, cells=None, reclaim=None, **ov):
+    global VAT_RECLAIMABLE
+    saved_v = VAT_RECLAIMABLE
+    g = globals(); saved = {k: g[k] for k in ov}
+    if reclaim is not None: VAT_RECLAIMABLE = reclaim
+    g.update(ov)
+    try: return robot_cost(batch, order, cells)[0]["TOTAL"]
     finally:
-        VAT_RECLAIMABLE, MOTOR_EUR, ULTRASONIC_EUR, N_LINE, BOM = saved
+        VAT_RECLAIMABLE = saved_v; g.update(saved)
+
+f = lambda x: f"{x:.2f}"
 
 def main():
-    L = []
-    w = L.append
-    w("# M-Bot cost model (generated by `cost_model.py` - do not edit by hand)\n")
-    w(f"Generated with: VAT {VAT*100:.0f}% ({'reclaimable, costs net' if VAT_RECLAIMABLE else 'NOT reclaimed, costs gross'}), USD/EUR {USD_EUR} (ESTIMATE), "
-      f"filament {PLA_G} g PLA + {TPU_G} g TPU, scrap {SCRAP*100:.0f}%, USB cable {'included' if INCLUDE_USB_CABLE else 'excluded'}. Price date {DATE}. Source rows and verified/ESTIMATE status: `prices.csv`.\n")
-    base, pb = robot_cost(BASE_BATCH)
-    w(f"## Per-robot cost, batch of {BASE_BATCH}\n")
+    L = []; w = L.append
+    base, p = robot_cost(BASE_BATCH)
+    w("# M-Bot cost model, rev B (generated by `cost_model.py`; do not edit by hand)\n")
+    w(f"Date {DATE}. VAT {VAT*100:.0f}% (Lithuania/EU), base = **not reclaimed (gross)**, USD/EUR {USD_EUR} (ESTIMATE). Rev B: 4xAA box, no on-board charger, no RGB LED/level shifter, USB-C kept for flashing. "
+      f"BOM source: `electronics/BOM.csv` ({'rev A file + rev B transform applied (drop charger/RGB/level shifter/USB ESD, basic LDO, SS12D07 switch)' if TRANSFORMED else 'rev B file, read as is'}). "
+      f"JLC extended SMT part types: {p['_ext']} (target <= 3). Filament PETG {PETG_G} g + PLA {PLA_G} g + TPU {TPU_G} g, scrap {SCRAP*100:.0f}%, {PRINT_HOURS} print-hours. AliExpress-class kit prices are ESTIMATES (prices.csv).\n")
+    w("## Batch-5 totals (EUR per robot)\n")
+    w("| Scenario | AA cells excluded | AA cells included (4 alkaline EUR %.2f) | AA cells = cheap NiMH (EUR 5.00 ESTIMATE) |\n|---|---:|---:|---:|" % AA_CELLS_EUR)
+    def row(label, **kw):
+        a = total(cells=False, **kw); b = total(cells=True, **kw); c = total(cells=True, AA_CELLS_EUR=5.0, **kw)
+        w(f"| {label} | {f(a)} | {f(b)} | {f(c)} |")
+    row("(1) JLC order of %d boards (1/%d of fees, PCB, shipping per robot)" % (PCB_ORDER_QTY, PCB_ORDER_QTY), order=PCB_ORDER_QTY)
+    row("(2) JLC order of 5 boards only", order=5)
+    row("(1) + VAT reclaimed", order=PCB_ORDER_QTY, reclaim=True)
+    row("(2) + VAT reclaimed", order=5, reclaim=True)
+    t1 = total(cells=False, order=PCB_ORDER_QTY); t1c = total(cells=True, order=PCB_ORDER_QTY)
+    w(f"\n**Target EUR 40: scenario (1) without cells {'MET' if t1<=40 else 'NOT MET'} (EUR {f(t1)}); with alkaline cells {'MET' if t1c<=40 else 'NOT MET'} (EUR {f(t1c)}). Scenario (2) without cells: EUR {f(total(cells=False, order=5))}.**\n")
+    w(f"## Per-robot table, batch 5, JLC order of {PCB_ORDER_QTY}, cells excluded\n")
     w("| Item | EUR / robot |\n|---|---:|")
-    for k, v in base.items():
-        w(f"| {'**'+k+'**' if k=='TOTAL' else k} | {'**'+fmt(v).strip()+'**' if k=='TOTAL' else fmt(v)} |")
-    tot = base["TOTAL"]
-    w(f"\n**Batch of {BASE_BATCH} total: EUR {tot*BASE_BATCH:.2f}. Target <= EUR 40/robot: {'MET' if tot<=40 else 'NOT MET (over by EUR %.2f)' % (tot-40)}.**\n")
-    w("## PCBA order detail (batch of 5)\n")
-    w(f"JLCPCB Economic PCBA: setup ${JLC_SETUP}, stencil ${JLC_STENCIL}, feeder loading ${JLC_FEEDER} x {pb['_ext']} extended/non-basic part types, "
-      f"SMT ${JLC_JOINT_SMT}/joint, THT ${JLC_JOINT_THT}/joint + ${JLC_HAND} hand-solder labour. Total JLC fees = ${pb['_fees_usd']:.2f} per order (fixed, independent of quantity except joints). "
-      f"Bare PCB ${PCB_BARE_USD[5]} (ESTIMATE), express shipping ${SHIP_USD[5]} (ESTIMATE), EUR {DISBURSE_EUR+CUSTOMS_FLAT_EUR:.0f} carrier/customs handling (ESTIMATE), import VAT {VAT*100:.0f}% unless reclaimable.\n")
-    w("## Sensitivity\n")
-    w("| Scenario | Batch 5 | Batch 50 | Batch 500 |\n|---|---:|---:|---:|")
-    def line(label, **kw):
-        vals = [robot_cost(n, **kw)[0]["TOTAL"] for n in BATCH_SIZES]
-        w(f"| {label} | " + " | ".join(fmt(v) for v in vals) + " |")
-    line("Base case (battery EUR %.2f)" % BATTERY_EUR)
-    line("Pessimistic battery (EUR %.2f Soshine)" % BATTERY_PESSIMISTIC, battery=BATTERY_PESSIMISTIC)
-    w("| Optimised scenario (VAT reclaimed, AliExpress-class motors EUR 1.30, RCWL-class ultrasonic EUR 1.70, no line sensors in base kit, 4 fewer extended JLC parts) | " + " | ".join(fmt(optimised(n)) for n in BATCH_SIZES) + " |")
-    w("\nVolume factor on purchased parts/modules (ESTIMATE): " + ", ".join(f"{n}: x{VOLUME_FACTOR[n]}" for n in BATCH_SIZES) + ". Fixed JLC fees amortise over the batch; shipping/bare PCB scale as estimated in the script.\n")
-    w("### Breakdown by batch\n")
-    w("| Item | " + " | ".join(f"Batch {n}" for n in BATCH_SIZES) + " |\n|---|" + "---:|"*len(BATCH_SIZES))
-    res = [robot_cost(n)[0] for n in BATCH_SIZES]
-    for k in res[0]:
-        w(f"| {k} | " + " | ".join(fmt(r[k]) for r in res) + " |")
-    w("\n## Levers if over EUR 40 (not applied in table)\n")
-    w("- Drop line sensors from the base kit (optional kit): saves about EUR %.2f.\n- Motors via AliExpress/EU packs (ESTIMATE EUR 1.30 each) instead of EUR %.2f: saves about EUR %.2f.\n- Ultrasonic RCWL-1604-class (EUR 1.70) instead of HC-SR04P (EUR 3.68): saves EUR 1.98 (verify 3.3 V operation).\n- Reduce JLC extended parts (each costs $3.07 per order, i.e. about EUR %.2f/robot at batch 5): use basic-library equivalents for LDO, MOSFETs, switch, tactile switch.\n- Reclaim VAT (company VAT-registered): all gross costs fall by about 17%%.\n- Buy cells in bulk with a reliable protected 3400 mAh supplier; get a quote for 5+ cells." % (
-        N_LINE*LINE_MODULE_EUR, MOTOR_EUR, 2*(MOTOR_EUR-1.30), JLC_FEEDER*USD_EUR*vat_mult()/BASE_BATCH))
+    for k, v in base.items(): w(f"| {'**'+k+'**' if k=='TOTAL' else k} | {f(v)} |")
+    w(f"\nBatch-of-5 total: EUR {f(base['TOTAL']*5)}.\n")
+    w("## Same table, batch 5, JLC order of 5 boards\n")
+    r5 = robot_cost(5, 5)[0]
+    w("| Item | EUR / robot |\n|---|---:|")
+    for k, v in r5.items(): w(f"| {k} | {f(v)} |")
+    w("\n## Batch size sensitivity (cells excluded; order = batch except batch 5 uses the order of %d)\n" % PCB_ORDER_QTY)
+    w("| Batch | EUR / robot |\n|---|---:|")
+    for n in (5, 50, 500): w(f"| {n} | {f(total(n, cells=False))} |")
+    w("\n## JLC order detail\n")
+    w(f"Economic PCBA: setup ${JLC_SETUP} + stencil ${JLC_STENCIL} + {p['_ext']} x ${JLC_FEEDER} feeder + SMT joints = ${p['_fees_usd']:.2f} per order (order of {PCB_ORDER_QTY}); "
+      f"bare PCB ${PCB_BARE_USD[30]} / ship ${SHIP_USD[30]} (order of 30, ESTIMATE); handling EUR {DISBURSE_EUR+CUSTOMS_FLAT_EUR:.0f}/parcel (ESTIMATE); THT parts hand-soldered in-house. Fixed order cost EUR {p['_fixed_eur']:.2f} -> EUR {p['_fixed_eur']/PCB_ORDER_QTY:.2f}/robot at {PCB_ORDER_QTY} boards vs EUR {pcba(5,5)['_fixed_eur']/5:.2f} at 5.\n")
+    w("## Path to EUR 40 (remaining levers)\n")
+    gap = t1c - 40
+    w(f"Status: scenario (1) with cells = EUR {f(t1c)} ({'under' if gap<=0 else 'over by '+f(gap)}).\n")
+    w("1. Order PCBA for 30 boards (done in scenario 1): saves about EUR %.2f/robot vs an order of 5." % (total(cells=False, order=5) - t1))
+    w("2. Sell cells separately or use bulk alkaline (EUR 1.80/robot); NiMH cheap pack ~EUR 5, Eneloop 4-pack EUR 25.85 (RS) would break the target.")
+    w("3. Reclaim VAT (VAT-registered company): about -%.0f%% on gross costs, see rows above." % (100 * (1 - 1/1.21)))
+    w("4. Print time/material is the largest non-electronic line (EUR %.2f): lower infill, 0.28 mm layers, 1 PETG-only shell; each 5 print-hours = EUR %.2f." % (base["Filament (incl. 10% scrap + machine time)"], 5 * MACHINE_EUR_H * 1.1))
+    w("5. Drop line sensors from the base kit (optional pack): saves EUR %.2f." % (N_LINE * LINE_MODULE_EUR * 1.0))
+    w("6. Remove piezo / expansion header / user switch if unused; every THT part saves hand time, not fees.")
+    w("7. Verify real AliExpress totals (shipping, IOSS VAT) - the kit-part prices are ESTIMATES; +/-EUR 3 uncertainty.")
     open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "COSTS.md"), "w").write("\n".join(L) + "\n")
     print("\n".join(L))
 

@@ -1,4 +1,4 @@
-# M-Bot firmware
+# M-Bot firmware (PCB rev B: 4xAA, two discrete LEDs, no charger)
 
 ESP32-C3-MINI-1 (N4), Arduino-ESP32 core 3.x, NimBLE-Arduino 2.x. Binding interfaces: `../SPEC.md` section 3 (pins) and section 4 (BLE protocol).
 
@@ -42,16 +42,16 @@ The USB-C port is the ESP32-C3 native USB-Serial-JTAG: no driver chip, no auto-r
 * Manual download mode (blank chip, crashed firmware, or the port does not appear): **hold BOOT (the USER button, GPIO9), tap/replug power or USB, then release BOOT**. The port re-enumerates as "USB JTAG/serial debug unit"; flash, then power-cycle (slide switch off/on).
 * Production image (bootloader + partitions + app in one file), written at offset 0:
   `esptool --chip esp32c3 -b 460800 write-flash 0x0 build/mbot.ino.merged.bin`   (esptool 4.x: `write_flash`)
-* Motors are locked while USB is connected, so test driving on the battery.
+* Motors are locked while a USB host is connected, so test driving on the batteries.
 
 ## Factory test (production QC)
 GPIO9 is both the user button and the C3 **boot strap**: holding it during power-up enters the ROM download mode instead of running firmware. So the test is entered **after boot**:
 
-1. Switch the robot on (battery, USB not connected so the motors can run). It chirps, LED blinks blue.
+1. Switch the robot on (batteries, USB not connected so the motors can run). It chirps, green LED blinks slowly.
 2. Within 5 s, **press and hold the button for 2 s**. Factory test starts.
 3. Sequence, with beeps (all prompts also print as `FT ...` lines on the USB serial port at 115200 for a fixture):
-   LED red/green/blue/white with rising beeps, buzzer sweep, battery voltage check (3.0-4.5 V), motors (L fwd/back, R fwd/back, both: operator confirms both wheels turn the right way; skipped with `FT MOTORS SKIPPED` on USB/low battery),
-   ultrasonic (LED blue: hold hand 5-30 cm in front, 10 s), line sensors (LED cyan: cover left, then right with paper/finger, 10 s each), button (LED white: press, 10 s).
+   LED red/green/both with rising beeps, buzzer sweep, battery voltage check (4.0-6.8 V), motors (L fwd/back, R fwd/back, both: operator confirms both wheels turn the right way; skipped with `FT MOTORS SKIPPED` on USB/low battery),
+   ultrasonic (green LED: hold hand 5-30 cm in front, 10 s), line sensors (yellow = both LEDs: cover left, then right with paper/finger, 10 s each), button (red LED: press, 10 s).
 4. Result: green LED + three rising beeps = PASS. Red LED + N beeps = first failed step (1 battery, 2 ultrasonic, 3 line-L, 4 line-R, 5 button). `FT RESULT PASS|FAIL` and `FT MASK <bits>` are printed; the mask is stored in NVS key `qc`.
 5. Press the button to reboot into normal mode.
 
@@ -70,18 +70,18 @@ Advertised name `M-Bot-XXXX` (last 2 bytes of the BLE address); Nordic UART serv
 
 Robot -> app: `T dist_mm lineL lineR batt_mV batt_pct flags` every `T` ms (default 200; dropped when the TX queue is congested), `K 0|1` button, flags 1=USB/charging power, 2=low battery, 4=motors locked, 8=safestop currently blocking (enabled and obstacle < 80 mm), 16=button.
 
-Notes / decisions: `OK` acks are sent for every command except `M` (streamed). `C name` sets a nickname returned in `I`; the advertised name stays `M-Bot-XXXX` so apps can always find robots. Name must be 1-12 printable chars without spaces. Config values persist in NVS (`trimL`/`trimR`/`maxspd`/`safestop`/`name`); trim +x % speeds that wheel up by x %, `maxspd` scales both wheels.
+Notes / decisions: `OK` acks are sent for every command except `M` (streamed). `C name` sets a nickname returned in `I`; the advertised name stays `M-Bot-XXXX`. Config values persist in NVS (`trimL`/`trimR`/`maxspd`/`safestop`/`name`/`chem`); trim +x % speeds that wheel up by x %, `maxspd` scales both wheels. **`C chem nimh|alk`** (default `nimh`) picks the battery-percent table (4-cell NiMH 1.0-1.35 V/cell, or alkaline 1.0-1.6 V/cell); reported % is clamped to 100.
 
-## Behaviour details
-* Motors: DRV8833, 20 kHz LEDC, **slow decay** (switch `MBOT_SLOW_DECAY` in `config.h`; fast decay = coast during PWM off). 0 -> 100 % ramps in ~330 ms, 100 -> 0 in 100 ms; `S`, deadman, disconnect and lock brake immediately. Stop = brake (both inputs high), lock = coast.
-* Lockouts: USB/charger present (see `power.cpp`: `isUsbPowerPresent()`, VSYS > 4.30 V or USB host seen) or battery < 3.45 V (unlocks above 3.60 V). Below 3.30 V for 2 s -> deep sleep, wakes every 30 s to re-check (button cannot wake a C3 from deep sleep on GPIO9). A cell that is empty at boot goes straight back to sleep.
-* LED (40 % brightness cap): blue blink = advertising, user colour (default green) = connected, red pulse = low battery, amber breathing = USB power, white blink = `W`.
-* BLE disconnect stops motors; advertising restarts automatically; one central at a time.
-* Watchdog: 3 s task WDT on the main loop (panic -> reset; DRV8833 inputs fall to pull-downs = coast).
-* Safestop (`C safestop 1`): net-forward commands (l + r > 0) are inhibited while the median distance < 80 mm (released at 100 mm). Reverse and spin-in-place stay allowed.
+## Behaviour details (rev B)
+* Battery: VBAT_SENSE GPIO0, divider 100k/39k, `Vbat = Vadc x 139/39`. Motors lock below 4.20 V (1.05 V/cell, unlock above 4.40 V), deep sleep below 4.00 V for 2 s (wakes every 30 s to re-check; a flat pack at boot goes straight back to sleep). Flag 2 follows the lock threshold.
+* **Motor voltage limit:** TT motors are rated 3-6 V, fresh alkaline gives ~6.4 V. Duty is multiplied by `min(1, 6.0 V / VBAT_filtered)` (94 % at 6.4 V, full below 6.0 V), on top of trim and `maxspd`.
+* USB present = USB-Serial-JTAG host connected only (flag 1); motors locked while true. No charger, no PGOOD, no VSYS heuristic.
+* Motors: DRV8833, 20 kHz LEDC, **slow decay** (`MBOT_SLOW_DECAY`). One input per motor is static and the other carries the PWM, which moves between IN1/IN2 on direction change (needed to fit the LEDC channels: 2 motors + piezo + 2 LEDs = 5 of 6). 0 -> 100 % ramps in ~330 ms, 100 -> 0 in 100 ms; `S`, deadman, disconnect and lock brake immediately.
+* LEDs (40 % cap, LEDC 1 kHz): GREEN GPIO8 active low, RED GPIO20 active high. `L r g b`: r -> red, g -> green, **b is ignored** (yellow = both). Slow green blink = advertising, green steady (dim) = connected (or the user colour), red pulse = low battery, both blink 3x = `W`.
+* BLE disconnect stops motors; advertising restarts; one central. Task watchdog 3 s. Safestop (`C safestop 1`): net-forward commands inhibited while distance < 80 mm (release 100 mm).
 
 ## Host unit tests
-`make -C firmware/test` (g++, ASan+UBSan): parser, line assembly, battery table/hysteresis/USB detection, deadman, G timing, scaling, ramp, obstacle gate, median, ring buffer.
+`make -C firmware/test` (g++, ASan+UBSan): parser (incl. `C chem`), line assembly, NiMH/alkaline tables, lock/sleep thresholds, chem switch, VBAT duty limit, deadman, G timing, scaling, ramp, obstacle gate, median, ring buffer.
 
 ## QC over BLE
 `pip install bleak; python tools/bletest.py scan | ping | info | telemetry | drive --l 60 --r 60 --seconds 2 | raw "G 50 50 800" | qc`

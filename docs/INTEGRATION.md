@@ -42,3 +42,28 @@ The integrator's cross-check of all sub-team outputs against SPEC v0.2. Per-area
 3. Flash firmware; run the factory test and `firmware/tools/bletest.py`; measure motor stall current, runtime and RSSI.
 4. Create the Supabase EU project (`backend/README.md`); deploy; run the app against it; build the Android APK.
 5. Pilot with 5 children; then pre-compliance testing.
+
+## 5. Rev B cost-down (2026-12-23)
+User request: ≤ €40 per robot at batch 5, with cheaper batteries and basic JLC parts. Decision E8.
+
+| Change | Effect |
+|---|---|
+| 18650 + BQ24075 charger + NTC → **4×AA box** (NiMH or alkaline), no on-board charging | Battery + charging from ≈ €13.4 to ≈ €1.9 (box; cells sold separately). Safer chemistry; external NiMH charger. AA (≈2000 mAh) chosen over AAA (≈800 mAh) for similar price: ≈ 3.2 h driving on NiMH. |
+| WS2812B + level shifter → 2 basic LEDs (red/green); USBLC6 ESD removed; ME6211 → HT7833 (8 V input) | JLC extended part types from 8 to **4** (ESP32-C3, DRV8833, USB-C, HT7833; JLC has no basic USB-C or suitable basic LDO). On-board parts from $8.22 to $7.04 per board. |
+| Kit parts from AliExpress-class suppliers | Motors, sensors and cables about 60 % cheaper (prices are ESTIMATES, ±€3). |
+| Battery box under a screwed engine-cover hood; 18650 bay and bottom lid removed; thinner shell walls, coarser layers | Filament from 257 g to **230 g**, print time from 28.2 h to **22.8 h**. |
+| Firmware v0.2.0: 4×AA thresholds, NiMH/alkaline tables, 2-LED patterns, motor duty capped at 6 V equivalent | Compiles; 218 host tests pass. Integrator fix: no deep sleep when powered only from USB (switch off). |
+
+**Result (batch 5, VAT not reclaimed, no cells):**
+- **€29.79 per robot** when PCBs are ordered 30 at a time (one JLC order covers 6 batches).
+- **€40.60 per robot** with a 5-board order.
+- +€1.89 with 4 alkaline cells, or +€5.25 with cheap NiMH cells.
+- Details are in `business/COSTS.md`.
+
+**Rev B open items:**
+1. **LDO pinout:** check the HT7833 SOT-89 pinout (GND/VIN/VOUT) against the datasheet before ordering. The agent could not reach it from here.
+2. **Power switch:** SW1 is still the C&K slide switch ($0.83). A cheap SK12D07VG3 ($0.03) needs its footprint drawn from LCSC data, and lcsc.com is blocked from this session. That would save about €0.80.
+3. **USB ESD:** there is no ESD protection on USB D+/D−. Low risk, because USB is only used at the factory and by teachers.
+4. **Motor PWM:** one LEDC channel per motor, with PWM switching between IN1 and IN2 on direction change. Untested on hardware.
+5. **Shell walls:** 1.2 mm shell walls; do a drop test on the first print. The real 4×AA box size and lead exit still need checking.
+6. **Ordering:** check the CPL rotations in JLC's preview, as before.

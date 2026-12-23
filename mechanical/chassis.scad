@@ -16,25 +16,20 @@ module motor_side(sx){ // sx = +1 / -1 ; build for +X then mirror
   difference(){ translate([mot_x0,mot_y0-1.6,plate_z1-eps]) cube([tt_w,1.6,mot_z1+3-plate_z1+eps]);
     translate([mot_x0+4,mot_y0-2,mot_z0+4]) cube([tt_w-8,3,8]); }
   // front stop wall with overhang lip (hooks over motor top)
-  translate([mot_x0,mot_y1,plate_z1-eps]) cube([tt_w,wall,mot_z1+3-plate_z1+eps]);
-  translate([mot_x0,mot_y1-6,mot_z1+0.3]) cube([tt_w,6+wall,3-0.3]);
+  translate([mot_x0,mot_y1,plate_z1-eps]) cube([tt_w,wall,seat_z-plate_z1+eps]);
+  translate([mot_x0,mot_y1-6,mot_z1+0.3]) cube([tt_w,6+wall,seat_z-mot_z1-0.3]);   // lip = box seat
+  // inner rail: raises the inner wall to the box seat behind/in front of the clamp bar (Y 73..130)
+  translate([bay_half,mot_y0+15,plate_z1-eps]) cube([wall,mot_y1+wall-(mot_y0+15),seat_z-plate_z1+eps]);
   // clamp posts (screw down): inner post over bay roof, outer post
 }
 module clamp_posts(){ for(sx=[-1,1]) {
-    translate([sx*clamp_x_in,clamp_y,bay_z1+bay_roof-eps]) boss(mot_z1+0.3-(bay_z1+bay_roof)+eps, 7, m3_tap);   // on bay roof
+    translate([sx*clamp_x_in,clamp_y,plate_z1-eps]) boss(mot_z1+0.3-plate_z1+eps, 7, m3_tap);   // stands in the cable channel
     translate([sx*clamp_x_out,clamp_y,plate_z1-eps]) boss(mot_z1+0.3-plate_z1+eps, 6.5, m3_tap); } }
 module chassis(){
  difference(){
   union(){
    // base plate
    translate([0,0,plate_z0]) linear_extrude(plate_t) plate2d();
-   // bay tunnel (walls + roof) with cavity
-   difference(){
-     translate([-bay_half-wall,bay_y0-wall,plate_z0]) cube([bay_in_w+2*wall,bay_in_l+2*wall,bay_in_h+bay_roof+eps]);
-     translate([-bay_half,bay_y0,plate_z0-eps]) cube([bay_in_w,bay_in_l,bay_in_h+eps]);
-     // cable slot in roof near rear (wires to PCB): X -4..4
-     translate([-5,bay_y0-1,bay_z1-1]) cube([10,10,bay_roof+2]);
-   }
    // motor cradles
    motor_side(1); mirror([1,0,0]) motor_side(1);
    clamp_posts();
@@ -52,17 +47,11 @@ module chassis(){
   // ball socket + clearance (sphere), opens downward
   translate([0,caster_y,ball_r]) sphere(r=ball_r+0.3,$fn=48);
   translate([0,caster_y,-1]) cylinder(d=8.2,h=ball_r+1); // ball bottom passage
-  // lid opening in plate (cavity floor open to lid)
-  translate([-bay_half,bay_y0,plate_z0-eps]) cube([bay_in_w,bay_in_l,plate_t+2*eps]);
-  // lid screw holes from below up through plate and into ribs/plate (M3 tap)
-  for(p=lid_pts) translate([p[0],p[1],plate_z0-1]) cylinder(d=m3_tap,h=14);
   for(p=shell_pts) translate([p[0],p[1],plate_z0-1]) cylinder(d=m3_clear,h=plate_t+2);
   for(p=cap_pts) translate([p[0],p[1],plate_z0-1]) cylinder(d=m3_tap,h=plate_t+7);
   for(p=face_pts) translate([p[0],p[1],plate_z0-1]) cylinder(d=m3_clear,h=plate_t+2);
   // IR sensor windows through plate
   for(sx=[-1,1]) translate([sx>0?35.5-ir_sens_l:-35.5, ir_y0+ir_w/2-ir_sens_w/2,plate_z0-1]) cube([ir_sens_l,ir_sens_w,6]);
-  // battery wire pass slot through bay rear wall low (X -4..4, z plate_z1..+6)
-  translate([-4,bay_y0-wall-1,plate_z1]) cube([8,wall+2,6]);
   // PCB wire pass: motor cable slots in plate? (motors wires go on top)
  }
 }

@@ -21,7 +21,7 @@ Assumes: one operator, 1-2 FDM printers (>= 220x220 mm bed), JLCPCB assembles al
 | Item | Source | Lead time |
 |---|---|---|
 | PCB + PCBA (Economic) | JLCPCB, express DHL/FedEx | production 5-8 working days + 3-6 days shipping; import VAT/customs handling extra |
-| 18650 cells, XH cables, holders, sensors | EU shops (nkon, funduino, gleanntronics) | 2-7 days |
+| 4×AA boxes, XH cables, motors, sensors | AliExpress (rev B kit prices) | 10-20 days |
 | TT motors/TCRT5000 modules | AliExpress | 10-25 days (use EU stock for batch 5) |
 | Filament | EU shops | 2-5 days |
 | Packaging | EU shop | 3-7 days |
@@ -40,7 +40,7 @@ Notes: print plates of 2 robots (shell halves) overnight; print one spare set. I
 | # | Step | Min | Skill |
 |---|---|---:|---|
 | 0 | (Per board, technician) hand-solder 7 JST-XH, SW1, SW2, BZ1; visual check | 5 | soldering |
-| 0b | Prepare battery lead: 3-wire JST-XH (BAT+, GND, NTC); fix the 10 k NTC against the cell holder | 4 | technician |
+| 0b | Check the 4×AA box lead has a 2-pin JST-XH (BAT+ = pin 1, red); crimp one if not | 2 | technician |
 | 1 | Clean/deburr parts (self-tapping M3 screws, no nuts) | 10 | basic |
 | 2 | Fit tyres on wheels, wheels on TT motors | 5 | basic |
 | 3 | Motors into chassis mounts, screws | 5 | basic |
@@ -48,7 +48,7 @@ Notes: print plates of 2 robots (shell halves) overnight; print one spare set. I
 | 5 | Mount PCB on standoffs (4 x M3) | 4 | basic |
 | 6 | Plug motor L/R, ultrasonic, line sensors, battery holder wires (XH keyed) | 5 | basic |
 | 7 | Flash + factory test (section 6) before closing | 8 | technician |
-| 8 | Insert protected 18650 (observe polarity), close compartment (captive screw) | 3 | basic |
+| 8 | Place the 4×AA box on the motor rails, plug its lead, insert cells, screw the engine cover (2 × M3) | 3 | basic |
 | 9 | Fit shell, light pipe, ultrasonic bezel, screws | 8 | basic |
 | 10 | Label, QC checklist, pack | 10 | |
 | | **Total** | **~70 min** (of which ≈9 min technician soldering/prep) | |

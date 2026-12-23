@@ -1,5 +1,7 @@
 # M-Bot business plan (first generation)
 
+> **Rev B note (2026-12-23):** the product now uses **4×AA cells (NiMH or alkaline) with no on-board charger**, not the 18650 + BQ24075 described in places below. Current costs are in `business/COSTS.md` (rev B). Li-ion-specific items (UN 38.3, charger safety, NTC) no longer apply. AA-cell items do: an alkaline-charging warning, a battery cover that needs a tool, and polarity marking.
+
 Source of numbers: `business/prices.csv` (verified vs ESTIMATE) and `business/COSTS.md` (generated). Currency EUR. VAT parameter: 21% (Lithuania/EU standard rate; change in `cost_model.py`). Retail prices below include VAT unless stated. Nothing here is legal or tax advice.
 
 ## 1. Headline findings
