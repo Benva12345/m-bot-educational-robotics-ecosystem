@@ -1,58 +1,58 @@
 ref,qty_per_board,value,part_number,lcsc,lcsc_model,unit_price_usd,ext_price_usd,jlc_library,jlc_stock,assembly,source,date,vat_status
-J1,1,USB-C 16P,HRO TYPE-C-31-M-12,C165948,TYPE-C-31-M-12,0.1859,0.1859,extended,190254,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-"R1,R2",2,5.1k,,C25905,0402WGF5101TCE,0.0008,0.0016,basic,8660229,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @10 pcs,2026-12-23,USD excl. VAT
-C1,1,1uF 25V,,C52923,CL05A105KA5NQNC,0.0040,0.0040,basic,12253657,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-J2,1,BATT+/GND 4xAA,B2B-XH-A(LF)(SN),C158012,B2B-XH-A(LF)(SN),0.0370,0.0370,extended,252034,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-Q1,1,AO3401A (rev. pol.),AO3401A,C15127,AO3401A,0.0788,0.0788,basic,1618934,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-"R8,R13,R18,R14,R16,R23,R24,R26",8,10k,,C25744,0402WGF1002TCE,0.0009,0.0072,basic,37906812,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @40 pcs,2026-12-23,USD excl. VAT
-Q2,1,AO3401A (load sw.),AO3401A,C15127,AO3401A,0.0788,0.0788,basic,1618934,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-R9,1,100k,,C25741,0402WGF1003TCE,0.0009,0.0009,basic,15042650,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-SW1,1,POWER,C&K OS102011MA1QN1,C226259,OS102011MA1QN1,0.8302,0.8302,extended,4012,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-"C4,C5",2,22uF 25V,,C45783,CL21A226MAQNNNE,0.0489,0.0978,basic,3838083,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @10 pcs,2026-12-23,USD excl. VAT
-"C6,C7,C11,C17",4,100nF,,C1525,CL05B104KO5NNNC,0.0023,0.0092,basic,26026362,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @20 pcs,2026-12-23,USD excl. VAT
-R10,1,100k 1%,,C25741,0402WGF1003TCE,0.0009,0.0009,basic,15042650,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-R11,1,39k 1%,,C23153,0603WAF3902T5E,0.0017,0.0017,basic,855658,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-R12,1,1k,,C11702,0402WGF1001TCE,0.0010,0.0010,basic,20241445,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-D1,1,GREEN PWR,KT-0805G,C2297,KT-0805G,0.0163,0.0163,basic,3144283,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-"D4,D5",2,B5819W,B5819W SL,C8598,B5819W SL,0.0235,0.0470,basic,1455727,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @10 pcs,2026-12-23,USD excl. VAT
-U3,1,HT7833,Holtek HT7833,C50936,HT7833,0.3445,0.3445,extended,5183,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-C8,1,10uF 25V,,C15850,CL21A106KAYNNNE,0.0220,0.0220,basic,9394506,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-"C9,C10",2,10uF,,C19702,CL10A106KP8NNNC,0.0126,0.0252,basic,8022697,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @10 pcs,2026-12-23,USD excl. VAT
-U1,1,ESP32-C3-MINI-1-N4,ESP32-C3-MINI-1-N4,C2838502,ESP32-C3-MINI-1-N4,3.1090,3.1090,extended,16004,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-C12,1,1uF,,C52923,CL05A105KA5NQNC,0.0040,0.0040,basic,12253657,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-SW2,1,USER/BOOT,XKB TS-1187A-B-A-B,C318884,TS-1187A-B-A-B,0.0196,0.0196,basic,618681,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-"R15,R17",2,100,,C25076,0402WGF1000TCE,0.0011,0.0022,basic,8002698,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @10 pcs,2026-12-23,USD excl. VAT
-BZ1,1,PIEZO,TDK PS1240P02BT,C76871,PS1240P02BT,0.1993,0.1993,extended,8464,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-D3,1,GREEN,KT-0805G,C2297,KT-0805G,0.0163,0.0163,basic,3144283,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-R6,1,470,,C25117,0402WGF4700TCE,0.0010,0.0010,basic,2254422,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-D2,1,RED,NCD0805R1,C84256,NCD0805R1,0.0133,0.0133,basic,1242259,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-U4,1,DRV8833PWPR,DRV8833PWPR,C50506,DRV8833PWPR,1.5708,1.5708,extended,32348,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-C15,1,2.2uF,,C12530,CL05A225MQ5NSNC,0.0044,0.0044,basic,2682311,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-C16,1,10nF 50V,,C15195,CL05B103KB5NNNC,0.0029,0.0029,basic,4338413,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-"RS1,RS2,RS3,RS4",4,0.1 1%,,C25334,1206W4F100LT5E,0.0063,0.0252,basic,205721,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @20 pcs,2026-12-23,USD excl. VAT
-"R19,R20,R21,R22",4,4.7k,,C25900,0402WGF4701TCE,0.0012,0.0048,basic,13849796,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @20 pcs,2026-12-23,USD excl. VAT
-J3,1,MOTOR L,B2B-XH-A(LF)(SN),C158012,B2B-XH-A(LF)(SN),0.0370,0.0370,extended,252034,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-J4,1,MOTOR R,B2B-XH-A(LF)(SN),C158012,B2B-XH-A(LF)(SN),0.0370,0.0370,extended,252034,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-J5,1,LINE L,B3B-XH-A(LF)(SN),C144394,B3B-XH-A(LF)(SN),0.0477,0.0477,extended,281073,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-"R25,R27",2,33k,,C25779,0402WGF3302TCE,0.0031,0.0062,basic,1545268,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @10 pcs,2026-12-23,USD excl. VAT
-"C18,C19",2,10nF,,C15195,CL05B103KB5NNNC,0.0029,0.0058,basic,4338413,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @10 pcs,2026-12-23,USD excl. VAT
-J6,1,LINE R,B3B-XH-A(LF)(SN),C144394,B3B-XH-A(LF)(SN),0.0477,0.0477,extended,281073,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-J7,1,ULTRASONIC,B4B-XH-A(LF)(SN),C144395,B4B-XH-A(LF)(SN),0.0497,0.0497,extended,342667,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-J8,1,EXPANSION,B4B-XH-A(LF)(SN),C144395,B4B-XH-A(LF)(SN),0.0497,0.0497,extended,342667,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-23,USD excl. VAT
-R28,0,0R DNP,,C17168,0402WGF0000TCE,0.0010,0.0000,basic,12976851,do not populate,JLCPCB parts API (jlcpcb.com) list price @1 pcs,2026-12-23,USD excl. VAT
+J1,1,USB-C 16P,HRO TYPE-C-31-M-12,C165948,TYPE-C-31-M-12,0.1860,0.1860,extended,193001,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+"R1,R2",2,5.1k,,C25905,0402WGF5101TCE,0.0008,0.0016,basic,8544385,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @10 pcs,2026-12-24,USD excl. VAT
+C1,1,1uF 25V,,C52923,CL05A105KA5NQNC,0.0040,0.0040,basic,11966238,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+J2,1,BATT+/GND 4xAA,B2B-XH-A(LF)(SN),C158012,B2B-XH-A(LF)(SN),0.0370,0.0370,extended,246070,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+Q1,1,AO3401A (rev. pol.),AO3401A,C15127,AO3401A,0.0788,0.0788,basic,1582759,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+"R8,R13,R18,R14,R16,R23,R24,R26",8,10k,,C25744,0402WGF1002TCE,0.0009,0.0072,basic,37256380,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @40 pcs,2026-12-24,USD excl. VAT
+Q2,1,AO3401A (load sw.),AO3401A,C15127,AO3401A,0.0788,0.0788,basic,1582759,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+R9,1,100k,,C25741,0402WGF1003TCE,0.0009,0.0009,basic,14808311,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+SW1,1,POWER,SHOU HAN SK12D07VG3,C431547,SK12D07VG3,0.0334,0.0334,extended,72784,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+"C4,C5",2,22uF 25V,,C45783,CL21A226MAQNNNE,0.0443,0.0886,basic,3927169,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @10 pcs,2026-12-24,USD excl. VAT
+"C6,C7,C11,C17",4,100nF,,C1525,CL05B104KO5NNNC,0.0023,0.0092,basic,42297054,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @20 pcs,2026-12-24,USD excl. VAT
+R10,1,100k 1%,,C25741,0402WGF1003TCE,0.0009,0.0009,basic,14808311,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+R11,1,39k 1%,,C23153,0603WAF3902T5E,0.0017,0.0017,basic,832229,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+R12,1,1k,,C11702,0402WGF1001TCE,0.0010,0.0010,basic,19799632,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+D1,1,GREEN PWR,KT-0805G,C2297,KT-0805G,0.0163,0.0163,basic,3127885,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+"D4,D5",2,B5819W,B5819W SL,C8598,B5819W SL,0.0235,0.0470,basic,1440209,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @10 pcs,2026-12-24,USD excl. VAT
+U3,1,HT7833,Holtek HT7833,C50936,HT7833,0.3445,0.3445,extended,5183,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+C8,1,10uF 25V,,C15850,CL21A106KAYNNNE,0.0220,0.0220,basic,9048431,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+"C9,C10",2,10uF,,C19702,CL10A106KP8NNNC,0.0126,0.0252,basic,8433431,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @10 pcs,2026-12-24,USD excl. VAT
+U1,1,ESP32-C3-MINI-1-N4,ESP32-C3-MINI-1-N4,C2838502,ESP32-C3-MINI-1-N4,3.1096,3.1096,extended,25590,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+C12,1,1uF,,C52923,CL05A105KA5NQNC,0.0040,0.0040,basic,11966238,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+SW2,1,USER/BOOT,XKB TS-1187A-B-A-B,C318884,TS-1187A-B-A-B,0.0196,0.0196,basic,600898,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+"R15,R17",2,100,,C25076,0402WGF1000TCE,0.0011,0.0022,basic,7778100,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @10 pcs,2026-12-24,USD excl. VAT
+BZ1,1,PIEZO,TDK PS1240P02BT,C76871,PS1240P02BT,0.1993,0.1993,extended,11180,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+D3,1,GREEN,KT-0805G,C2297,KT-0805G,0.0163,0.0163,basic,3127885,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+R6,1,470,,C25117,0402WGF4700TCE,0.0010,0.0010,basic,2227279,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+D2,1,RED,NCD0805R1,C84256,NCD0805R1,0.0133,0.0133,basic,4040971,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+U4,1,DRV8833PWPR,DRV8833PWPR,C50506,DRV8833PWPR,1.5711,1.5711,extended,28083,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+C15,1,2.2uF,,C12530,CL05A225MQ5NSNC,0.0044,0.0044,basic,2616758,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+C16,1,10nF 50V,,C15195,CL05B103KB5NNNC,0.0029,0.0029,basic,4140799,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+"RS1,RS2,RS3,RS4",4,0.1 1%,,C25334,1206W4F100LT5E,0.0063,0.0252,basic,191764,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @20 pcs,2026-12-24,USD excl. VAT
+"R19,R20,R21,R22",4,4.7k,,C25900,0402WGF4701TCE,0.0012,0.0048,basic,13580888,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @20 pcs,2026-12-24,USD excl. VAT
+J3,1,MOTOR L,B2B-XH-A(LF)(SN),C158012,B2B-XH-A(LF)(SN),0.0370,0.0370,extended,246070,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+J4,1,MOTOR R,B2B-XH-A(LF)(SN),C158012,B2B-XH-A(LF)(SN),0.0370,0.0370,extended,246070,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+J5,1,LINE L,B3B-XH-A(LF)(SN),C144394,B3B-XH-A(LF)(SN),0.0478,0.0478,extended,278256,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+"R25,R27",2,33k,,C25779,0402WGF3302TCE,0.0031,0.0062,basic,1533016,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @10 pcs,2026-12-24,USD excl. VAT
+"C18,C19",2,10nF,,C15195,CL05B103KB5NNNC,0.0029,0.0058,basic,4140799,JLC SMT,JLCPCB parts API (jlcpcb.com) list price @10 pcs,2026-12-24,USD excl. VAT
+J6,1,LINE R,B3B-XH-A(LF)(SN),C144394,B3B-XH-A(LF)(SN),0.0478,0.0478,extended,278256,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+J7,1,ULTRASONIC,B4B-XH-A(LF)(SN),C144395,B4B-XH-A(LF)(SN),0.0497,0.0497,extended,339570,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+J8,1,EXPANSION,B4B-XH-A(LF)(SN),C144395,B4B-XH-A(LF)(SN),0.0497,0.0497,extended,339570,THT hand-soldered (not in JLC CPL),JLCPCB parts API (jlcpcb.com) list price @5 pcs,2026-12-24,USD excl. VAT
+R28,0,0R DNP,,C17168,0402WGF0000TCE,0.0010,0.0000,basic,12625704,do not populate,JLCPCB parts API (jlcpcb.com) list price @1 pcs,2026-12-24,USD excl. VAT
 
 OFF-BOARD,1,"4xAA battery holder, 2x2 flat, with ~150 mm leads (rev B)","generic 4xAA box, e.g. BH-343-style",,crimp an XHP-2 housing on the leads (red = pin 1 BAT+); battery bay in the chassis must be screw-secured,0.7000,0.7000,,,off-board (kit),"ESTIMATE (AliExpress/EU bulk, Dec 2026)",2026-12-21,"ESTIMATE, EUR~USD, incl. VAT retail"
 OFF-BOARD,4,AA cells x4: alkaline (kit default) -- NiMH 2000 mAh recommended for classrooms,LR6 alkaline / HR6 NiMH,,NiMH (~USD 1.50/cell) charged in an external charger; the board never charges,0.3000,1.2000,,,off-board (kit),"ESTIMATE (EU bulk alkaline, Dec 2026)",2026-12-21,"ESTIMATE, EUR~USD, incl. VAT retail"
 OFF-BOARD,2,"TT gear motor 1:48, 3-6 V, double-D shaft",generic TT 1:48,,solder 100 nF ceramic across terminals,1.6000,3.2000,,,off-board (kit),"ESTIMATE (AliExpress/EU hobby, 2026)",2026-12-21,"ESTIMATE, EUR~USD, incl. VAT retail"
 OFF-BOARD,1,Ultrasonic sensor 3.3 V capable (HC-SR04P or RCWL-1601),HC-SR04P,,must be the 3.0-5.5 V variant,1.3000,1.3000,,,off-board (kit),ESTIMATE,2026-12-21,"ESTIMATE, EUR~USD, incl. VAT retail"
 OFF-BOARD,2,TCRT5000 line sensor module (with AO output),generic TCRT5000 module,,optional in kit,0.4500,0.9000,,,off-board (kit),ESTIMATE,2026-12-21,"ESTIMATE, EUR~USD, incl. VAT retail"
-OFF-BOARD,3,"JST-XH housing 2p (2x motor, battery)",XHP-2,C144401,,0.0222,0.0666,,,off-board (kit),JLCPCB/LCSC parts API list price @15 pcs,2026-12-23,USD excl. VAT
-OFF-BOARD,2,JST-XH housing 3p (2x line),XHP-3,C144402,,0.0261,0.0522,,,off-board (kit),JLCPCB/LCSC parts API list price @10 pcs,2026-12-23,USD excl. VAT
-OFF-BOARD,1,JST-XH housing 4p (ultrasonic),XHP-4,C495659,XHP-4-R used (stock),0.0513,0.0513,,,off-board (kit),JLCPCB/LCSC parts API list price @5 pcs,2026-12-23,USD excl. VAT
-OFF-BOARD,16,JST-XH crimp contact,SXH-001T-P0.6,C140573,or buy pre-crimped cable sets,0.0114,0.1824,,,off-board (kit),JLCPCB/LCSC parts API list price @80 pcs,2026-12-23,USD excl. VAT
+OFF-BOARD,3,"JST-XH housing 2p (2x motor, battery)",XHP-2,C144401,,0.0222,0.0666,,,off-board (kit),JLCPCB/LCSC parts API list price @15 pcs,2026-12-24,USD excl. VAT
+OFF-BOARD,2,JST-XH housing 3p (2x line),XHP-3,C144402,,0.0261,0.0522,,,off-board (kit),JLCPCB/LCSC parts API list price @10 pcs,2026-12-24,USD excl. VAT
+OFF-BOARD,1,JST-XH housing 4p (ultrasonic),XHP-4,C495659,XHP-4-R used (stock),0.0513,0.0513,,,off-board (kit),JLCPCB/LCSC parts API list price @5 pcs,2026-12-24,USD excl. VAT
+OFF-BOARD,16,JST-XH crimp contact,SXH-001T-P0.6,C140573,or buy pre-crimped cable sets,0.0114,0.1824,,,off-board (kit),JLCPCB/LCSC parts API list price @80 pcs,2026-12-24,USD excl. VAT
 OFF-BOARD,1,"Wire 24 AWG (motors) + 26 AWG (sensors), ~1.2 m",-,,,0.4000,0.4000,,,off-board (kit),ESTIMATE,2026-12-21,"ESTIMATE, EUR~USD, incl. VAT retail"
 OFF-BOARD,2,100 nF ceramic capacitor across each motor (THT),50V X7R 2.54 mm,,EMC: motor noise suppression,0.0300,0.0600,,,off-board (kit),ESTIMATE,2026-12-21,"ESTIMATE, EUR~USD, incl. VAT retail"
 
-SUMMARY,,"on-board parts per board (USD, excl. VAT)",,,,,7.04
+SUMMARY,,"on-board parts per board (USD, excl. VAT)",,,,,6.24
 SUMMARY,,off-board kit items per robot (mixed; see vat_status),,,,,8.11
 SUMMARY,4,"unique JLC EXTENDED SMT parts (feeder fee each, per order)",,C165948 C2838502 C50506 C50936,,3.07,2.46,,,,fee per board at 5 boards

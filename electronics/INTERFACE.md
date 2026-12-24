@@ -1,4 +1,4 @@
-# M-Bot main board rev B: mechanical and electrical interface
+# M-Bot main board rev B1: mechanical and electrical interface
 
 This is the as-built reference for the mechanical, firmware and assembly teams. It replaces the provisional
 positions in SPEC §2 where they differ (deviations are listed in §4).
@@ -20,7 +20,7 @@ Board outline, holes, antenna-at-rear placement (rev A1), all JST centres, the p
 8. USBLC6 ESD array removed (no JLC basic equivalent exists); risk noted in AUDIT.md.
 9. **SW2 is now an SMD tactile switch XKB TS-1187A (5.1 × 5.1 mm, actuator height 1.5 mm)**, JLC-placed, same centre (57.6, 46.1). **The printed plunger must be about 3.5 mm longer** than for the old 5 mm THT switch.
 10. **J8 pin 4 (VSYS) now carries switched VBAT, 3.6–6.6 V** (was 3.0–5.2 V). Add-ons must tolerate 6.6 V.
-11. SW1: unchanged C&K OS102011MA1QN1 (same footprint and position, see STATUS.md for the cheaper candidate).
+11. **Rev B1 (2026-12-24): SW1 = SHOU HAN SK12D07VG3** (LCSC C431547, right-angle SPDT, 50 V / 300 mA, hand-soldered), replacing the C&K OS102011MA1QN1. Same pin positions (12, 2.2) (14, 2.2) (16, 2.2); new footprint `mbot:SW_Slide_SPDT_Angled_SHOUHAN_SK12D07VG3` with frame-leg slots at X 9.85 and 18.15. **Body face flush with the rear edge (Y = 0); actuator 2 mm wide, protrudes 3.0 mm behind the rear edge (Y 0 to −3.0)**, centre 3.55 mm above the board, slide positions X 13 / X 15 (travel 2 mm).
 
 ## Rev A1 change note (2026-12-21)
 The ESP32-C3-MINI-1 antenna now sits at the **rear edge** (decision E7), because the 18650 and the right motor sat about 4.5 mm in front of the rev A front-edge antenna.
@@ -37,7 +37,7 @@ The ESP32-C3-MINI-1 antenna now sits at the **rear edge** (decision E7), because
 |---|---|
 | Outline | 70.0 × 50.0 mm rectangle, 1.6 mm FR-4, 2 layers, 1 oz, HASL lead-free |
 | Mounting holes | 4 × Ø3.2 mm NPTH at (4,4) (66,4) (4,46) (66,46); 7 mm copper-free ring for M3 heads |
-| Components | Top side only. Tallest parts: JST-XH vertical ≈ 9.8 mm, piezo BZ1 ≈ 9.5 mm, slide switch ≈ 6 mm. SW2 is only 1.5 mm tall (rev B). |
+| Components | Top side only. Tallest parts: JST-XH vertical ≈ 9.8 mm, piezo BZ1 ≈ 9.5 mm, slide switch 4.7 mm (rev B1). SW2 is only 1.5 mm tall (rev B). |
 | Antenna keep-out (rev A1) | ESP32-C3-MINI-1 antenna region X 46.4–59.6, Y 0.0–5.4 at the **rear edge**. Copper keep-out on both layers X 45.4–60.6, Y 0.0–5.4 (no tracks, vias or pour). **Mechanical: no metal, screws, battery or motor within 10 mm of this region (behind, above and below the rear-right of the board).** The plastic shell is fine. The nearest metal on the board is the M3 screw in H2 at (66, 4): its head edge is about 2.6 mm from the keep-out, so use a nylon screw there if possible. |
 | Module | U1 ESP32-C3-MINI-1-N4, rotated 180°, centre (53.0, 8.3), body X 46.4–59.6, Y 0.0–16.6 (flush with the rear edge, antenna at the rear). Pads at Y 6.05–15.95. |
 
@@ -67,7 +67,7 @@ external charger; **the board never charges anything**, so alkaline cells are sa
 
 | Ref | Part | Position (X, Y) | Notes |
 |---|---|---|---|
-| SW1 | Power slide switch C&K OS102011MA1QN1, right-angle | pins (12, 2.2) (14, 2.2) (16, 2.2); actuator centre X 14 | **The actuator protrudes ≈ 4 mm behind the rear edge (Y ≈ −4).** Slot in the rear shell ≥ 8 × 4 mm at X 10–18. |
+| SW1 | Power slide switch **SHOU HAN SK12D07VG3** (rev B1), right-angle, body 8.7 × 4.4 × 4.7 mm | pins (12, 2.2) (14, 2.2) (16, 2.2), frame legs (9.85, 2.2) (18.15, 2.2); body X 9.65–18.35, Y 0–4.4 | **Actuator 2 × 2 mm, protrudes 3.0 mm behind the rear edge (Y 0 to −3.0), centre Z ≈ 3.55 mm above the PCB top, X 13 or X 15 depending on position (travel 2 mm).** It fits the 12 × 7 mm shell slot at X 8–20 with ≥ 4 mm to spare on each side. ON = actuator towards X 13 (pin 1 / GND side, shorting contact under the knob): **check on the first article and mark ON/OFF on the shell.** |
 | SW2 | USER/BOOT tactile **XKB TS-1187A, SMD 5.1 × 5.1 mm, H = 1.5 mm** (rev B) | (57.6, 46.1) | Active low on GPIO9. Hold it during reset or power-on to enter the ROM bootloader. Needs a printed plunger reaching down to Z = 1.5 mm. |
 | D2 / D3 | Status LEDs 0805: RED (GPIO20, active high) / GREEN (GPIO8, active low) | (34.0, 40.0) / (36.0, 40.0) | One light pipe Ø3–4 mm centred at (35, 40) covers both (rev B) |
 | BZ1 | Piezo PS1240P02BT, Ø12.2 mm | (20.0, 25.0) | Sound holes above it |
@@ -81,7 +81,7 @@ external charger; **the board never charges anything**, so alkaline cells are sa
 | D-E2 | Battery JST-XH 2-pin, rear edge X≈56 | **JST-XH 2-pin at the front edge, (15.0, 47.15)**, 4×AA pack (rev B) | The battery bay is in front of the PCB, between the motors. |
 | D-E3 | Line L / line R connectors at the front edge, X≈10 / X≈60 | J5 at (10, 39), J6 at (61, 39), **11 mm behind the front edge** | Mounting holes H3/H4 (4,46)/(66,46) and their copper keep-outs, and J2 (front left) leave no room at Y≈47 (rev A: also the antenna keep-out). Cables run forward from there to the sensors under the nose. |
 | D-E4 | Expansion header at X≈22, Y≈44 | J8 at (22.5, 36.5) | At Y≈44 it would overlap J2 (front left) and J7. |
-| D-E5 | Slide switch actuator protrudes ≤ 2 mm | ≈ 4 mm | The C&K OS102011MA1QN1 (JLC/LCSC stock part) has a 4 mm actuator. Option: mount it 2 mm in from the edge in rev B. |
+| D-E5 | Slide switch actuator protrudes ≤ 2 mm | 3.0 mm (rev B1, SK12D07VG3; was ≈ 4 mm) | The SK12D07VG3 actuator is 3 mm long ("VG3"). The shell wall (≈ 2 mm) leaves about 1 mm to grip; set the board 1 mm in from the shell wall or use the 12 × 7 mm slot as a recess. |
 | D-E6 | (SPEC §3 names AIN1/2 = motor L, BIN1/2 = motor R) | Unchanged GPIO mapping. Internally the DRV8833 is rotated: **bridge B drives motor L and bridge A drives motor R**. | Shorter motor traces. Not visible to firmware. |
 | D-E7 | VBAT_SENSE: divider from VSYS (after switch), Vbat = 2×Vadc | **Rev B: 100 k / 39 k, Vbat = Vadc × 139/39** (3.6–6.6 V → 1.01–1.85 V). Still taken after SW1, so it reads 0 V when the switch is off (robot on USB only). | 4×AA pack reaches 6.6 V. |
 | D-E8 | (none) | Line sensor inputs have 10 k series / 33 k to GND / 10 nF dividers (ADC sees 0.767 × AO, max 2.53 V) | Integrator request: keeps the ADC in its linear range at 12 dB attenuation. Firmware thresholds scale by 0.767. |

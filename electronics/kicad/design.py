@@ -51,8 +51,9 @@ PARTS = {
     "Q2": ("Transistor_FET:AO3401A", "AO3401A (load sw.)", SOT23, "C15127", "AO3401A",
            {"1": "SW_G", "2": "VBAT", "3": "VSYS"}, "SMT"),
     "R9": R("100k", "C25741", "SW_G", "VBAT"),
-    "SW1": ("Switch:SW_SPDT", "POWER", "Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q", "C226259",
-            "C&K OS102011MA1QN1", {"1": "GND", "2": "SW_G", "3": "VBAT"}, "THT"),
+    # rev B1: SHOU HAN SK12D07VG3 (50 V / 300 mA, switches only the Q2 gate: 66 uA through R9), hand-soldered
+    "SW1": ("Switch:SW_SPDT", "POWER", "mbot:SW_Slide_SPDT_Angled_SHOUHAN_SK12D07VG3", "C431547",
+            "SHOU HAN SK12D07VG3", {"1": "GND", "2": "SW_G", "3": "VBAT"}, "THT"),
     # ---------------- VSYS rail = switched VBAT (3.6..6.6 V) ----------------
     "C4": C("22uF 25V", "C45783", "VSYS", "GND", fp=C0805),
     "C5": C("22uF 25V", "C45783", "VSYS", "GND", fp=C0805),
@@ -173,7 +174,7 @@ PWR_FLAGS = ["VBUS", "GND", "VSYS", "VBAT", "BAT_RAW", "VIN_LDO", "VINT"]  # VIN
 PLACE = {
     # interface-fixed parts
     "J1": ("o", 35.0, 3.65, 0),     # USB-C, receptacle front face flush with rear edge Y=0
-    "SW1": ("o", 12.0, 2.2, 0),     # slide switch, pins at X=12/14/16, actuator sticks out 4 mm behind Y=0
+    "SW1": ("o", 12.0, 2.2, 0),     # slide switch, pins at X=12/14/16, body face at Y=0, actuator 3.0 mm behind Y=0 (rev B1)
     "J2": ("c", 15.0, 47.15, 0),    # battery (front edge, battery bay in front of PCB), pin 1 (BAT+) left
     "J3": ("c", 2.75, 25.0, 90),    # motor L, left edge
     "J4": ("c", 67.25, 25.0, 270),  # motor R, right edge

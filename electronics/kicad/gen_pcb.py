@@ -191,9 +191,9 @@ def place():
 
 ROUTE_CLASSES = {
     # pass 1: power nets at a minimum width that still leaves routing room (widen() grows them to 0.8/1.0 later)
-    # (rev A1: rails 0.5 / 3V3 0.25; rev B: rails 0.5 / 3V3 0.3 -- the setting of three tried that completed)
+    # (rev A1: rails 0.5 / 3V3 0.25; rev B: rails 0.5 / 3V3 0.3; rev B1: + motor nets 0.35 -- 5 settings tried)
     1: [("PWRHI", ["VBUS", "VBAT", "BAT_RAW", "VIN_LDO", "VSYS"], 0.5, "Via[0-1]_800:400_um"),
-        ("PWRMOT", ["ML_OUT1", "ML_OUT2", "MR_OUT1", "MR_OUT2", "ML_ISEN", "MR_ISEN", "ML_ISEN_M", "MR_ISEN_M"], 0.4, "Via[0-1]_800:400_um"),
+        ("PWRMOT", ["ML_OUT1", "ML_OUT2", "MR_OUT1", "MR_OUT2", "ML_ISEN", "MR_ISEN", "ML_ISEN_M", "MR_ISEN_M"], 0.35, "Via[0-1]_800:400_um"),
         ("P3V3", ["+3V3"], 0.3, "Via[0-1]_600:300_um")],
     # pass 2: completes the board starting from pass-1 wiring; any non-GND wiring may be ripped up and is then
     # rerouted at these (narrower) widths; widen() afterwards grows rail tracks wherever clearance allows

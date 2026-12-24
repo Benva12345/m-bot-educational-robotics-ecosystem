@@ -1,4 +1,4 @@
-(pcb "/tmp/claude-0/s/364515452503/scratchpad/varB/b2/mbot.dsn"
+(pcb "/tmp/claude-0/s/364515452503/scratchpad/varB1/c4/mbot.dsn"
   (parser
     (string_quote ")
     (space_in_quoted_tokens on)
@@ -144,7 +144,7 @@
     (component Resistor_SMD:R_0603_1608Metric
       (place R11 152200.000000 -128000.000000 front 90.000000 (PN "39k 1%"))
     )
-    (component Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q
+    (component mbot:SW_Slide_SPDT_Angled_SHOUHAN_SK12D07VG3
       (place SW1 112000.000000 -147800.000000 front 0.000000 (PN POWER))
     )
     (component "Package_TO_SOT_SMD:SOT-23"
@@ -709,26 +709,33 @@
       (pin RoundRect[T]Pad_800x950_200.761_um_0.000000_0 1 -825 0)
       (pin RoundRect[T]Pad_800x950_200.761_um_0.000000_0 2 825 0)
     )
-    (image Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q
-      (outline (path signal 120  -2300 2300  6300 2300))
-      (outline (path signal 120  -2300 -2300  -100 -2300))
-      (outline (path signal 120  4000 -2300  6300 -2300))
-      (outline (path signal 50  -3700 2700  7700 2700))
-      (outline (path signal 50  -3700 -6700  -3700 2700))
-      (outline (path signal 50  7700 2700  7700 -6700))
-      (outline (path signal 50  7700 -6700  -3700 -6700))
-      (outline (path signal 100  -2300 2200  -2300 -2200))
-      (outline (path signal 100  -2300 2200  6300 2200))
-      (outline (path signal 100  -2300 -2200  6300 -2200))
-      (outline (path signal 100  0 -6200  0 -2200))
-      (outline (path signal 100  2000 -2200  2000 -6200))
-      (outline (path signal 100  2000 -6200  0 -6200))
-      (outline (path signal 100  6300 -2200  6300 2200))
-      (pin Oval[A]Pad_2200x3500_um @1 -2100 0)
-      (pin Oval[A]Pad_2200x3500_um @2 6100 0)
-      (pin Rect[A]Pad_1500x2500_um 1 0 0)
-      (pin Oval[A]Pad_1500x2500_um 2 2000 0)
-      (pin Oval[A]Pad_1500x2500_um 3 4000 0)
+    (image mbot:SW_Slide_SPDT_Angled_SHOUHAN_SK12D07VG3
+      (outline (path signal 100  -2350 2200  6350 2200))
+      (outline (path signal 100  6350 2200  6350 -2200))
+      (outline (path signal 100  6350 -2200  -2350 -2200))
+      (outline (path signal 100  -2350 -2200  -2350 2200))
+      (outline (path signal 100  0 -2200  0 -5200))
+      (outline (path signal 100  0 -5200  4000 -5200))
+      (outline (path signal 100  4000 -5200  4000 -2200))
+      (outline (path signal 120  -2470 2320  6470 2320))
+      (outline (path signal 120  -2470 2320  -2470 1350))
+      (outline (path signal 120  6470 2320  6470 1350))
+      (outline (path signal 120  -2470 -1350  -2470 -2320))
+      (outline (path signal 120  6470 -1350  6470 -2320))
+      (outline (path signal 120  -1000 1000  -1000 -1000))
+      (outline (path signal 50  -3100 2700  7100 2700))
+      (outline (path signal 50  7100 2700  7100 -2600))
+      (outline (path signal 50  7100 -2600  4400 -2600))
+      (outline (path signal 50  4400 -2600  4400 -5600))
+      (outline (path signal 50  4400 -5600  -400 -5600))
+      (outline (path signal 50  -400 -5600  -400 -2600))
+      (outline (path signal 50  -400 -2600  -3100 -2600))
+      (outline (path signal 50  -3100 -2600  -3100 2700))
+      (pin Rect[A]Pad_1400x1400_um 1 0 0)
+      (pin Round[A]Pad_1400_um 2 2000 0)
+      (pin Round[A]Pad_1400_um 3 4000 0)
+      (pin Oval[A]Pad_1400x2200_um @1 -2150 0)
+      (pin Oval[A]Pad_1400x2200_um @2 6150 0)
     )
     (image "Package_TO_SOT_SMD:SOT-23"
       (outline (path signal 50  -1920 1700  -1920 -1700))
@@ -787,6 +794,11 @@
       (keepout "" (circle F.Cu 1150 -2890 2600))
       (keepout "" (circle B.Cu 1150 -2890 2600))
     )
+    (padstack Round[A]Pad_1400_um
+      (shape (circle F.Cu 1400))
+      (shape (circle B.Cu 1400))
+      (attach off)
+    )
     (padstack Round[T]Pad_1500_um
       (shape (circle F.Cu 1500))
       (attach off)
@@ -806,9 +818,9 @@
       (shape (path B.Cu 1000  0 -550  0 550))
       (attach off)
     )
-    (padstack Oval[A]Pad_1500x2500_um
-      (shape (path F.Cu 1500  0 -500  0 500))
-      (shape (path B.Cu 1500  0 -500  0 500))
+    (padstack Oval[A]Pad_1400x2200_um
+      (shape (path F.Cu 1400  0 -400  0 400))
+      (shape (path B.Cu 1400  0 -400  0 400))
       (attach off)
     )
     (padstack Oval[A]Pad_1700x1950_um
@@ -819,11 +831,6 @@
     (padstack Oval[A]Pad_1700x2000_um
       (shape (path F.Cu 1700  0 -150  0 150))
       (shape (path B.Cu 1700  0 -150  0 150))
-      (attach off)
-    )
-    (padstack Oval[A]Pad_2200x3500_um
-      (shape (path F.Cu 2200  0 -650  0 650))
-      (shape (path B.Cu 2200  0 -650  0 650))
       (attach off)
     )
     (padstack RoundRect[T]Pad_540x640_135.514_um_0.000000_0
@@ -993,13 +1000,13 @@
       (shape (rect F.Cu -500 -375 500 375))
       (attach off)
     )
-    (padstack Rect[T]Pad_1450x1450_um
-      (shape (rect F.Cu -725 -725 725 725))
+    (padstack Rect[A]Pad_1400x1400_um
+      (shape (rect F.Cu -700 -700 700 700))
+      (shape (rect B.Cu -700 -700 700 700))
       (attach off)
     )
-    (padstack Rect[A]Pad_1500x2500_um
-      (shape (rect F.Cu -750 -1250 750 1250))
-      (shape (rect B.Cu -750 -1250 750 1250))
+    (padstack Rect[T]Pad_1450x1450_um
+      (shape (rect F.Cu -725 -725 725 725))
       (attach off)
     )
     (padstack "Via[0-1]_800:400_um"
@@ -1181,7 +1188,7 @@
     )
     (class PWRMOT "ML_OUT1" "ML_OUT2" "MR_OUT1" "MR_OUT2" "ML_ISEN" "MR_ISEN" "ML_ISEN_M" "MR_ISEN_M"
       (circuit (use_via "Via[0-1]_800:400_um"))
-      (rule (width 400) (clearance 200))
+      (rule (width 350) (clearance 200))
     )
     (class P3V3 "+3V3"
       (circuit (use_via "Via[0-1]_600:300_um"))

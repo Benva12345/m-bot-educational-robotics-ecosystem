@@ -38,10 +38,10 @@ M-Bot main board rev B - calculations (4xAA)
    -> alkaline near end of life (Ri x2..3) can brown out at motor start: firmware ramps PWM (soft start) and locks the motors below ~4.0 V loaded
 
 5. Thermal
-   HT7833 SOT-89 VBAT 6.6 V, 130 mA: 0.39 W -> + 43 C (RthJA ~110 C/W ESTIMATE, with copper)
-   HT7833 SOT-89 VBAT 6.6 V, 350 mA: 1.04 W -> +115 C (RthJA ~110 C/W ESTIMATE, with copper)
-   HT7833 SOT-89 VBAT 5.8 V, 130 mA: 0.28 W -> + 31 C (RthJA ~110 C/W ESTIMATE, with copper)
-   HT7833 SOT-89 VBAT 4.8 V, 130 mA: 0.15 W -> + 17 C (RthJA ~110 C/W ESTIMATE, with copper)
+   HT7833 SOT-89 VBAT 6.6 V, 130 mA: 0.39 W -> + 77 C (RthJA 200 C/W, Holtek DS, no heatsink; PD max 0.5 W at 25 C)
+   HT7833 SOT-89 VBAT 6.6 V, 350 mA: 1.04 W -> +209 C (RthJA 200 C/W, Holtek DS, no heatsink; PD max 0.5 W at 25 C)
+   HT7833 SOT-89 VBAT 5.8 V, 130 mA: 0.28 W -> + 57 C (RthJA 200 C/W, Holtek DS, no heatsink; PD max 0.5 W at 25 C)
+   HT7833 SOT-89 VBAT 4.8 V, 130 mA: 0.15 W -> + 31 C (RthJA 200 C/W, Holtek DS, no heatsink; PD max 0.5 W at 25 C)
    peak 350 mA is burst-only (Wi-Fi TX); average dissipation stays < 0.4 W on fresh alkaline
    DRV8833 both bridges at 1.2 A: 1.45 W -> Tj ~  99 C at 40 C ambient (TSD 150 C)
    D4 B5819W at 0.35 A: 0.15 W (SOD-123, fine)

@@ -54,15 +54,15 @@ User request: ≤ €40 per robot at batch 5, with cheaper batteries and basic J
 | Battery box under a screwed engine-cover hood; 18650 bay and bottom lid removed; thinner shell walls, coarser layers | Filament from 257 g to **230 g**, print time from 28.2 h to **22.8 h**. |
 | Firmware v0.2.0: 4×AA thresholds, NiMH/alkaline tables, 2-LED patterns, motor duty capped at 6 V equivalent | Compiles; 218 host tests pass. Integrator fix: no deep sleep when powered only from USB (switch off). |
 
-**Result (batch 5, VAT not reclaimed, no cells):**
-- **€29.79 per robot** when PCBs are ordered 30 at a time (one JLC order covers 6 batches).
-- **€40.60 per robot** with a 5-board order.
+**Result (batch 5, VAT not reclaimed, no cells; rev B1):**
+- **€28.81 per robot** when PCBs are ordered 30 at a time.
+- **€39.61 per robot** with a 5-board order.
 - +€1.89 with 4 alkaline cells, or +€5.25 with cheap NiMH cells.
-- Details are in `business/COSTS.md`.
+- On-board parts cost $6.24 per board; 4 extended JLC part types. Details are in `business/COSTS.md`.
 
 **Rev B open items:**
-1. **LDO pinout:** check the HT7833 SOT-89 pinout (GND/VIN/VOUT) against the datasheet before ordering. The agent could not reach it from here.
-2. **Power switch:** SW1 is still the C&K slide switch ($0.83). A cheap SK12D07VG3 ($0.03) needs its footprint drawn from LCSC data, and lcsc.com is blocked from this session. That would save about €0.80.
+1. ~~LDO pinout~~ **Verified (rev B1)** against the Holtek datasheet: SOT-89 pins are 1 GND, 2 VIN, 3 VOUT. The capacitors are fine. The UMW HT7833-A (C347195) is a valid substitute; the HXY "HT7833" (C19626986) has pins swapped and **must not be substituted**. The regulator runs hot on fresh alkalines: about +77 °C at 130 mA (200 °C/W). BLE-only use keeps the average current lower, but measure it on the prototype.
+2. ~~Power switch~~ **Done (rev B1):** SW1 is now the SK12D07VG3 (C431547, $0.033). Its actuator sticks out 3 mm and sits inside the shell slot. Check which slider position is ON on the first board.
 3. **USB ESD:** there is no ESD protection on USB D+/D−. Low risk, because USB is only used at the factory and by teachers.
 4. **Motor PWM:** one LEDC channel per motor, with PWM switching between IN1 and IN2 on direction change. Untested on hardware.
 5. **Shell walls:** 1.2 mm shell walls; do a drop test on the first print. The real 4×AA box size and lead exit still need checking.

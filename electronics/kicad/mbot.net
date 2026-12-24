@@ -1,7 +1,7 @@
 (export (version "E")
   (design
     (source "/home/user/m-bot-educational-robotics-ecosystem/electronics/kicad/mbot.kicad_sch")
-    (date "Wed Dec 23 21:18:06 2026")
+    (date "Thu Dec 24 19:55:36 2026")
     (tool "Eeschema 7.0.11+dfsg-1build4")
     (sheet (number "1") (name "/") (tstamps "/")
       (title_block
@@ -983,14 +983,14 @@
       (tstamps "31ea03f6-1869-56b0-8589-4ab5f060ccfe"))
     (comp (ref "SW1")
       (value "POWER")
-      (footprint "Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q")
+      (footprint "mbot:SW_Slide_SPDT_Angled_SHOUHAN_SK12D07VG3")
       (fields
         (field (name "Assembly") "THT")
-        (field (name "LCSC") "C226259")
-        (field (name "MPN") "C&K OS102011MA1QN1"))
+        (field (name "LCSC") "C431547")
+        (field (name "MPN") "SHOU HAN SK12D07VG3"))
       (libsource (lib "Switch") (part "SW_SPDT") (description "Switch, single pole double throw"))
-      (property (name "LCSC") (value "C226259"))
-      (property (name "MPN") (value "C&K OS102011MA1QN1"))
+      (property (name "LCSC") (value "C431547"))
+      (property (name "MPN") (value "SHOU HAN SK12D07VG3"))
       (property (name "Assembly") (value "THT"))
       (property (name "Sheetname") (value ""))
       (property (name "Sheetfile") (value "mbot.kicad_sch"))

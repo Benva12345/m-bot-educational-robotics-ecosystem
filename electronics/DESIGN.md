@@ -1,4 +1,4 @@
-# M-Bot main board rev B: electronics design
+# M-Bot main board rev B1: electronics design
 
 > Rev B (decision E8, 2026-12-23): cost reduction. The 18650 + BQ24075 charger is replaced by a **4×AA pack (NiMH or alkaline) with no on-board charging**. The WS2812B + level shifter become two plain LEDs. The USBLC6 is removed, the LDO is replaced and SW2 is now an SMD part. Board outline, holes, antenna-at-rear placement (rev A1), connector centres and the GPIO map (except GPIO8/GPIO20) are unchanged. The change list is in INTERFACE.md. The rev A/A1 charger design is in git history.
 
@@ -33,7 +33,7 @@ Single source: `kicad/design.py` (parts, nets, LCSC numbers, placement). Everyth
 |---|---|---|
 | USB-C input | J1, R1/R2 5.1 k, C1 | Sink only, 5 V. Used for flashing, the serial console and bench power. **No ESD array** (no JLC basic part exists, see AUDIT §7). |
 | Battery input | J2 (XH-2: BAT+, GND), Q1 AO3401A + R8 10 k | Reverse-polarity P-FET. A reversed pack leaves Q1 off and its body diode reverse-biased. |
-| Power switch | Q2 AO3401A, SW1 C&K OS102011MA1QN1, R9 100 k | The slide switch only switches the FET gate (no load current through the switch). Off-state drain < 1 µA. |
+| Power switch | Q2 AO3401A, SW1 SHOU HAN SK12D07VG3 (rev B1), R9 100 k | The slide switch only switches the FET gate (no load current through the switch: 66 µA through R9 when ON, plus the nC gate charge at the moment of switching; rating 50 V / 300 mA, contact resistance ≤ 30 mΩ, 5000 cycles). Off-state drain < 1 µA. |
 | VSYS loads | C4/C5 22 µF 25 V, C6, C17 | Bulk capacitance for the motor driver (DRV8833 asks for ≥ 10 µF). |
 | Logic supply | D4/D5 B5819W, U3 HT7833, C8 10 µF 25 V, C9/C10 10 µF, C11 | Diode-OR of VSYS and VBUS. D4 stops USB from back-feeding the battery (alkalines must never be charged). D5 stops the battery from driving VBUS. |
 | MCU | U1 ESP32-C3-MINI-1-N4, R13/C12 EN RC, R14/R16/R18 strap pull-ups | Pin map as in SPEC §3, except GPIO8 = green LED (active low) and GPIO20 = red LED (active high). |
@@ -58,7 +58,7 @@ The KiCad schematic (`kicad/mbot.kicad_sch`, PDF `kicad/mbot_schematic.pdf`) is 
 | XC6206P332MR (C5446) | 6 V | 200 mA | 0.25 V | Vin and current too low. Rejected. |
 | HT7533-1 (C14289) | 30 V | 100 mA | low | current too low. Rejected. |
 
-No basic LDO meets all three requirements, so U3 is the **extended part Holtek HT7833 (C50936, SOT-89, 8 V, 500 mA, about 0.35 V dropout at 350 mA)**. Second source with the same footprint and pinout: UMW HT7833-A (C347195, 12 V, $0.06). The extended fee is $0.61 per board at a batch of 5. An AMS1117 would be cheaper by that amount but loses about half the battery life.
+No basic LDO meets all three requirements, so U3 is the **extended part Holtek HT7833 (C50936, SOT-89, 8 V operating / 8.5 V abs max, 500 mA, dropout 360 mV typ / 500 mV max at 500 mA, Iq 5 µA)**. Rev B1: pinout and capacitors verified against the Holtek HT78xx datasheet: SOT-89 pin 1 GND, pin 2 VIN (tab), pin 3 VOUT, matching the board; the datasheet asks for C1 ≥ 1 µF in and C2 ≥ 2.2 µF out (typical circuit 10 µF / 10 µF); the board has 10 µF in (C8) and 2 × 10 µF + 100 nF out (C9, C10, C11). Second source with the same pinout (verified, UMW datasheet): UMW HT7833-A (C347195, 12 V, 450 mA, 90 mV at 40 mA, $0.06). **Do not substitute other "HT7833" clones blindly:** HXY HT7833 (C19626986) has pin 2 = VOUT and pin 3 = VIN. The extended fee is $0.61 per board at a batch of 5. An AMS1117 would be cheaper by that amount but loses about half the battery life.
 
 **Diodes.** B5819W (C8598, basic, 40 V, 1 A). D4 drop: about 0.2 V at 40 mA and 0.42 V at 350 mA.
 
@@ -81,15 +81,15 @@ No basic LDO meets all three requirements, so U3 is the **extended part Holtek H
 
 ## 5. Traces and thermal
 
-Trace widths follow IPC-2221 (external layer, 1 oz): 1 A needs 0.30 mm for a 10 °C rise, and 2 A needs 0.78 mm. The routing flow is unchanged from rev A1 (fixed pre-routes, 2-pass Freerouting, `widen()`, `patch_route.py` completeness check). Rev B pass 1 uses rails at 0.5 mm and 3V3 at 0.3 mm (three settings tried; this was the one that completed).
+Trace widths follow IPC-2221 (external layer, 1 oz): 1 A needs 0.30 mm for a 10 °C rise, and 2 A needs 0.78 mm. The routing flow is unchanged from rev A1 (fixed pre-routes, 2-pass Freerouting, `widen()`, `patch_route.py` completeness check). Rev B1 pass 1 uses rails 0.5 mm, motor nets 0.35 mm and 3V3 0.3 mm.
 
-Achieved widths (`kicad/widen.log`), as width-weighted average / minimum in mm: VSYS 0.73 / 0.5, VBAT 0.65 / 0.5 (100 mm long, from Q1 at the front to Q2 at the rear), BAT_RAW 0.73 / 0.5, VIN_LDO 0.70 / 0.5, VBUS 0.93 / 0.6, 3V3 0.52 / 0.3, motor nets 0.48–0.91 / 0.4. A 0.5 mm trace carries the 0.6 A driving current with < 5 °C rise. The 2.8 A double stall is a transient (the DRV8833 chops at 1 A per bridge, and firmware stops a stalled motor). Both layers have a GND pour.
+Achieved widths, rev B1 (`kicad/widen.log`), as width-weighted average / minimum in mm: VSYS 0.71 / 0.5, VBAT 0.69 / 0.5 (116 mm long, from Q1 at the front to Q2 at the rear), BAT_RAW 0.73 / 0.5, VIN_LDO 0.70 / 0.5, VBUS 0.64 / 0.5, 3V3 0.59 / 0.3, motor nets 0.37–0.70 / 0.35 (1.0 A regulated: 0.30 mm needed for +10 °C). A 0.5 mm trace carries the 0.6 A driving current with < 5 °C rise. The 2.8 A double stall is a transient (the DRV8833 chops at 1 A per bridge, and firmware stops a stalled motor). Both layers have a GND pour.
 
 | Part | Condition | Dissipation | ΔT / Tj |
 |---|---|---|---|
-| HT7833 (SOT-89, ≈110 °C/W with copper, ESTIMATE) | fresh alkaline 6.6 V, 130 mA typ | 0.39 W | +43 °C |
+| HT7833 (SOT-89, RθJA 200 °C/W and PD 0.5 W at 25 °C per the Holtek datasheet, no extra copper) | fresh alkaline 6.6 V, 130 mA | 0.39 W | +77 °C. Inside the 0.5 W rating but warm: the VIN_LDO tab copper helps; prefer BLE (≈95 mA) over continuous Wi-Fi on fresh alkalines 🔬 |
 | HT7833 | 6.6 V, 350 mA Wi-Fi burst | 1.04 W | burst only (ms). Thermal shutdown is the backstop |
-| HT7833 | NiMH 5.8 V / 4.8 V, 130 mA | 0.28 / 0.15 W | +31 / +17 °C |
+| HT7833 | NiMH 5.8 V / 4.8 V, 130 mA | 0.28 / 0.15 W | +57 / +31 °C |
 | DRV8833 (RθJA 40.5 °C/W) | both bridges at 1.2 A, Rds hot | 1.45 W | Tj ≈ 99 °C at 40 °C ambient (TSD 150 °C) |
 | D4 B5819W | 0.35 A | 0.15 W | fine |
 | AO3401A Q1/Q2 | 2.6 A stall (Vgs ≥ −3.6 V) | ≤ 0.58 W each | transient only |

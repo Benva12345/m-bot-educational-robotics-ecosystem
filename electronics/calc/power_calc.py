@@ -28,14 +28,14 @@ I_LINE = 0.020              # per TCRT5000 module (ESTIMATE)
 I_LED_R = (3.3 - 2.0) / 470          # red status LED, GPIO20 high
 I_LED_G = (3.3 - 2.75) / 100         # green status LED, GPIO8 low (KT-0805G Vf 2.6-3.1 V -> 2..7 mA)
 I_DRV_Q = 0.0017            # DRV8833 IVM typ (DS)
-I_LDO_Q = 0.000008          # HT7833 Iq (ESTIMATE, JLC listing 7 uA)
+I_LDO_Q = 0.000005          # HT7833 Iq 5 uA typ / 7 uA max (Holtek DS)
 R_DIV = 139e3               # VBAT_SENSE divider 100k + 39k
 I_MOTOR_RUN = 0.25          # TT 1:48 under robot load (ESTIMATE, measure!)
 R_MOTOR = 4.0               # TT winding resistance (ESTIMATE)
 V_TRIP, R_SENSE = 0.200, 0.2  # DRV8833 xISEN trip (DS 160/200/240 mV), 2 x 0.1 ohm in series
 I_LIMIT = V_TRIP / R_SENSE
 VF_SCHOTTKY = {0.01: 0.20, 0.1: 0.32, 0.3: 0.42, 0.5: 0.48}   # B5819W Vf vs I (ESTIMATE, 1N5819-class curve)
-LDO_DROPOUT = {0.04: 0.09, 0.15: 0.18, 0.35: 0.35}           # HT7833 (UMW: 90 mV @ 40 mA; Holtek: 500 mV @ 500 mA)
+LDO_DROPOUT = {0.04: 0.09, 0.15: 0.18, 0.35: 0.35}           # HT7833: Holtek DS 360 mV typ / 500 mV max @ 500 mA; UMW 90 mV @ 40 mA
 ESP_VMIN = 3.0              # ESP32-C3 VDD min (DS 3.0 V)
 
 
@@ -105,8 +105,8 @@ P("\n5. Thermal")
 for vb, i3 in ((6.6, 0.13), (6.6, 0.35), (5.8, 0.13), (4.8, 0.13)):
     vin = vb - 0.32
     pd = (vin - 3.3) * i3
-    P(f"   HT7833 SOT-89 VBAT {vb:3.1f} V, {i3*1000:3.0f} mA: {pd:4.2f} W -> +{pd*110:3.0f} C (RthJA ~110 C/W ESTIMATE, "
-      f"with copper)")
+    P(f"   HT7833 SOT-89 VBAT {vb:3.1f} V, {i3*1000:3.0f} mA: {pd:4.2f} W -> +{pd*200:3.0f} C (RthJA 200 C/W, Holtek DS, no heatsink; PD max 0.5 W "
+      f"at 25 C)")
 P("   peak 350 mA is burst-only (Wi-Fi TX); average dissipation stays < 0.4 W on fresh alkaline")
 rds = 0.36 * 1.4   # DRV8833 HS+LS typ 360 mOhm at 25 C, x1.4 hot
 P(f"   DRV8833 both bridges at 1.2 A: {2*1.2**2*rds:4.2f} W -> Tj ~ {40 + 2*1.2**2*rds*40.5:3.0f} C at 40 C ambient (TSD 150 C)")

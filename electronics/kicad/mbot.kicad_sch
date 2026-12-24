@@ -2017,16 +2017,16 @@
     (property "Value" "POWER"
       (at 297.18 30.94 0)
       (effects (font (size 1.27 1.27))))
-    (property "Footprint" "Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q"
+    (property "Footprint" "mbot:SW_Slide_SPDT_Angled_SHOUHAN_SK12D07VG3"
       (at 297.18 27.94 0)
       (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" ""
       (at 297.18 27.94 0)
       (effects (font (size 1.27 1.27)) hide))
-    (property "LCSC" "C226259"
+    (property "LCSC" "C431547"
       (at 297.18 27.94 0)
       (effects (font (size 1.27 1.27)) hide))
-    (property "MPN" "C&K OS102011MA1QN1"
+    (property "MPN" "SHOU HAN SK12D07VG3"
       (at 297.18 27.94 0)
       (effects (font (size 1.27 1.27)) hide))
     (property "Assembly" "THT"

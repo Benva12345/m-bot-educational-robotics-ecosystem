@@ -6,12 +6,12 @@ Date 2026-12-23. VAT 21% (Lithuania/EU), base = **not reclaimed (gross)**, USD/E
 
 | Scenario | AA cells excluded | AA cells included (4 alkaline EUR 1.80) | AA cells = cheap NiMH (EUR 5.00 ESTIMATE) |
 |---|---:|---:|---:|
-| (1) JLC order of 30 boards (1/30 of fees, PCB, shipping per robot) | 29.79 | 31.68 | 35.04 |
-| (2) JLC order of 5 boards only | 40.60 | 42.49 | 45.85 |
-| (1) + VAT reclaimed | 25.24 | 26.80 | 29.58 |
-| (2) + VAT reclaimed | 34.62 | 36.18 | 38.96 |
+| (1) JLC order of 30 boards (1/30 of fees, PCB, shipping per robot) | 28.81 | 30.70 | 34.06 |
+| (2) JLC order of 5 boards only | 39.61 | 41.50 | 44.86 |
+| (1) + VAT reclaimed | 24.42 | 25.98 | 28.76 |
+| (2) + VAT reclaimed | 33.81 | 35.37 | 38.15 |
 
-**Target EUR 40: scenario (1) without cells MET (EUR 29.79); with alkaline cells MET (EUR 31.68). Scenario (2) without cells: EUR 40.60.**
+**Target EUR 40: scenario (1) without cells MET (EUR 28.81); with alkaline cells MET (EUR 30.70). Scenario (2) without cells: EUR 39.61.**
 
 ## Per-robot table, batch 5, JLC order of 30, cells excluded
 
@@ -28,11 +28,11 @@ Date 2026-12-23. VAT 21% (Lithuania/EU), base = **not reclaimed (gross)**, USD/E
 | Wheels (POM ball caster; wheels/tyres printed) | 0.25 |
 | Screws | 0.40 |
 | Connectors (XH headers + cables) | 1.56 |
-| Other (LDO, LEDs, switch, piezo, USB-C, passives, packaging) | 3.85 |
-| Spare-parts allowance (5%) | 1.07 |
-| **TOTAL** | 29.79 |
+| Other (LDO, LEDs, switch, piezo, USB-C, passives, packaging) | 2.91 |
+| Spare-parts allowance (5%) | 1.02 |
+| **TOTAL** | 28.81 |
 
-Batch-of-5 total: EUR 148.97.
+Batch-of-5 total: EUR 144.03.
 
 ## Same table, batch 5, JLC order of 5 boards
 
@@ -49,17 +49,17 @@ Batch-of-5 total: EUR 148.97.
 | Wheels (POM ball caster; wheels/tyres printed) | 0.25 |
 | Screws | 0.40 |
 | Connectors (XH headers + cables) | 1.56 |
-| Other (LDO, LEDs, switch, piezo, USB-C, passives, packaging) | 3.85 |
-| Spare-parts allowance (5%) | 1.58 |
-| TOTAL | 40.60 |
+| Other (LDO, LEDs, switch, piezo, USB-C, passives, packaging) | 2.91 |
+| Spare-parts allowance (5%) | 1.53 |
+| TOTAL | 39.61 |
 
 ## Batch size sensitivity (cells excluded; order = batch except batch 5 uses the order of 30)
 
 | Batch | EUR / robot |
 |---|---:|
-| 5 | 29.79 |
-| 50 | 26.76 |
-| 500 | 23.05 |
+| 5 | 28.81 |
+| 50 | 25.90 |
+| 500 | 22.31 |
 
 ## JLC order detail
 
@@ -67,7 +67,7 @@ Economic PCBA: setup $8.18 + stencil $1.53 + 4 x $3.07 feeder + SMT joints = $29
 
 ## Path to EUR 40 (remaining levers)
 
-Status: scenario (1) with cells = EUR 31.68 (under).
+Status: scenario (1) with cells = EUR 30.70 (under).
 
 1. Order PCBA for 30 boards (done in scenario 1): saves about EUR 10.81/robot vs an order of 5.
 2. Sell cells separately or use bulk alkaline (EUR 1.80/robot); NiMH cheap pack ~EUR 5, Eneloop 4-pack EUR 25.85 (RS) would break the target.

@@ -1,4 +1,10 @@
-# Electronics status: M-Bot main board rev B (2026-12-23)
+# Electronics status: M-Bot main board rev B1 (2026-12-24)
+
+## Rev B1 (decision E8 note): cheap power switch, HT7833 verified
+- SW1 is now the SHOU HAN SK12D07VG3 (C431547, $0.033, 50 V / 300 mA). Its footprint `kicad/lib/mbot.pretty/SW_Slide_SPDT_Angled_SHOUHAN_SK12D07VG3` is drawn from the LCSC datasheet drawing: pins at 2.0 mm pitch, frame-leg slots 0.8 × 1.6 mm at 8.3 mm. The pins stay at X 12/14/16, Y 2.2, and the body face is flush with the rear edge. **The actuator protrudes 3.0 mm** (2 × 2 mm, centre Z ≈ 3.55 mm, X 13/15), which fits the 12 × 7 mm slot at X 8–20.
+- HT7833 pinout verified against the Holtek HT78xx datasheet: 1 GND, 2 VIN, 3 VOUT, which matches the board. Capacitors meet the ≥ 1 µF in / ≥ 2.2 µF out requirement. The UMW HT7833-A second source has the same pinout. The HXY clone C19626986 does not and must not be used.
+- I re-routed the board: rails are 0.5 mm minimum, motor nets 0.35 mm minimum (1.0 A regulated; 0.30 mm needed). DRC shows 0 errors and 0 unconnected pads, the netlist check passes, and the fab files, PDFs and BOM are regenerated.
+
 
 ## Rev B (decision E8): cost reduction, 4×AA, no charger
 - Removed: BQ24075 and its passives, charge LED, NTC and the 3rd battery pin, PGOOD, WS2812B-2020, SN74LV1T34, USBLC6-2SC6, ME6211.
@@ -22,13 +28,13 @@
 
 ## Verification
 - **Netlist check** (kicad/check_netlist.py): PASS. 226 pins, 45 nets.
-- **DRC** (KiCad 7.0.11, kicad/drc.rpt): **0 errors, 0 unconnected pads**. There are 69 warnings, all silkscreen (cosmetic).
+- **DRC** (KiCad 7.0.11, kicad/drc.rpt): **0 errors, 0 unconnected pads**. There are 72 warnings, all silkscreen (cosmetic).
 - **Completeness** (patch_route.split_nets, independent of KiCad's DRC): every non-GND net is one connected group.
 - Courtyards: no overlaps (kicad/layout_report.py). The antenna keep-out is enforced as a rule area.
-- Routing: pass-1 rails at 0.5 mm and 3V3 at 0.3 mm (three settings tried in parallel; this one completed with no leftovers).
+- Routing (rev B1): pass-1 rails 0.5 mm, motor nets 0.35 mm, 3V3 0.3 mm (5 settings tried; 2 completed, and this one keeps the 0.5 mm rail minimum).
 
 ## Cost (BOM.csv, USD excl. VAT, 5-board quantity tier)
-- **On-board parts: $7.04 per board** (rev A1: $8.22).
+- **On-board parts: $6.24 per board** (rev B $7.04, rev A1 $8.22). Rev B1 saves $0.80 by replacing SW1.
 - **JLC extended SMT parts: 4** (ESP32-C3-MINI-1-N4, DRV8833PWPR, HRO TYPE-C-31-M-12, HT7833) × $3.07 = $12.28 per order = **$2.46 per board** at 5 boards (rev A1: 8 parts, $4.91 per board).
   - JLC has no basic USB-C receptacle and no basic LDO that meets Vin ≥ 7 V, ≥ 300 mA and low dropout (DESIGN §3).
   - The JST-XH headers, SW1 and BZ1 are extended parts too, but they are THT and hand-soldered, so they carry no fee.
@@ -36,9 +42,9 @@
 - Not included: PCB fabrication and assembly setup (JLC economic: setup $8.18 + stencil $1.53 per order, plus about $2 bare PCB per board at qty 5; ESTIMATE), and THT hand soldering (about 4 min per board: J2–J8, SW1, BZ1).
 
 ## Open issues / to verify on the first boards
-1. **SW1 is still the C&K OS102011MA1QN1 ($0.83, 12 % of the on-board cost).** The cheapest right-angle candidate is the SHOU HAN SK12D07VG3 (C431547, $0.033, 72 k stock, 300 mA, hand-soldered). Its datasheet could not be opened here (lcsc.com blocked), so its pin pitch and fixing-leg positions are unverified and its footprint was not drawn. Allowing lcsc.com, or measuring a sample, makes this a footprint-only change that saves $0.80 per board.
-2. **HT7833 SOT-89 pinout**: check it against the datasheet before ordering (AUDIT §7.4).
-3. CPL rotations: check them in JLC's preview, especially U3 (SOT-89), D4/D5 (SOD-123, cathode = pad 1), SW2, U4 and J1.
+1. SW1 (rev B1): check the ON direction on the first article and mark it on the shell. The datasheet shows a shorting contact under the knob. The 3 mm actuator leaves about 1 mm to grip through a 2 mm shell wall.
+2. HT7833 pinout: verified (rev B1). Thermal: RθJA is 200 °C/W, so it runs at about +77 °C on fresh alkaline at 130 mA. Prefer BLE.
+3. CPL rotations: check them in JLC's preview, especially U3 (SOT-89, tab = pin 2 VIN), D4/D5 (SOD-123, cathode = pad 1), SW2, U4 and J1.
 4. TT motor current at 6.4 V, and motor start on part-used alkaline cells (brown-out).
 5. No USB ESD protection (AUDIT §7.1).
 6. SW2 is only 1.5 mm tall: the printed plunger must reach it (INTERFACE.md).
