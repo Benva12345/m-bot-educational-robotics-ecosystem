@@ -1,5 +1,7 @@
 # Body concept sketches (not modelled)
 
+**See [BRAINSTORM.md](BRAINSTORM.md)** for the full idea list (23 ideas), design rules for kids, and a recommendation. Sheet 2 (ideas 7–12: Mars rover, snail, fire truck, robo-pup, drawing turtle, brick-top) is in [sheet2/](sheet2/all-concepts.png).
+
 Six alternative body ideas for M-Bot. All of them reuse the same drive train (2× TT motors, rear caster), the same PCB and the 4×AA box. Only the printed body changes.
 
 ![All concepts](all-concepts.png)
