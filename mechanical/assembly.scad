@@ -30,5 +30,5 @@ if(!cut){
   color("limegreen") translate(e(15,45)) face();
   color("yellow") translate(e(0,80)) blade();
   b=[pcb_x0+btn_xy[0], pcb_y0+btn_xy[1]];
-  color("white") translate([b[0],b[1],23.1]) translate(e(80)) button_plunger();
+  color("white") translate([b[0],b[1],pcb_z0+pcb_t+1.5]) translate(e(80)) button_plunger();
 }

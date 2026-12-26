@@ -52,3 +52,9 @@
 
 ## Rev B: style ideas (not modelled)
 Because the AA box forces a tall hood, other silhouettes were considered: (1) raised cab at the rear and a lower sloped hood, with the AA box moved into a "trailer"/wagon behind (needs a hitch part and longer wheelbase); (2) a dump-truck style bed that holds the box and tips open as the battery door; (3) a wheel loader with the box under a rear engine hatch and a front bucket instead of the blade; (4) a forklift/tractor with a tall exhaust stack and a cab frame (open sides) on the flat roof; (5) a roller/compactor with the cover as a large rolling-drum fender. Not drawn.
+
+## Mars rover body variant (2026-12-26)
+- In `rover/` (parts, STL, renders, tools, README). Same chassis, PCB, sensors and AA box; tractor parts unchanged.
+- Full rover robot: 255.1 g, 26.0 h sliced, no supports. 121.6 W x ~172 L x 108 H mm.
+- Fixed a rev B bug: `assembly.scad` placed the button plunger 4 mm too high (z 23.1, now PCB top + 1.5 = 19.1). Only the assembly view was affected; tractor renders were not regenerated.
+- Open: no test print; mast knock strength, eye glow and child-safety review untested.
