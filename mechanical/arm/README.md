@@ -1,84 +1,82 @@
-# M-Bot grab-and-lift arm (add-on, one servo)
+# M-Bot grab-and-lift arm, rev 2 (add-on, one servo)
 
-Fits the tractor and the rover on the same two face screws (X = +/-31, Z = 22). It replaces the tractor blade or the rover bumper.
+Fits the tractor and the rover on the same two face screws (X = +/-31, Z = 22). It replaces the tractor blade or the rover bumper. Renders are in `renders/` (`compare_rev1_rev2.png` shows the change).
 
 ## How it works
-- **pos 0 (arm down):** two pins under the jaws sit on a fixed wedge on the module's tongue, which holds the claw open (51 mm between the pads).
-- **Lifting:** the pins rise off the wedge and the spring closes the jaws. The servo never squeezes: the grip force comes from the spring only.
-- **pos 100 (arm at 40 degrees):** the object is carried. Lowering back to pos 0 opens the claw and releases it.
+- The servo sits **on top of the face**. Two side arms run outside the face down to a two-finger "hand" in front of the robot.
+- **pos 0 (arm down):** the two finger noses sit on a fixed cam that holds the hand open (55 mm between the pads).
+- **Lifting:** the noses slide up off the cam and two elastic bands close the fingers. The servo can only open the hand, so it cannot add squeeze.
+- **pos 100 (75 degrees):** the object is carried above the sensor cones, about level with the roof or higher. Lowering to pos 0 releases it.
 
-| object width | jaws touch it at about | height off the floor at pos 100 (calculated) |
+## Rev 1 to rev 2
+| | rev 1 | rev 2 |
 |---|---|---|
-| 25 mm | pos 22 | 36 mm |
-| 30 mm (Mars rock) | pos 18 | 37 mm |
-| 40 mm (ping-pong ball) | pos 10 | 40 mm |
-| 45 mm | pos 6 | 41 mm |
+| Arm volume inside the sonar cones, arm down (cone from the 16 mm aperture) | 8014 mm3 | none |
+| Cone blocked, arm down / arm up (arm only) | 13 % / 49 % | 0 % / 0 % |
+| Static tipping margin with a 40 g load (estimate) | 1.09x | 1.32x (2.35x with 10 g) |
+| Object width | 25 to 45 mm | 20 to 45 mm |
+| Pad force, nominal (spring model) | about 0.1 to 0.2 N | 0.28 / 0.30 / 0.31 N at 20 / 30 / 45 mm |
+| Lowest point, arm down | 4 mm (cam plate and pads) | 2 mm under the pads only, 8 mm elsewhere |
+| Filament | 22.7 g | 26.8 g |
+| Servo travel | 40 degrees | 75 degrees |
 
-A round object narrower than 30 mm is marginal, because the pads meet it above its middle.
+**Mid-lift the view is blocked**: between about pos 10 and pos 60 the hand passes in front of the eyes (up to 54 % of each cone for the arm, 95 % with a 40 mm ball at pos 25). Do not trust distance readings while the arm moves.
+
+## Grip and pinch safety
+- Force model: one band per side, 0.15 N/mm, 16 mm free length, **not measured**. With +/-50 % spring error the pad force is 0.14 to 0.46 N.
+- Holding 40 g by friction alone needs about 0.25 N per pad (TPU, friction 0.8 assumed). The bottom lips also get under balls. At the soft end of the band range, double the bands.
+- Closing force stays far below 5 N: at most 0.55 N at the lip tips, 1.7 N on a finger trapped 10 mm from a pivot (band 50 % stiffer than modelled).
+- Closed and empty, the soft lips touch, leaving a 6 mm slot above them: too narrow for a child's finger, with no hard edge-to-edge gap of 8 to 25 mm. Pad ends have a 2 mm radius.
+- Other pinch points (yoke against face and deck, noses against cam) are driven by the servo and need a safety review with the real part.
 
 ## Parts (`stl/`, no supports)
-| part | qty | material | sliced g | time |
-|---|---|---|---|---|
-| arm_frame | 1 | PETG | 11.9 | 1h 20m |
-| arm_yoke | 1 | PETG (brim) | 4.4 | 40m |
-| arm_jaw_R, arm_jaw_L | 1 each | PETG | 3.0 each | 24m each |
-| arm_spring | 1 (print spares) | TPU 95A, 100 % | 0.4 | 5m |
-| **module total** | | | **22.7** | **about 2h 52m** |
-| mars_rock (accessory) | 1 | PLA, 0 % infill | 3.0 | 14m |
+| part | qty | material | sliced g | time | print |
+|---|---|---|---|---|---|
+| arm_frame (front plate) | 1 | PETG | 4.9 | 31m | back face down |
+| arm_cam | 1 | PETG | 1.4 | 13m | as exported |
+| arm_deck (servo shelf) | 1 | PETG | 6.3 | 52m | as exported |
+| arm_yoke | 1 | PETG | 6.3 | 1h 01m | on its front face, use a brim |
+| arm_jaw_R, arm_jaw_L | 1 each | PETG, bright colour | 2.4 each | 16m each | flat top down |
+| arm_pad_R, arm_pad_L | 1 each | TPU 95A | 1.5 each | 16m each | as exported |
+| **module total** | | | **26.8** | **3h 36m** | |
+| mars_rock (accessory) | 1 | PLA, 0 % infill | 3.0 | 14m | |
 
 ## Bought parts
-- 1x SG90 (or MG90S, sturdier) servo, with its single-arm horn and screws.
-- 2x M3x12 (module to face), 5x M3x8 (1 idle pivot, 2 jaw pivots, 2 spring hooks).
-- A servo lead to J8: a 4-pin JST XH plug spliced to the servo wires.
+- 1x MG90S servo (preferred) with its single-arm horn and screws. The estimated peak is 1.35 kg.cm, close to what an SG90 gives.
+- 2x small elastic (loom) bands in two colours, about 16 mm flat. Keep spares.
+- 2x M3x12 (to the face), 9x M3x8 (idle pivot, 2 deck, 2 finger pivots, 2 band posts, 2 band anchors), 1x countersunk M3x8 (cam).
+- A servo lead to J8 (4-pin JST XH spliced to the servo wires).
 
-Check the servo sizes first. All of them are parameters in `arm_params.scad` (body 22.8 x 12.2 x 22.7, tabs 32.3 with 27.5 hole spacing, tab plane 15.9 from the bottom, spline tip 15.9 above the tab plane, shaft 6 mm from one end, horn 17 mm). The horn recess is the most sensitive one.
-
-## Spring
-Print `arm_spring` and slip its eyes over the two outer screws on the jaws (screw down until the head just holds the eye). Its stiffness is only an estimate (about 0.07 N/mm) and TPU creeps. Fallback: loop a small, soft rubber band (about 30 mm flat) around the two screw heads. If the grip is weak, double the band or print the spring with `sp_w` 1.5.
+Servo sizes are parameters in `arm_params.scad` and are not verified against a real part.
 
 ## Assembly
-1. Open the cable slot in the face: cut out the thin 9 x 6 mm skin low on the left of the front wall (seen from behind the robot). It is visible from inside as a recess.
-2. Screw the horn to the inner face of the right yoke plate (2 small horn screws).
-3. Set the servo to the pos 0 pulse (see below). Push the horn onto the spline with the arm level and fit the horn screw through the 5.5 mm hole.
-4. Lower servo and yoke into the frame together. The left plate goes outside the idle wall.
-5. Fix the servo tabs with its 2 screws from the right side. The front one is reached through the small hole in the yoke plate (arm down).
-6. Fit the idle M3x8 from the left.
-7. Screw the jaws to the carrier with M3x8: free to swing, no wobble. Fit the 2 hook screws and the spring.
-8. Pass the servo plug through the module back plate and the face slot, then run it along the middle of the chassis to J8.
-9. Remove blade or bumper and screw the module to the face with 2x M3x12.
+1. Cut out the thin 9 x 6 mm skin low on the left of the face front (seen from behind).
+2. Screw the cam to the front plate with the countersunk screw from the back.
+3. Screw the front plate to the face with 2x M3x12, leading the servo plug through the groove and the face slot. Run it to J8.
+4. Rest the deck on the face top and screw it to the plate flange with 2x M3x8.
+5. Fix the servo to the deck with its 2 screws, output shaft toward the right side.
+6. Press the pads onto the finger posts. Screw each finger to the yoke **from below** with M3x8: free to swing, no wobble.
+7. Screw the horn inside the right yoke plate (2 small screws).
+8. Power the servo at the pos 0 pulse. Put the arm on the servo with the **alignment holes** matched: push a paper clip through the left hub into the lower hole of the idle wall. Fit the horn screw and the left idle M3x8, then remove the clip.
+9. Fit the band posts and anchors and stretch one band on each side.
 
 ## Wiring and firmware
 | servo wire | J8 pin |
 |---|---|
 | brown (GND) | 2 |
-| red (power) | 4 (VSYS) |
-| orange (signal) | 3 (EXP_IO, needs R28 fitted: PCB rev B2) |
+| red (power) | 4 (VSYS, 3.6 to 6.6 V; NiMH preferred) |
+| orange (signal) | 3 (needs R28 fitted) |
 
-Pin 4 is the switched battery voltage (3.6 to 6.6 V). Fresh alkaline cells exceed the usual 6.0 V servo rating, so NiMH is preferred.
+**New servo range: 75 degrees.** pos 0 = **1100 us**, pos 100 = **1890 us** (assumes 500-2400 us for 0-180 degrees). Send `C armmin 1100` and `C armmax 1890`; the firmware defaults are still the rev 1 values 1290 / 1710.
 
-**Servo angle: 40 degrees of travel.** With the usual 500-2400 us = 0-180 degrees:
+**Direction is not fixed by the mechanics** (the horn is symmetric and servos differ). Check it: from pos 0, command pos 10. The hand must rise and the clip hole in the hub must move toward the upper wall hole. If it pushes down instead, swap the two values (armmin 1890, armmax 1100) and refit the arm at pos 0.
 
-| | angle | pulse |
-|---|---|---|
-| pos 0 | 70 degrees | 1290 us |
-| pos 100 | 110 degrees | 1710 us |
+**Safestop:** the arm no longer sits in the sonar cone when down, so the claw does not need the lowered 40/60 mm thresholds. The **target object** still does: a ball of 30 mm or more is about 30 to 35 mm from the sensor when it is in the hand, so firmware must still let the robot make that last approach.
 
-Set `C arm 1`, `C armmin 1290`, `C armmax 1710`, `C safestop 0`.
-- Set armmin and armmax **before the first `A` command**. The firmware defaults (1000 / 2000 us, about 90 degrees) are too wide for this linkage.
-- [VERIFY] the direction. If the arm tries to go down from pos 0, swap the two values (armmin 1710, armmax 1290) and refit the horn.
-- Trim the level position with armmin and armmax together (the horn splines step about 17 degrees). The arm should just rest on the wedge at pos 0 without buzzing.
+**Driving with a load:** the rear caster starts to lift at about 0.12 g braking with 40 g. Ramp the motors down over at least 0.6 s from full speed while carrying, and test.
 
-## Sensors and balance
-- Arm down: nothing is in the straight line of sight of the ultrasonic eyes, and the line-sensor windows are clear.
-- The claw and the target are still inside the sensor's wide cone, about 6 to 10 cm ahead. Expect short readings and calibrate. Safestop (80 mm) would block the final approach, so switch it off.
-- Arm up and carrying: the eyes are partly or fully blocked.
-- The arm adds weight ahead of the drive axle. Estimated tipping margin with a 10 g object is about 2x (from estimated masses). Keep loads under 20 g and test hard braking.
-- Ground clearance under the module is 4 mm.
-
-## Checks and tools
-- All STLs export without OpenSCAD warnings and are watertight.
-- `tools/interf.py` (arm at 0, 10, 25, 50, 75, 100 %, against frame, chassis, both faces, wheels, floor, servo, eyes, IR windows, and balls of 30/40/45 mm): no clashes. The only overlaps are the pads touching the balls (the grip).
-- Re-run: `tools/export_all.sh`, `tools/slice_all.sh <dir>`, `tools/interf.py` (about 15 min), `tools/render.sh`.
+## Checks
+`python3 tools/sim.py` (openscad, numpy, trimesh, manifold3d): interference at pos 0 to 100 on tractor and rover, with 20 / 30 / 45 mm balls (no overlap above 1 mm3); sonar cones; blocked fraction; grip model; cam energy. `tools/tipping.py`: masses and margin. Also `tools/export_all.sh`, `tools/slice_all.sh`, `tools/render.sh`. All STLs are watertight.
 
 ## Not verified
-Nothing is printed or bench-tested: spring force, cam friction, servo sizes and direction, grip on real objects, and the child safety review (finger pinch between jaws and between yoke and frame).
+Nothing is printed or bench-tested: band force, TPU friction and pad bending (modelled as rigid), cam friction and wear, servo torque and sizes, deck and plate stiffness, all masses, and child safety.

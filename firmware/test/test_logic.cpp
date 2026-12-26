@@ -254,11 +254,11 @@ static void test_arm() {
   CHECK(P("C armmin 499", c) == Parse::BadArgs);
   CHECK(P("C armmax 2501", c) == Parse::BadArgs);
   CHECK(P("C armspd 10", c) == Parse::Ok && c.key == CfgKey::ArmSpd);
-  CHECK(P("C armspd 300", c) == Parse::Ok);
+  CHECK(P("C armspd 160", c) == Parse::Ok);
   CHECK(P("C armspd 9", c) == Parse::BadArgs);
-  CHECK(P("C armspd 301", c) == Parse::BadArgs);
+  CHECK(P("C armspd 161", c) == Parse::BadArgs);
   // defaults
-  CHECK(kArmMinUsDefault == 1290 && kArmMaxUsDefault == 1710 && kArmSpdDefault == 100);
+  CHECK(kArmMinUsDefault == 1100 && kArmMaxUsDefault == 1890 && kArmSpdDefault == 100);
   // errors
   CHECK(armCommandError(false, false, false, false) == 5);
   CHECK(armCommandError(false, true, true, true) == 5);
@@ -280,22 +280,22 @@ static void test_arm() {
   run(100);
   CHECK(!a.pulsesOn() && a.position() == 0);          // no pulses before the first command
   a.command(100); run(1);
-  CHECK(a.pulsesOn() && a.position() == 0 && a.pulseUs(1290, 1710) == 1290);   // starts at park
-  run(500); CHECK(a.position() == 50 && a.pulseUs(1290, 1710) == 1500);
-  run(600); CHECK(a.position() == 100 && a.pulseUs(1290, 1710) == 1710);
+  CHECK(a.pulsesOn() && a.position() == 0 && a.pulseUs(1100, 1890) == 1100);   // starts at park
+  run(500); CHECK(a.position() == 50 && a.pulseUs(1100, 1890) == 1495);
+  run(600); CHECK(a.position() == 100 && a.pulseUs(1100, 1890) == 1890);
   run(5000); CHECK(a.pulsesOn());                     // keeps holding the load
-  CHECK(a.pulseUs(1710, 1290) == 1290);               // swapped limits reverse the direction
+  CHECK(a.pulseUs(1890, 1100) == 1100);               // swapped limits reverse the direction
   // motors above 30 % on either side pause the move; exactly 30 % does not
   a.command(0); in.motorL = 30; in.motorR = -30; run(300); CHECK(a.position() == 70);
   in.motorL = 31; in.motorR = 0; run(1000); CHECK(a.position() == 70 && a.pulsesOn());
   in.motorL = 0; in.motorR = -100; a.command(20); run(500); CHECK(a.position() == 70);  // new target waits
   in.motorR = 0; run(600); CHECK(a.position() == 20);
-  // 120 deg/s limit: 300 %/s on the 40 deg range, less on a wider one
-  in.spdPctS = 300; a.command(50); run(101); CHECK(a.position() == 50);
-  in.rangeUs = 1000; a.command(100); run(101); CHECK(a.position() >= 62 && a.position() <= 63);   // 126 %/s
-  in.rangeUs = -420; run(200); CHECK(a.position() == 100);
+  // 120 deg/s limit: 160 %/s on the 75 deg range, less on a wider one
+  in.spdPctS = 300; a.command(50); run(188); CHECK(a.position() == 50);   // 30 % in 188 ms
+  in.rangeUs = 1580; a.command(100); run(101); CHECK(a.position() == 58);   // 80 %/s
+  in.rangeUs = -790; run(300); CHECK(a.position() == 100);
   // reach 0, pulses stop 1 s later; a new A 0 drives to the end stop again
-  in.spdPctS = 100; in.rangeUs = 420; a.command(0); run(1001); CHECK(a.position() == 0 && a.pulsesOn());
+  in.spdPctS = 100; in.rangeUs = 790; a.command(0); run(1001); CHECK(a.position() == 0 && a.pulsesOn());
   run(990); CHECK(a.pulsesOn());
   run(20); CHECK(!a.pulsesOn());
   a.command(0); run(1); CHECK(a.pulsesOn());
@@ -317,6 +317,21 @@ static void test_arm() {
   in.vbatMv = 4300; a.command(500); run(2000); CHECK(!a.brownout() && a.position() == 100);  // clamped, 4300 ok
 }
 
+static void test_carry_ramp() {
+  CHECK(kCarryArmPos == 10);
+  auto ramp = [](int cur, int target) {       // ms needed with 1 ms loop steps
+    uint32_t acc = 0, ms = 0;
+    while (cur != target && ms < 5000) { cur = rampStep(cur, target, carryTicks(acc, 1), kCarryStep, kCarryStep); ++ms; }
+    return ms;
+  };
+  CHECK(ramp(0, 1000) == 600);                 // accelerate
+  CHECK(ramp(1000, 0) == 600);                 // brake
+  CHECK(ramp(1000, -1000) == 1200);            // reversal
+  uint32_t acc = 0, total = 0;
+  for (int i = 0; i < 100; ++i) total += carryTicks(acc, 7);   // irregular steps do not lose time
+  CHECK(total == 700 / 3);
+}
+
 static void test_ring() {
   SpscRing<8> r; uint8_t b;
   CHECK(!r.pop(b));
@@ -327,7 +342,7 @@ static void test_ring() {
 }
 
 int main() {
-  test_parser(); test_assembler(); test_battery(); test_motion(); test_scale_ramp(); test_vbat_limit(); test_gate(); test_arm(); test_ring();
+  test_parser(); test_assembler(); test_battery(); test_motion(); test_scale_ramp(); test_vbat_limit(); test_gate(); test_arm(); test_carry_ramp(); test_ring();
   printf("%d checks, %d failed\n", checks, fails);
   return fails ? 1 : 0;
 }

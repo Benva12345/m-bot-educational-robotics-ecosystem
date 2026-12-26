@@ -132,7 +132,7 @@ inline Parse parseCommand(const char* line, Command& out, char* info, size_t inf
       if (!strcmp(k, "arm"))          { out.key = CfgKey::Arm;      return inRange(out.a, 0, 1) ? Parse::Ok : Parse::BadArgs; }
       if (!strcmp(k, "armmin"))       { out.key = CfgKey::ArmMin;   return inRange(out.a, 500, 2500) ? Parse::Ok : Parse::BadArgs; }
       if (!strcmp(k, "armmax"))       { out.key = CfgKey::ArmMax;   return inRange(out.a, 500, 2500) ? Parse::Ok : Parse::BadArgs; }
-      if (!strcmp(k, "armspd"))       { out.key = CfgKey::ArmSpd;   return inRange(out.a, 10, 300) ? Parse::Ok : Parse::BadArgs; }
+      if (!strcmp(k, "armspd"))       { out.key = CfgKey::ArmSpd;   return inRange(out.a, 10, 160) ? Parse::Ok : Parse::BadArgs; }
       return Parse::BadArgs;
     }
     default: return Parse::Unknown;

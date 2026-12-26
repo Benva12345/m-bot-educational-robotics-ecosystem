@@ -11,7 +11,8 @@ namespace {
 int tgtL = 0, tgtR = 0;       // percent
 int curL = 0, curR = 0;       // permille, ramped
 uint32_t lastMs = 0;
-bool locked = false, coasting = true;
+bool locked = false, coasting = true, carrying = false;
+uint32_t carryAcc = 0;
 
 struct Chan { int in1, in2; uint8_t ledc; int pwmPin; };   // pwmPin: pin currently owned by the LEDC channel (-1 = none)
 Chan chL{PIN_AIN1, PIN_AIN2, CH_MOTL, -1}, chR{PIN_BIN1, PIN_BIN2, CH_MOTR, -1};
@@ -71,6 +72,10 @@ void setLocked(bool l) { if (l && !locked) coast(); locked = l; if (l) { tgtL = 
 
 void coast() { tgtL = tgtR = 0; curL = curR = 0; coasting = true; writeBoth(false); }
 
+void setCarrying(bool c) { carrying = c; }
+
+void stop() { if (carrying) setTarget(0, 0); else stopNow(); }
+
 void stopNow() { tgtL = tgtR = 0; curL = curR = 0; coasting = false; writeBoth(true); }
 
 bool moving() { return curL != 0 || curR != 0; }
@@ -85,8 +90,11 @@ void update(uint32_t now) {
   int wr = scaleSpeed(tgtR, g_cfg.trimR, g_cfg.maxspd);
   int lim = vbatDutyLimitPermille(sensors::battery.mv());   // keep motor voltage <= 6 V on fresh alkaline
   wl = wl * lim / 1000; wr = wr * lim / 1000;
-  int nl = rampStep(curL, wl, dt, kRampUpPerMs, kRampDownPerMs);
-  int nr = rampStep(curR, wr, dt, kRampUpPerMs, kRampDownPerMs);
+  uint32_t n = dt;
+  int up = kRampUpPerMs, down = kRampDownPerMs;
+  if (carrying) { n = carryTicks(carryAcc, dt); up = down = kCarryStep; }
+  int nl = rampStep(curL, wl, n, up, down);
+  int nr = rampStep(curR, wr, n, up, down);
   if (nl != curL || nr != curR || coasting) {
     curL = nl; curR = nr; coasting = false;
     writeBoth(true);

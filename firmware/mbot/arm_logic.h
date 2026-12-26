@@ -6,11 +6,11 @@
 
 namespace mbot {
 
-// Mechanical: 40 deg travel = 1290..1710 us. Direction unverified: if it moves the wrong way, swap armmin/armmax.
-constexpr int kArmMinUsDefault = 1290, kArmMaxUsDefault = 1710;
-constexpr int kArmSpdDefault = 100;          // %/s  (= 40 deg/s with the default range)
-constexpr int kArmSpdMax = 300;              // %/s  (= 120 deg/s with the default range)
-constexpr int kArmMaxUsPerS = 1260;          // 120 deg/s at 10.5 us/deg; also limits a widened pulse range
+// Mechanical (arm rev 2): 75 deg travel = 1100..1890 us. Direction unverified: if it moves the wrong way, swap armmin/armmax.
+constexpr int kArmMinUsDefault = 1100, kArmMaxUsDefault = 1890;
+constexpr int kArmSpdDefault = 100;          // %/s  (= 75 deg/s with the default range)
+constexpr int kArmSpdMax = 160;              // %/s  (= 120 deg/s with the default range)
+constexpr int kArmMaxUsPerS = 1264;          // 120 deg/s at 10.53 us/deg; also limits a widened pulse range
 // Brownout rules (electronics AUDIT section 8)
 constexpr int kArmMotorMaxPct = 30;          // arm moves only while both |motor command| <= this
 constexpr int kArmBrownoutMv = 4300;         // VBAT below this during a move: pulses off, latched

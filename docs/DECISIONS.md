@@ -83,3 +83,10 @@ Format: decision, alternatives considered, why. Append-only; later entries super
 - **App/content:** Grab/Drop controls, 4 Blockly blocks, an optional ARM track (5 activities and 2 achievements) unlocked at 440 XP after L4-A6. A backend migration lets optional levels sit outside the linear level chain.
 - **Cost:** €6.13 per module at batch 5 (MG90S); suggested retail €16.90.
 - **Open:** nothing is printed or tested on hardware. Still to check: servo direction, spring force, the claw reaching into the sonar cone, tipping (keep loads < 20 g), pinch safety, and brownout on part-used alkalines.
+- **Rev 2 (2026-12-26, claw refined):**
+  - The MG90S now sits on top of the face, with side arms lifting the claw *over* the face. Sonar cone blocked: 0 % with the arm down and 0 % fully up (it was 13 % / 49 %). It still blocks up to 54 % mid-lift (pos 10–60).
+  - Grip range 20–45 mm, with TPU pads and 2 coloured loom bands as the spring. Pad force about 0.3 N; tip pinch force ≤ 0.55 N.
+  - Tipping margin with a 40 g load: 1.32× (it was 1.09×). Ground clearance 8 mm; only the pads go lower.
+  - 26.8 g of filament, 3 h 36 min to print.
+  - Servo 75°: firmware defaults are 1100–1890 µs, with slew ≤ 120°/s. While carrying (arm_pos > 10), drive starts and stops ramp over ≥ 0.6 s, so stopping distances are longer (`S`, lockouts and deep sleep stay immediate). The 4 cm safestop with the arm down is kept for approaching the object.
+  - Servo direction is not fixed mechanically: paper-clip alignment holes set pos 0, and pos 10 must rise (otherwise swap armmin/armmax). The cost difference against the €6.13 estimate is negligible (+4 g of filament).

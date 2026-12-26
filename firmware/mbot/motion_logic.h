@@ -38,6 +38,19 @@ inline int rampStep(int cur, int target, uint32_t dtMs, int upPerMs, int downPer
   return goal;
 }
 
+// Carrying (arm_pos > 10): a 0 -> 100 % duty change, accelerating or braking, takes >= 0.6 s, because with a
+// 40 g load the caster lifts above 0.12 g. 5 permille per 3 ms = 1000 permille in 600 ms.
+constexpr int kCarryArmPos = 10;             // armPos -1 (disabled) is never carrying
+constexpr uint32_t kCarryTickMs = 3;
+constexpr int kCarryStep = 5;                // permille per tick
+// Whole ramp ticks in `dtMs`; the remainder is kept in `accMs`.
+inline uint32_t carryTicks(uint32_t& accMs, uint32_t dtMs) {
+  accMs += dtMs;
+  uint32_t n = accMs / kCarryTickMs;
+  accMs %= kCarryTickMs;
+  return n;
+}
+
 // Owns "what should the motors be doing" (in -100..100 %): manual (deadman) and timed (G) modes.
 class MotionSupervisor {
  public:
@@ -72,7 +85,8 @@ class MotionSupervisor {
 };
 
 // Safestop: blocks net-forward motion when an obstacle is closer than 80 mm (release at 100 mm).
-// With the servo arm enabled and down (pos <= 5) the distance is 40 mm (release 60) so the claw can reach.
+// With the servo arm enabled and down (pos <= 5) the distance is 40 mm (release 60): the claw is clear of the
+// sonar cone, but the object being approached sits 30-35 mm in front of the eyes.
 // A "no echo" (0) reading releases the block only after kClearHoldMs, because the HC-SR04
 // returns nothing when the object is inside its ~20 mm blind zone.
 class ObstacleGate {

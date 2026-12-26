@@ -154,8 +154,10 @@ void loop() {
     factory::run();
   }
 
+  motors::setCarrying(arm::position() > kCarryArmPos);   // load in the claw: gentle accel/brake
+
   // Connection events
-  if (ble::takeDisconnectEvent()) { motion.stop(); motors::stopNow(); arm::hold(); assembler.reset(); }
+  if (ble::takeDisconnectEvent()) { motion.stop(); motors::stop(); arm::hold(); assembler.reset(); }
   ble::takeConnectEvent();
 
   // Incoming bytes -> lines -> commands
@@ -176,8 +178,8 @@ void loop() {
 
   // Motion supervision: deadman + timed moves + safestop, then ramped PWM
   MotionSupervisor::Out o = motion.update(now);
-  if (o.deadmanTripped) motors::stopNow();
-  if (o.timedDone) { motors::stopNow(); reply("OK G"); }
+  if (o.deadmanTripped) motors::stop();
+  if (o.timedDone) { motors::stop(); reply("OK G"); }
   gate.update(ultra::distanceMm(), now, ObstacleGate::engageMm(arm::position()));
   int l = o.l, r = o.r;
   if (g_cfg.safestop) gate.filter(l, r);

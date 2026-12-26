@@ -80,7 +80,7 @@ Notes / decisions: `OK` acks are sent for every command except `M` (streamed). `
 * Battery: VBAT_SENSE GPIO0, divider 100k/39k, `Vbat = Vadc x 139/39`. Motors lock below 4.20 V (1.05 V/cell, unlock above 4.40 V), deep sleep below 4.00 V for 2 s (wakes every 30 s to re-check; a flat pack at boot goes straight back to sleep). Flag 2 follows the lock threshold.
 * **Motor voltage limit:** TT motors are rated 3-6 V, fresh alkaline gives ~6.4 V. Duty is multiplied by `min(1, 6.0 V / VBAT_filtered)` (94 % at 6.4 V, full below 6.0 V), on top of trim and `maxspd`.
 * USB present = USB-Serial-JTAG host connected only (flag 1); motors locked while true. No charger, no PGOOD, no VSYS heuristic.
-* Motors: DRV8833, 20 kHz LEDC, **slow decay** (`MBOT_SLOW_DECAY`). One input per motor is static and the other carries the PWM, which moves between IN1/IN2 on direction change (needed to fit the LEDC channels: 2 motors + piezo + 2 LEDs = 5 of 6). 0 -> 100 % ramps in ~330 ms, 100 -> 0 in 100 ms; `S`, deadman, disconnect and lock brake immediately.
+* Motors: DRV8833, 20 kHz LEDC, **slow decay** (`MBOT_SLOW_DECAY`). One input per motor is static and the other carries the PWM, which moves between IN1/IN2 on direction change (needed to fit the LEDC channels: 2 motors + piezo + 2 LEDs = 5 of 6). 0 -> 100 % ramps in ~330 ms, 100 -> 0 in 100 ms; `S`, deadman, disconnect and lock brake immediately (deadman and disconnect are ramped while carrying, see Servo arm).
 * LEDs (40 % cap, LEDC 1 kHz): GREEN GPIO8 active low, RED GPIO20 active high. `L r g b`: r -> red, g -> green, **b is ignored** (yellow = both). Slow green blink = advertising, green steady (dim) = connected (or the user colour), red pulse = low battery, both blink 3x = `W`.
 * BLE disconnect stops motors; advertising restarts; one central. Task watchdog 3 s. Safestop (`C safestop 1`): net-forward commands inhibited while distance < 80 mm (release 100 mm); 40/60 mm with the arm enabled and down (see Servo arm).
 
@@ -90,13 +90,14 @@ Signal on **GPIO20** (shared with the red LED; PCB rev B2 fits R28 -> J8 pin 3),
 | Config | Range (default) | Meaning |
 |---|---|---|
 | `C arm 0\|1` | (0) | enable the arm. The red LED is then unused, `L` ignores r, patterns are green only (low battery = fast green blink) |
-| `C armmin us` / `C armmax us` | 500..2500 (1290 / 1710) | pulse width at pos 0 / 100 (40 deg travel). **Direction is unverified: if the arm moves the wrong way, swap the values** (`C armmin 1710`, `C armmax 1290`) |
-| `C armspd pct_per_s` | 10..300 (100) | slew speed; 100 %/s = 40 deg/s, 300 = 120 deg/s. A widened pulse range is also held to 120 deg/s |
+| `C armmin us` / `C armmax us` | 500..2500 (1100 / 1890) | pulse width at pos 0 / 100 (75 deg travel). **Direction is unverified: if the arm moves the wrong way, swap the values** (`C armmin 1890`, `C armmax 1100`) |
+| `C armspd pct_per_s` | 10..160 (100) | slew speed; 100 %/s = 75 deg/s, 160 = 120 deg/s. A widened pulse range is also held to 120 deg/s |
 
 * 50 Hz, 14-bit LEDC on its own channel/timer. GPIO20 is driven low first thing at boot. No pulses until the first `A`, which starts them at the assumed park position (0) and then slews. Pulses continue while pos > 0 and stop 1 s after reaching 0.
 * Brownout rules: the arm moves only while both |motor command| <= 30 %. Above that a move pauses (position held) and new `A` targets wait, without an error. If VBAT (unfiltered) reads below 4300 mV during a move, pulses stop and `A` returns `E 4` until reboot or `C arm 0` + `C arm 1`.
 * No pulses while the motors are locked (low battery, USB host); a move in progress is cancelled. BLE disconnect: the arm stops where it is and holds. `S` stops the wheels only.
-* **Safestop with the arm:** when the arm is enabled and down (pos <= 5) the safestop distance is 4 cm (release 6 cm) instead of 8 cm, so the claw can reach the object. Arm up or disabled: 8 cm.
+* **Safestop with the arm:** when the arm is enabled and down (pos <= 5) the safestop distance is 4 cm (release 6 cm) instead of 8 cm, because the object being approached sits 30-35 mm in front of the eyes (the claw itself is clear of the sonar cone). Arm up or disabled: 8 cm.
+* **Carrying (pos > 10):** acceleration and braking are limited to 0 -> 100 % in 0.6 s (with a 40 g load the caster lifts above 0.12 g). Applies to `M`/`G`, deadman, disconnect and safestop, so stopping distances are longer. `S` stays immediate, as do lockouts and deep sleep.
 * The position is open loop, so the first `A` can make a physically raised arm jump.
 
 ## Host unit tests
