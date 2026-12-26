@@ -3,6 +3,7 @@
 #pragma once
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 namespace mbot {
@@ -10,18 +11,18 @@ namespace mbot {
 constexpr size_t kMaxLine = 100;      // bytes of a message, excluding the '\n'
 constexpr size_t kNameMax = 12;       // `C name` limit
 
-enum class CmdType : uint8_t { Ping, Info, Motor, Go, Stop, Beep, Led, Telemetry, Config, Identify };
-enum class CfgKey : uint8_t { TrimL, TrimR, MaxSpd, SafeStop, Name, Chem };
+enum class CmdType : uint8_t { Ping, Info, Motor, Go, Stop, Beep, Led, Telemetry, Config, Identify, Arm };
+enum class CfgKey : uint8_t { TrimL, TrimR, MaxSpd, SafeStop, Name, Chem, Arm, ArmMin, ArmMax, ArmSpd };
 
 struct Command {
   CmdType type = CmdType::Ping;
-  int32_t a = 0, b = 0, c = 0;   // M: l r | G: l r ms | B: hz ms | L: r g b | T: ms | C: value (numeric keys)
+  int32_t a = 0, b = 0, c = 0;   // M: l r | G: l r ms | B: hz ms | L: r g b | T: ms | A: pos | C: value
   CfgKey key = CfgKey::TrimL;    // C only
   char name[kNameMax + 1] = {0}; // C name only
 };
 
 // Error codes sent as `E <code> <info>`
-enum ErrCode : int { ERR_UNKNOWN = 1, ERR_BAD_ARGS = 2, ERR_LOCKED = 3, ERR_LOW_BATT = 4 };
+enum ErrCode : int { ERR_UNKNOWN = 1, ERR_BAD_ARGS = 2, ERR_LOCKED = 3, ERR_LOW_BATT = 4, ERR_ARM = 5 };
 
 enum class Parse : int8_t { Empty = -1, Ok = 0, Unknown = ERR_UNKNOWN, BadArgs = ERR_BAD_ARGS };
 
@@ -97,6 +98,10 @@ inline Parse parseCommand(const char* line, Command& out, char* info, size_t inf
       out.type = CmdType::Led;
       if (nt != 4 || !parseInt(tok[1], out.a) || !parseInt(tok[2], out.b) || !parseInt(tok[3], out.c)) return Parse::BadArgs;
       return (inRange(out.a, 0, 255) && inRange(out.b, 0, 255) && inRange(out.c, 0, 255)) ? Parse::Ok : Parse::BadArgs;
+    case 'A':
+      out.type = CmdType::Arm;
+      if (nt != 2 || !parseInt(tok[1], out.a)) return Parse::BadArgs;
+      return inRange(out.a, 0, 100) ? Parse::Ok : Parse::BadArgs;
     case 'T':
       out.type = CmdType::Telemetry;
       if (nt != 2 || !parseInt(tok[1], out.a)) return Parse::BadArgs;
@@ -124,10 +129,20 @@ inline Parse parseCommand(const char* line, Command& out, char* info, size_t inf
       if (!strcmp(k, "trimR"))        { out.key = CfgKey::TrimR;    return inRange(out.a, -20, 20) ? Parse::Ok : Parse::BadArgs; }
       if (!strcmp(k, "maxspd"))       { out.key = CfgKey::MaxSpd;   return inRange(out.a, 20, 100) ? Parse::Ok : Parse::BadArgs; }
       if (!strcmp(k, "safestop"))     { out.key = CfgKey::SafeStop; return inRange(out.a, 0, 1) ? Parse::Ok : Parse::BadArgs; }
+      if (!strcmp(k, "arm"))          { out.key = CfgKey::Arm;      return inRange(out.a, 0, 1) ? Parse::Ok : Parse::BadArgs; }
+      if (!strcmp(k, "armmin"))       { out.key = CfgKey::ArmMin;   return inRange(out.a, 500, 2500) ? Parse::Ok : Parse::BadArgs; }
+      if (!strcmp(k, "armmax"))       { out.key = CfgKey::ArmMax;   return inRange(out.a, 500, 2500) ? Parse::Ok : Parse::BadArgs; }
+      if (!strcmp(k, "armspd"))       { out.key = CfgKey::ArmSpd;   return inRange(out.a, 10, 300) ? Parse::Ok : Parse::BadArgs; }
       return Parse::BadArgs;
     }
     default: return Parse::Unknown;
   }
+}
+
+// Telemetry line: T dist_mm lineL lineR batt_mV batt_pct flags arm_pos   (arm_pos -1 = arm disabled)
+inline int formatTelemetry(char* buf, size_t len, int distMm, int lineL, int lineR, int mv, int pct,
+                           unsigned flags, int armPos) {
+  return snprintf(buf, len, "T %d %d %d %d %d %u %d", distMm, lineL, lineR, mv, pct, flags, armPos);
 }
 
 // Assembles '\n'-terminated lines from arbitrary BLE write chunks.

@@ -72,17 +72,21 @@ class MotionSupervisor {
 };
 
 // Safestop: blocks net-forward motion when an obstacle is closer than 80 mm (release at 100 mm).
+// With the servo arm enabled and down (pos <= 5) the distance is 40 mm (release 60) so the claw can reach.
 // A "no echo" (0) reading releases the block only after kClearHoldMs, because the HC-SR04
 // returns nothing when the object is inside its ~20 mm blind zone.
 class ObstacleGate {
  public:
-  static constexpr int kEngageMm = 80, kReleaseMm = 100;
+  static constexpr int kEngageMm = 80, kArmDownEngageMm = 40, kHysteresisMm = 20;
+  static constexpr int kArmDownPos = 5;
+  // armPos: -1 = arm disabled.
+  static int engageMm(int armPos) { return armPos >= 0 && armPos <= kArmDownPos ? kArmDownEngageMm : kEngageMm; }
   static constexpr uint32_t kClearHoldMs = 500;
-  void update(int distMm, uint32_t now) {
+  void update(int distMm, uint32_t now, int engage = kEngageMm) {
     if (distMm > 0) {
       zeroSince_ = now; zeroRun_ = false;
-      if (!blocked_ && distMm < kEngageMm) blocked_ = true;
-      else if (blocked_ && distMm >= kReleaseMm) blocked_ = false;
+      if (!blocked_ && distMm < engage) blocked_ = true;
+      else if (blocked_ && distMm >= engage + kHysteresisMm) blocked_ = false;
     } else if (blocked_) {
       if (!zeroRun_) { zeroRun_ = true; zeroSince_ = now; }
       else if (now - zeroSince_ >= kClearHoldMs) blocked_ = false;

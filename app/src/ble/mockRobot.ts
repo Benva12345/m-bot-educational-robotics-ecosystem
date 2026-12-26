@@ -7,7 +7,9 @@ export interface MockOptions { timeScale?: number; hwid?: string; wallMm?: numbe
 export class MockRobot {
   hwid: string; name: string; fw = '1.0.0-mock';
   wall: number; distOverride: number | null = null;
-  lineL = 3200; lineR = 3200; battMv = 4000; usb = false; button = false;
+  lineL = 3200; lineR = 3200; battMv = 5200; lowBatt = false; // 4xAA pack
+  ledR = 0; ledG = 0; // rev B: red + green LED only
+  armOn = false; armPos = 0; armTarget = 0; usb = false; button = false;
   l = 0; r = 0; lastM = 0; goUntil = 0; ledCount = 0;
   periodMs = 200; maxspd = 100; trimL = 0; trimR = 0; safestop = false;
   private timers: ReturnType<typeof setInterval>[] = [];
@@ -38,7 +40,7 @@ export class MockRobot {
   detach() { this.timers.forEach(clearInterval); this.timers = []; this.l = this.r = 0; }
   private send(s: string) { this.out(s + '\n'); }
   private effective(): [number, number] {
-    const locked = this.usb || this.battMv < 3450;
+    const locked = this.usb || this.lowBatt;
     if (locked) return [0, 0];
     let [l, r] = [this.l, this.r];
     if (this.safestop && this.distance > 0 && this.distance < 80 && l > 0 && r > 0) return [0, 0];
@@ -55,18 +57,22 @@ export class MockRobot {
       this.wall = Math.max(0, Math.min(2500, this.wall - fwd * 0.004 * dt)); // 100% ~ 400 mm/s
       if (Math.abs(turn) > 10 && dt > 0) this.wall = 300 + ((this.wall * 7 + dt * 13) % 1200); // new view after turning
     }
-    this.battMv = Math.max(3300, this.battMv - (Math.abs(l) + Math.abs(r)) * dt * 1e-5);
+    this.battMv = Math.max(3600, this.battMv - (Math.abs(l) + Math.abs(r)) * dt * 1e-5);
+    this.lowBatt = this.lowBatt ? this.battMv <= 4400 : this.battMv < 4200; // hysteresis as in firmware
+    const step = dt * 0.1; // arm slews 100 %/s
+    this.armPos += Math.max(-step, Math.min(step, this.armTarget - this.armPos));
     if (now - this.lastTel >= this.periodMs && this.periodMs > 0) { this.lastTel = now; this.telemetry(); }
   }
-  pct() { return Math.max(0, Math.min(100, Math.round((this.battMv - 3300) / 9))); }
+  pct() { return Math.max(0, Math.min(100, Math.round((this.battMv - 4200) / 14))); }
   telemetry() {
     let flags = 0;
     if (this.usb) flags |= FLAG.USB;
-    if (this.battMv < 3450) flags |= FLAG.LOW_BATT;
-    if (this.usb || this.battMv < 3450) flags |= FLAG.LOCKED;
+    if (this.lowBatt) flags |= FLAG.LOW_BATT;
+    if (this.usb || this.lowBatt) flags |= FLAG.LOCKED;
+    if (this.armOn) flags |= FLAG.ARM;
     if (this.safestop && this.distance > 0 && this.distance < 80) flags |= FLAG.SAFESTOP;
     if (this.button) flags |= FLAG.BUTTON;
-    this.send(`T ${this.distance} ${Math.round(this.lineL)} ${Math.round(this.lineR)} ${Math.round(this.battMv)} ${this.pct()} ${flags}`);
+    this.send(`T ${this.distance} ${Math.round(this.lineL)} ${Math.round(this.lineR)} ${Math.round(this.battMv)} ${this.pct()} ${flags} ${this.armOn ? Math.round(this.armPos) : -1}`);
   }
   pressButton(down: boolean) { this.button = down; this.send(`K ${down ? 1 : 0}`); }
   /** Handles chunked app->robot text. */
@@ -75,7 +81,7 @@ export class MockRobot {
     this.log.push(line);
     const p = line.trim().split(/\s+/); const n = p.slice(1).map(Number);
     const bad = () => this.send(`E 2 ${p[0]}`);
-    const locked = () => (this.usb ? (this.send('E 3 usb'), true) : this.battMv < 3450 ? (this.send('E 4 battery'), true) : false);
+    const locked = () => (this.usb ? (this.send('E 3 usb'), true) : this.lowBatt ? (this.send('E 4 battery'), true) : false);
     switch (p[0]) {
       case 'P': return this.send('OK P');
       case 'I': return this.send(`I ${this.hwid} ${this.fw} 1 ${this.name}`);
@@ -85,14 +91,17 @@ export class MockRobot {
         this.l = n[0]; this.r = n[1]; this.goUntil = this.now() + n[2]; return;
       case 'S': this.l = this.r = 0; this.goUntil = 0; this.lastM = 0; return this.send('OK S');
       case 'B': if (n.length !== 2 || n[0] < 100 || n[0] > 5000 || n[1] > 2000) return bad(); return this.send('OK B');
-      case 'L': if (n.length !== 3 || n.some((x) => isNaN(x) || x < 0 || x > 255)) return bad(); this.ledCount++; return this.send('OK L');
+      case 'L': if (n.length !== 3 || n.some((x) => isNaN(x) || x < 0 || x > 255)) return bad(); this.ledCount++; this.ledR = n[0]; this.ledG = n[1]; return this.send('OK L');
       case 'T': if (n.length !== 1 || isNaN(n[0]) || (n[0] !== 0 && (n[0] < 50 || n[0] > 2000))) return bad(); this.periodMs = n[0]; return this.send('OK T');
       case 'C': {
         const v = Number(p[2]);
         if (p[1] === 'trimL') this.trimL = v; else if (p[1] === 'trimR') this.trimR = v; else if (p[1] === 'maxspd') this.maxspd = v;
-        else if (p[1] === 'safestop') this.safestop = v === 1; else if (p[1] === 'name') this.name = p[2] ?? this.name; else return bad();
+        else if (p[1] === 'safestop') this.safestop = v === 1; else if (p[1] === 'name') this.name = p[2] ?? this.name;
+        else if (p[1] === 'arm' && (p[2] === '0' || p[2] === '1')) { this.armOn = v === 1; if (!this.armOn) this.armTarget = this.armPos; }
+        else return bad();
         return this.send('OK C');
       }
+      case 'A': if (!this.armOn) return this.send('E 5 arm'); if (n.length !== 1 || !(n[0] >= 0 && n[0] <= 100)) return bad(); this.armTarget = n[0]; return this.send('OK A');
       case 'W': return this.send('OK W');
       default: return this.send(`E 1 ${p[0]}`);
     }

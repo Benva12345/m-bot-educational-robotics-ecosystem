@@ -5,6 +5,7 @@
 #include "battery_logic.h"
 #include "motors.h"
 #include "led.h"
+#include "arm.h"
 #include "esp_sleep.h"
 #include "esp_task_wdt.h"
 #include "driver/usb_serial_jtag.h"
@@ -34,6 +35,7 @@ void begin() {}
 void deepSleep() {
   motors::coast();
   led::off();
+  arm::off();
   pinMode(PIN_PIEZO, OUTPUT); digitalWrite(PIN_PIEZO, LOW);
   esp_sleep_enable_timer_wakeup(kSleepWakeUs);
   esp_deep_sleep_start();

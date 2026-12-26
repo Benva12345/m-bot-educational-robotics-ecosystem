@@ -1,4 +1,4 @@
-# M-Bot main board rev B1: mechanical and electrical interface
+# M-Bot main board rev B2: mechanical and electrical interface
 
 This is the as-built reference for the mechanical, firmware and assembly teams. It replaces the provisional
 positions in SPEC §2 where they differ (deviations are listed in §4).
@@ -7,6 +7,10 @@ Coordinates are generated from `kicad/mbot.kicad_pcb` by `kicad/interface_table.
 **Coordinate system (SPEC §2):** origin at the rear-left board corner, X to the right, Y forward, mm, top view.
 KiCad stores the board with its origin at (100, 150) and Y pointing down: SPEC (x, y) = KiCad (x − 100, 150 − y).
 The KiCad grid/aux origin is set to the SPEC origin, so Gerber, drill and CPL files use SPEC coordinates directly.
+
+## Rev B2 change (2026-12-26): servo-arm add-on on J8
+- **R28 (0 Ω, 0402, JLC basic C17168) is now FITTED**, so **J8 pin 3 = GPIO20**, shared with the red status LED (470 Ω to GND). Board layout and routing are unchanged.
+- J8 pin 4 (VSYS, switched VBAT 3.6–6.6 V) powers the servo through the adapter cable below (inline 3 A diode). Default servo: MG90S. Firmware rules are in AUDIT §8.
 
 ## Rev B change list (2026-12-23, decision E8: cost reduction, 4xAA)
 Board outline, holes, antenna-at-rear placement (rev A1), all JST centres, the piezo, the light-pipe position and the GPIO map are unchanged, except for the items below.
@@ -54,7 +58,19 @@ Pin positions are the centres of the holes. "Body" is the courtyard (body plus 0
 | J5 | Line sensor L (TCRT5000 module) | (10.00, 39.00) | (7.50, 39.00) | 1 3V3 · 2 GND · 3 AO | 4.6–15.5 / 35.1–41.9 |
 | J6 | Line sensor R | (61.00, 39.00) | (58.50, 39.00) | 1 3V3 · 2 GND · 3 AO | 55.6–66.5 / 35.1–41.9 |
 | J7 | Ultrasonic (HC-SR04P / RCWL-1601, **3.3 V type**) | (34.90, 47.15) | (31.15, 47.15) | 1 3V3 · 2 TRIG · 3 ECHO · 4 GND | 28.2–41.6 / 43.3–50.0 |
-| J8 | Expansion | (22.50, 36.50) | (18.75, 36.50) | 1 3V3 · 2 GND · 3 EXP_IO (**not connected by default**) · 4 VSYS (**switched VBAT, up to 6.6 V**) | 15.8–29.2 / 32.6–39.4 |
+| J8 | Expansion | (22.50, 36.50) | (18.75, 36.50) | 1 3V3 · 2 GND · 3 EXP_IO = **GPIO20** (rev B2, via R28 0 Ω; servo signal) · 4 VSYS (**switched VBAT, up to 6.6 V**, ≤ 1.2 A for the servo) | 15.8–29.2 / 32.6–39.4 |
+
+**J8 servo adapter cable (rev B2, optional add-on kit).** JST-XH 4-pin housing on J8, 150 mm 3-wire 24 AWG, standard 3-pin 2.54 mm servo connector (male header, mates the servo's female plug).
+
+| J8 pin | Net | Wire | In-line part | Servo plug pin | Servo wire colour |
+|---|---|---|---|---|---|
+| 1 | 3V3 | (empty, no contact crimped) | – | – | – |
+| 2 | GND | black | – | 1 (−) | brown |
+| 3 | GPIO20 (EXP_IO) | yellow | **1 kΩ ¼ W in series**, heat-shrunk near the J8 end | 3 (signal) | orange |
+| 4 | VSYS 3.6–6.6 V | red | **1N5401 (3 A silicon) in series, anode to J8, cathode to the servo**, heat-shrunk | 2 (+) | red |
+| – | – | – | **1000 µF 10 V electrolytic across servo + / −** at the servo end (after the diode), heat-shrunk | 2 / 1 | – |
+
+Servo voltage after the diode: ≤ 5.85 V with fresh alkalines (idle); about 4.3–4.8 V on NiMH while moving. **Plug and unplug the arm only with SW1 OFF** (the 1000 µF capacitor's inrush dips VSYS).
 
 **Motor polarity:** with IN1 = high and IN2 = low, pin 1 of J3/J4 is positive. A motor that turns the wrong way is
 fixed in firmware (per-motor invert flag) or by flipping its plug. No hardware change is needed.
@@ -77,7 +93,7 @@ external charger; **the board never charges anything**, so alkaline cells are sa
 
 | ID | SPEC says | As built | Why |
 |---|---|---|---|
-| **D-E1** | GPIO20 = EXPANSION (U0RXD) to the expansion header | **Rev B: GPIO20 = RED status LED (active high, 470 Ω to the LED, LED to GND).** J8 pin 3 (EXP_IO) is not connected. The 0 Ω link R28 (0402, DNP, at (27, 42)) can still join EXP_IO to GPIO20. | Rev A/A1 used GPIO20 for the charger PGOOD; the charger is gone (E8). GPIO20 is still U0RXD: an external UART driving it high lights the LED (≈2.8 mA load), which any USB-UART adapter can supply. Flashing normally uses native USB anyway. |
+| **D-E1** | GPIO20 = EXPANSION (U0RXD) to the expansion header | **Rev B2: GPIO20 = red status LED (active high, 470 Ω to GND) AND J8 pin 3 (R28 0 Ω fitted)**: the servo-arm signal. In servo mode the firmware sends 50 Hz pulses and the red LED glows dimly (5–12 % duty), which is an "arm active" indicator. | Rev A/A1 used GPIO20 for the charger PGOOD; rev B freed it. The SPEC expansion function is restored in rev B2. GPIO20 is still U0RXD: an external UART driving it lights the LED (≈2.8 mA load). Flashing uses native USB. |
 | D-E2 | Battery JST-XH 2-pin, rear edge X≈56 | **JST-XH 2-pin at the front edge, (15.0, 47.15)**, 4×AA pack (rev B) | The battery bay is in front of the PCB, between the motors. |
 | D-E3 | Line L / line R connectors at the front edge, X≈10 / X≈60 | J5 at (10, 39), J6 at (61, 39), **11 mm behind the front edge** | Mounting holes H3/H4 (4,46)/(66,46) and their copper keep-outs, and J2 (front left) leave no room at Y≈47 (rev A: also the antenna keep-out). Cables run forward from there to the sensors under the nose. |
 | D-E4 | Expansion header at X≈22, Y≈44 | J8 at (22.5, 36.5) | At Y≈44 it would overlap J2 (front left) and J7. |
@@ -100,7 +116,7 @@ external charger; **the board never charges anything**, so alkaline cells are sa
 | 2 | PIEZO | 10 k pull-up (strap), 100 Ω series to BZ1 |
 | 8 | LED_G_K | **GREEN LED, active LOW** (rev B): 3V3 → 100 Ω → LED → GPIO8; 10 k pull-up (strap stays HIGH at boot) |
 | 9 | BOOT | SW2 to GND, 10 k pull-up, test pad TP5 |
-| 20 | LED_RED | **RED LED, active HIGH** (rev B): GPIO20 → 470 Ω → LED → GND |
+| 20 | LED_RED / EXP_IO | **RED LED, active HIGH** (GPIO20 → 470 Ω → LED → GND) **and J8 pin 3 / servo signal** (R28 0 Ω fitted, rev B2) |
 | 18 / 19 | USB D− / D+ | USB-C direct (rev B: no ESD array, see AUDIT §7) |
 | EN | EN | 10 k / 1 µF RC reset |
 

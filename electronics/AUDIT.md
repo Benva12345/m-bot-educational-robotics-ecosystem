@@ -1,4 +1,4 @@
-# Electrical compatibility audit: M-Bot main board rev B1
+# Electrical compatibility audit: M-Bot main board rev B2
 
 > Rev B (decision E8): 4×AA supply, no charger, diode-OR into an HT7833 LDO, plain LEDs instead of the WS2812B, no USBLC6, SMD tactile switch. The rev A/A1 audit (BQ24075, WS2812B) is in git history. The netlist check passes (226 pins, 45 nets).
 
@@ -84,3 +84,39 @@ Motors coast during reset (R19–R22 4.7 k pull-downs), as in rev A.
 5. No current limit or fuse on VSYS/J8 (see §6).
 6. The ultrasonic signals have no series protection (unchanged).
 7. ESP32-C3 values were not re-verified against the Espressif datasheet (site blocked).
+
+## 8. Rev B2: servo arm on J8 (MG90S default, worst-case stall 1.2 A, calc §9)
+
+**Signal (GPIO20, shared with the red LED).**
+| Check | Analysis | Result |
+|---|---|---|
+| Logic high with the LED load | The LED draws (3.3 − 2.0 V)/470 Ω ≈ 2.8 mA (≤ 3.5 mA at Vf 1.6 V). The ESP32-C3 output stays at ≥ 3.1 V at that current (VOH ≥ 0.8 × VDD = 2.64 V guaranteed). Servo inputs switch at about 1.5–2.0 V (5 V-powered servo electronics, 3.3 V-compatible in practice). The 1 kΩ cable resistor drops < 0.1 V into a ≥ 20 kΩ servo input. | ✅ ≥ 0.6 V margin 🔬 measure with the chosen MG90S |
+| Red LED in servo mode | The LED follows the pulses: 1–2.4 ms per 20 ms is a 5–12 % duty, so it glows dimly. It cannot stay dark while pulsing. | ⚠️ cosmetic; document it as "arm active" |
+| Boot state of GPIO20 | From reset until the firmware runs (≈ 100–300 ms), GPIO20 is the U0RXD input. Floating, the LED/470 Ω holds it near 0 V and the servo sees no pulses, so it stays put. With the ROM's weak pull-up (~45 kΩ, if enabled 🔬), the LED clamps the pin at ≈ 1.6–1.7 V DC: a level without edges, not a valid 50 Hz pulse train. Analog servo ICs may see one over-long "pulse" at power-up and jerk briefly. That is the same magnitude as the usual power-on twitch an SG90/MG90S makes when V+ appears (V+ and 3V3 rise together with SW1). | ⚠️ acceptable. Firmware: first thing in app start, drive GPIO20 LOW; start 50 Hz only at the stored park angle. Mechanically, park the arm where a twitch cannot pinch fingers. |
+| Servo unpowered, GPIO pulsing | With SW1 OFF on USB, VSYS = 0 but the ESP runs. Pulses into an unpowered servo would back-power it through its input clamp. The 1 kΩ cable resistor limits this to < 3 mA. | ✅ with the 1 kΩ. Firmware: no pulses when VBAT_SENSE ≈ 0 V |
+| ESD / mis-plug at J8 pin 3 | XH-4 is keyed, so only the adapter's servo end can be reversed. Reversing it puts GND on signal and signal on GND, with V+ unchanged in the middle: harmless, and the 1 kΩ limits current. | ✅ |
+
+**Power (J8 pin 4 = VSYS).**
+| Check | Analysis | Result |
+|---|---|---|
+| Inline diode rating | A gripper holding an object sits near stall continuously. 1N5819 (1 A) would dissipate 0.65 V × 1.2 A = 0.78 W at 1.2 A, above its rating, so **a ≥ 2 A part is required**. | ✅ 1N5401 (3 A) |
+| Silicon vs Schottky | To keep **≤ 6 V at the servo** with fresh alkalines (6.6 V open circuit, idle servo 10 mA): Schottky SS24 / 1N5819 drops only ≈ 0.22 V, giving 6.38 V ❌ (MG90S rated 4.8–6.0 V). Silicon 1N5401 drops ≈ 0.75 V, giving **5.85 V** ✅, with 1.14 W at a 1.2 A stall (DO-201AD in free air: OK). Cost: on NiMH nominal (4.8 V) the servo gets ≈ 3.3 V at stall and ≈ 4.3 V while moving, so grip force is reduced. A NiMH-only kit could use SS24 (3.8 V at stall). | ✅ 1N5401 recommended |
+| Bulk capacitor | The servo's driver chops its motor current (≈ 1.2 A pulses of ~0.5 ms). ΔV = I·t/C is 1.3 V with 470 µF and 0.6 V with 1000 µF. The diode stops the capacitor feeding back into VSYS and stops servo noise reaching the board. | ✅ **1000 µF 10 V** (8 × 12 mm, C494548) |
+| J8 copper | J8 pin 4 joins VSYS with 0.5 mm tracks (VSYS minimum 0.5 mm). At 1.2 A, 1 oz external copper rises ≈ +8 °C (IPC-2221). JST-XH contacts are rated 3 A and the 24 AWG wire is fine. **No reroute needed.** The shared VBAT/VSYS spine (0.5–0.69 mm) sees 3.35 A only in the forbidden "motors at limit + servo stall" case (transient, +40 °C). | ✅ |
+
+**Brownout (VSYS → D4 → HT7833; ESP32-C3 needs ≥ 3.0 V; path resistance: pack Ri + 0.27 Ω for Q1/Q2 and copper).**
+| Pack | Servo stall, motors stopped (1.35 A) | Driving 2 × 0.25 A + servo moving (0.9 A) | Both motors at 1 A limit + servo stall (3.35 A) |
+|---|---|---|---|
+| NiMH full (5.6 V) | 3V3 OK (VIN_LDO 4.75 V) | OK | OK (VIN_LDO 3.97 V) |
+| NiMH nominal (4.8 V) | OK (3.95 V) | OK (4.13 V) | ❌ 3V3 ≈ 2.99 V |
+| NiMH low (4.4 V) | OK (3.50 V) | OK (3.69 V) | ❌ |
+| Alkaline fresh (6.4 V, Ri 0.8 Ω) | OK (4.64 V) | OK (5.12 V) | ❌ |
+| Alkaline part-used (5.0 V, Ri 1.8 Ω) | ❌ VSYS 2.2 V | ❌ VSYS 3.1 V | ❌ |
+
+**Firmware rules for the arm (to implement):**
+1. **No arm movement while the motors run above 30 % PWM or are ramping.** Pick-and-place is sequenced: stop, move the arm, then drive.
+2. **Slew-rate limit the servo to ≤ 120 °/s** (pulse width changes ≤ 13 µs per 20 ms frame), which keeps the start current near the 0.25 A "moving" level instead of 1.2 A.
+3. **Gripper stall management:** after closing, back off 3–5° once motion stops (soft TPU fingers help). Stop pulsing (servo detach) after 3 s of hold unless the object must be carried. Never command beyond the mechanical end stops.
+4. **Battery gating:** measure VBAT during each arm move. If it drops below 4.3 V (loaded), stop the move and detach. Arm disabled below 4.4 V at rest. A sag of more than 0.6 V at the start of a move indicates a high-resistance (part-used alkaline) pack: allow arm moves only with the motors stopped and warn "use fresh or NiMH batteries".
+5. **Boot:** drive GPIO20 LOW first thing at start-up, then start 50 Hz at the stored park angle. No pulses while VBAT_SENSE ≈ 0 V (SW1 OFF).
+6. **User rule:** plug and unplug the arm only with SW1 OFF.

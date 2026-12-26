@@ -34,6 +34,18 @@ OFFBOARD = [
 ]
 
 
+# rev B2: OPTIONAL servo-arm add-on (not in the base kit total), adapter cable J8 (XH-4) -> 3-pin servo plug
+ADDON = [
+    ("MG90S metal-gear micro servo (default; SG90 acceptable)", 1, "MG90S", None, "stall ~1.0-1.2 A (unverified)", 2.20, "ESTIMATE (AliExpress bulk, Dec 2026)"),
+    ("JST-XH housing 4p (adapter, J8 side)", 1, "XHP-4", "C495659", "", None, None),
+    ("JST-XH crimp contact (adapter)", 3, "SXH-001T-P0.6", "C140573", "pins 2 (GND), 3 (signal), 4 (V+); pin 1 empty", None, None),
+    ("Diode 3 A silicon, inline in V+", 1, "1N5401", "C2459", "keeps fresh alkaline <= 5.9 V at the servo; >= 2 A needed for a held gripper stall", None, None),
+    ("Electrolytic 1000 uF 10 V, 8x12 mm, at the servo end", 1, "SHW1000UF10V8X12", "C494548", "across V+/GND after the diode", None, None),
+    ("Resistor 1 k 1/4 W inline in the signal wire", 1, "CF 1/4W 1k", None, "protects GPIO20 from back-powering / mis-plugging", 0.01, "ESTIMATE"),
+    ("3-pin 2.54 mm male header + heat-shrink + 15 cm 3-wire 24 AWG", 1, "-", None, "mates the servo's female plug", 0.15, "ESTIMATE"),
+]
+
+
 def latest_prices():
     d = {}
     if os.path.exists(CACHE):
@@ -104,6 +116,17 @@ def main():
         off_total += up * qty
         off_rows.append(["OFF-BOARD", qty, item, pn, lcsc or "", note, "%.4f" % up, "%.4f" % (up * qty), "", "", "off-board (kit)", s, dt,
                          "USD excl. VAT" if r else "ESTIMATE, EUR~USD, incl. VAT retail"])
+    add_total = 0.0
+    add_rows = []
+    for item, qty, pn, lcsc, note, fb, src in ADDON:
+        r = get(lcsc, cache) if lcsc else None
+        if r:
+            up = tier_price(r, qty * BOARDS); s_ = "JLCPCB/LCSC parts API list price @%d pcs" % (qty * BOARDS); dt = r["ts"][:10]
+        else:
+            up, s_, dt = fb, src, "2026-12-26"
+        add_total += up * qty
+        add_rows.append(["ADD-ON (optional)", qty, item, pn, lcsc or "", note, "%.4f" % up, "%.4f" % (up * qty), "", "", "servo arm add-on", s_, dt,
+                         "USD excl. VAT" if r else "ESTIMATE"])
     hdr = ["ref", "qty_per_board", "value", "part_number", "lcsc", "lcsc_model", "unit_price_usd", "ext_price_usd",
            "jlc_library", "jlc_stock", "assembly", "source", "date", "vat_status"]
     out = os.path.join(HERE, "..", "BOM.csv")
@@ -114,11 +137,14 @@ def main():
         w.writerow([])
         w.writerows(off_rows)
         w.writerow([])
+        w.writerows(add_rows)
+        w.writerow([])
         w.writerow(["SUMMARY", "", "on-board parts per board (USD, excl. VAT)", "", "", "", "", "%.2f" % total])
         w.writerow(["SUMMARY", "", "off-board kit items per robot (mixed; see vat_status)", "", "", "", "", "%.2f" % off_total])
+        w.writerow(["SUMMARY", "", "OPTIONAL servo-arm add-on electronics + adapter cable per robot (not in kit total)", "", "", "", "", "%.2f" % add_total])
         w.writerow(["SUMMARY", len(ext_smt), "unique JLC EXTENDED SMT parts (feeder fee each, per order)", "", " ".join(sorted(ext_smt)), "",
                     "%.2f" % EXT_FEE, "%.2f" % (len(ext_smt) * EXT_FEE / BOARDS), "", "", "", "fee per board at %d boards" % BOARDS])
-    print(f"on-board parts/board ${total:.2f}; off-board ${off_total:.2f}; extended SMT parts: {len(ext_smt)} -> {sorted(ext_smt)}")
+    print(f"on-board parts/board ${total:.2f}; off-board ${off_total:.2f}; servo add-on ${add_total:.2f}; extended SMT parts: {len(ext_smt)} -> {sorted(ext_smt)}")
 
 
 if __name__ == "__main__":

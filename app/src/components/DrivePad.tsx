@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { DriveLoop } from '../ble/robot';
 import { useApp, useRobot } from '../state/app';
 import { useLink } from '../state/hooks';
+import { ArmControls } from './ArmControls';
 
 const clampP = (n: number) => Math.max(-100, Math.min(100, Math.round(n)));
 
@@ -15,6 +16,7 @@ export function DrivePad({ compact }: { compact?: boolean }) {
   const loop = useMemo(() => new DriveLoop(link), [link]);
   const speedRef = useRef(speed); speedRef.current = speed;
   const connected = link.status === 'connected';
+  const hasArm = !!link.telemetry?.arm || (my?.role === 'child' && !!my.settings?.robot?.arm);
   useEffect(() => {
     const stop = () => loop.release();
     document.addEventListener('visibilitychange', stop); window.addEventListener('blur', stop); window.addEventListener('pagehide', stop);
@@ -71,6 +73,7 @@ export function DrivePad({ compact }: { compact?: boolean }) {
           <input type="range" min={20} max={100} step={5} value={speed}
             onChange={(e) => setSpeed(+e.target.value)} onPointerUp={() => { if (my?.role === 'child') void backend.updateSettings({ robot: { ...(my.settings?.robot ?? {}), speed } }).catch(() => {}); }} /></label>
         <button className="stop" onPointerDown={stopAll} onClick={stopAll}>STOP</button>
+        {hasArm && <ArmControls />}
       </fieldset>
     </div>
   );

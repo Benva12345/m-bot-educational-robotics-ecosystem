@@ -63,3 +63,31 @@ M-Bot main board rev B - calculations (4xAA)
    VSYS 5.8 V -> 1.63 V at GPIO0 (12 dB attenuation range ~2.5 V)
    VSYS 6.6 V -> 1.85 V at GPIO0 (12 dB attenuation range ~2.5 V)
    source impedance 28 kOhm, 100 nF -> tau 2.8 ms; reads 0 V when SW1 is OFF (USB-only operation)
+
+9. Rev B2 servo arm on J8 (pin 3 = GPIO20 via R28 0R, pin 4 = VSYS). Worst case MG90S stall 1.2 A (unverified)
+   NiMH full (5.6 V loaded OCV)
+      servo stall only (motors stopped)          1.35 A  VSYS 5.07 V  VIN_LDO 4.75 V  3V3 3.30 V  OK
+      driving 2x0.25 A + servo moving            0.90 A  VSYS 5.25 V  VIN_LDO 4.93 V  3V3 3.30 V  OK
+      both motors at 1.0 A limit + servo stall   3.35 A  VSYS 4.29 V  VIN_LDO 3.97 V  3V3 3.30 V  OK
+   NiMH nominal (4.8 V)
+      servo stall only (motors stopped)          1.35 A  VSYS 4.27 V  VIN_LDO 3.95 V  3V3 3.30 V  OK
+      driving 2x0.25 A + servo moving            0.90 A  VSYS 4.45 V  VIN_LDO 4.13 V  3V3 3.30 V  OK
+      both motors at 1.0 A limit + servo stall   3.35 A  VSYS 3.49 V  VIN_LDO 3.17 V  3V3 2.99 V  BROWN-OUT
+   NiMH low (4.4 V)
+      servo stall only (motors stopped)          1.35 A  VSYS 3.82 V  VIN_LDO 3.50 V  3V3 3.30 V  OK
+      driving 2x0.25 A + servo moving            0.90 A  VSYS 4.01 V  VIN_LDO 3.69 V  3V3 3.30 V  OK
+      both motors at 1.0 A limit + servo stall   3.35 A  VSYS 2.96 V  VIN_LDO 2.64 V  3V3 2.46 V  BROWN-OUT
+   alkaline fresh (6.4 V)
+      servo stall only (motors stopped)          1.35 A  VSYS 4.96 V  VIN_LDO 4.64 V  3V3 3.30 V  OK
+      driving 2x0.25 A + servo moving            0.90 A  VSYS 5.44 V  VIN_LDO 5.12 V  3V3 3.30 V  OK
+      both motors at 1.0 A limit + servo stall   3.35 A  VSYS 2.82 V  VIN_LDO 2.50 V  3V3 2.32 V  BROWN-OUT
+   alkaline part-used (5.0 V)
+      servo stall only (motors stopped)          1.35 A  VSYS 2.21 V  VIN_LDO 1.89 V  3V3 1.71 V  BROWN-OUT
+      driving 2x0.25 A + servo moving            0.90 A  VSYS 3.14 V  VIN_LDO 2.82 V  3V3 2.64 V  BROWN-OUT
+      both motors at 1.0 A limit + servo stall   3.35 A  VSYS 0.00 V  VIN_LDO -0.32 V  3V3 0.00 V  BROWN-OUT
+   servo supply through the inline diode (adapter cable), servo idle 10 mA / stall 1.2 A:
+      1N5401 silicon 3 A  : max at servo 5.85 V (fresh alkaline 6.6 V, idle); NiMH 4.8 V at stall 3.32 V; dissipation at 1.2 A 1.14 W
+      SS24 Schottky 2 A   : max at servo 6.38 V (fresh alkaline 6.6 V, idle); NiMH 4.8 V at stall 3.77 V; dissipation at 1.2 A 0.60 W
+   1N5819 (1 A) at a 1.2 A continuous gripper stall: 0.65 V x 1.2 A = 0.78 W, above its 1 A rating -> use a >= 2 A part
+   J8 pin 4 copper: VSYS 0.5 mm min, 1 oz: 1.2 A -> ~+8 C (IPC-2221); JST-XH contact 3 A; 24 AWG cable -> OK
+   bulk capacitor at the servo: servo driver pulses 1.2 A x ~0.5 ms: dV = 1.2 x 0.5e-3 / C -> 470 uF 1.3 V, 1000 uF 0.6 V -> 1000 uF 10 V low-ESR

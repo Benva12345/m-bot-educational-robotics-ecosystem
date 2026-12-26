@@ -58,3 +58,9 @@ Because the AA box forces a tall hood, other silhouettes were considered: (1) ra
 - Full rover robot: 255.1 g, 26.0 h sliced, no supports. 121.6 W x ~172 L x 108 H mm.
 - Fixed a rev B bug: `assembly.scad` placed the button plunger 4 mm too high (z 23.1, now PCB top + 1.5 = 19.1). Only the assembly view was affected; tractor renders were not regenerated.
 - Open: no test print; mast knock strength, eye glow and child-safety review untested.
+
+## Grab-and-lift arm add-on (`arm/`, one SG90/MG90S)
+- Parts, STLs, renders, tools and `arm/README.md`. 22.7 g, about 2.9 h; fits tractor and rover (replaces blade/bumper).
+- `face.scad` gained a skinned-over servo cable slot (also used by the rover face); `stl/face.stl` and `rover/stl/rover_face.stl` re-exported.
+- Servo travel 40 deg: 1290 us (pos 0) to 1710 us (pos 100). Firmware defaults 1000/2000 must be changed. Safestop off when using the arm.
+- Open: no test print; TPU spring force, servo dimensions and direction, and pinch safety unverified.

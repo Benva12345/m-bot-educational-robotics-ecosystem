@@ -154,7 +154,7 @@ PARTS = {
            {"1": "+3V3", "2": "US_TRIG", "3": "US_ECHO", "4": "GND"}, "THT"),
     "J8": ("Connector_Generic:Conn_01x04", "EXPANSION", XH.format(n=4), "C144395", "B4B-XH-A(LF)(SN)",
            {"1": "+3V3", "2": "GND", "3": "EXP_IO", "4": "VSYS"}, "THT"),
-    "R28": R("0R DNP", "C17168", "EXP_IO", "LED_RED", asm="DNP"),   # option: GPIO20 to J8 pin 3 (NC by default)
+    "R28": R("0R", "C17168", "EXP_IO", "LED_RED"),   # rev B2: FITTED -- J8 pin 3 = GPIO20 (servo signal, shared with the red LED)
     # ---------------- test points (bare pads, no BOM line) ----------------
     "TP1": ("Connector:TestPoint", "VSYS", "TestPoint:TestPoint_Pad_D1.5mm", None, None, {"1": "VSYS"}, "PAD"),
     "TP2": ("Connector:TestPoint", "3V3", "TestPoint:TestPoint_Pad_D1.5mm", None, None, {"1": "+3V3"}, "PAD"),

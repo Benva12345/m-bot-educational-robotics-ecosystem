@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { programInfo, type WorkspaceJSON } from '../blocks/interpreter';
-import { type CompleteResult } from '../api/levels';
+import { levelUnlocked, type CompleteResult } from '../api/levels';
 import { DrivePad } from '../components/DrivePad';
 import { MockControls } from '../components/MockControls';
 import { ProgramPanel } from '../components/ProgramPanel';
@@ -35,7 +35,7 @@ export function LessonPlayer({ mode }: { mode: 'lesson' | 'challenge' }) {
   const act = curriculum.activities.find((a) => a.id === id);
   if (!act || !my || my.role !== 'child') return <div className="card"><p>Activity not found.</p><Link to="/map">Back to levels</Link></div>;
   const avail = act.requires.every((r) => my.completions.some((c) => c.activity_id === r));
-  if (!avail || (curriculum.levels.find((l) => l.id === act.level)?.order ?? 1) > my.level) return <div className="card"><h2>🔒 Not yet</h2><p>Finish the earlier activities first.</p><Link className="btn" to="/map">Back to levels</Link></div>;
+  if (!avail || !levelUnlocked(curriculum, my, act.level)) return <div className="card"><h2>🔒 Not yet</h2><p>Finish the earlier activities first.</p><Link className="btn" to="/map">Back to levels</Link></div>;
   return <Player key={act.id} act={act} mode={mode} />;
 }
 
@@ -54,7 +54,10 @@ function Player({ act, mode }: { act: Activity; mode: 'lesson' | 'challenge' }) 
     try { setResult(await backend.completeActivity(act.id, score)); await refresh(); } catch (e) { setErr((e as Error).message); }
   }
   if (result) return <Result act={act} r={result} onNext={() => {
-    const na = curriculum.activities.find((x) => x.id === result.next_activity_id);
+    // inside a bonus track, stay in it (the server's "next" only follows the core levels)
+    const bonus = curriculum.levels.find((l) => l.id === act.level)?.optional
+      ? curriculum.activities.find((x) => x.level === act.level && x.order === act.order + 1) : undefined;
+    const na = bonus ?? curriculum.activities.find((x) => x.id === result.next_activity_id);
     nav(na ? actPath(na.type, na.id) : '/map'); }} />;
   return (
     <div className={'card lesson ' + mode}>

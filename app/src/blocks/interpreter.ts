@@ -9,9 +9,10 @@ export interface RobotApi {
   led(r: number, g: number, b: number): void;
   beep(hz: number, ms: number): void;
   distance(): number; lineL(): number; lineR(): number; battery(): number; button(): boolean;
+  armSet(pos: number): Promise<void>; armPosition(): number;
   speed: number;
 }
-export interface RunOptions { robot: RobotApi; onHighlight?: (id: string | null) => void; signal: AbortSignal; sleepScale?: number; maxSteps?: number }
+export interface RunOptions { robot: RobotApi; onHighlight?: (id: string | null) => void; signal: AbortSignal; sleepScale?: number; maxSteps?: number; armTimeoutMs?: number }
 export class ProgramAborted extends Error { constructor() { super('stopped'); } }
 
 export function sleep(ms: number, signal: AbortSignal): Promise<void> {
@@ -59,10 +60,23 @@ export async function runProgram(ws: WorkspaceJSON, o: RunOptions): Promise<void
       case 'mbot_line_left': return robot.lineL();
       case 'mbot_line_right': return robot.lineR();
       case 'mbot_battery': return robot.battery();
+      case 'mbot_arm_position': return robot.armPosition();
       case 'mbot_button': return robot.button();
       case 'mbot_obstacle': return dist() < Number(b.fields?.MM ?? 150);
     }
     throw new Error(`Unknown value block: ${b.type}`);
+  };
+
+  /** send A <pos>, then wait until telemetry says the arm got there */
+  const arm = async (pos: number) => {
+    const target = Math.max(0, Math.min(100, Math.round(pos)));
+    try { await race(robot.armSet(target), signal); }
+    catch (e) { if (/^E5\b/.test((e as Error).message)) throw new Error('The arm is not enabled. Switch on "Arm module attached" in Me.'); throw e; }
+    const t0 = Date.now();
+    while (robot.armPosition() < 0 || Math.abs(robot.armPosition() - target) > 2) {
+      if (Date.now() - t0 > (o.armTimeoutMs ?? 4000)) throw new Error('The arm did not get there in time');
+      await sleep(50, signal);
+    }
   };
 
   const stack = async (b: BNode | undefined): Promise<void> => {
@@ -90,6 +104,9 @@ export async function runProgram(ws: WorkspaceJSON, o: RunOptions): Promise<void
         return;
       }
       case 'mbot_stop': robot.stop(); return;
+      case 'mbot_arm_set': await arm(Number(b.fields?.POS ?? 0)); return;
+      case 'mbot_arm_grab': await arm(100); return;
+      case 'mbot_arm_drop': await arm(0); return;
       case 'mbot_wait': await sleep(Number(b.fields?.MS ?? 0), signal); return;
       case 'mbot_led': robot.led(...hex(b.fields?.COLOUR)); return;
       case 'mbot_beep': { const ms = Number(b.fields?.MS ?? 300); robot.beep(Number(b.fields?.HZ ?? 440), ms); await sleep(ms + 50, signal); return; }
@@ -107,7 +124,7 @@ export async function runProgram(ws: WorkspaceJSON, o: RunOptions): Promise<void
     throw new Error(`Unknown block: ${b.type}`);
   };
   const tops = (ws.blocks?.blocks ?? []);
-  const main = tops.find((b) => !['mbot_distance', 'mbot_line_left', 'mbot_line_right', 'mbot_battery', 'mbot_button', 'mbot_obstacle', 'math_number', 'logic_boolean', 'logic_compare', 'logic_operation', 'logic_negate', 'math_arithmetic'].includes(b.type));
+  const main = tops.find((b) => !['mbot_distance', 'mbot_line_left', 'mbot_line_right', 'mbot_battery', 'mbot_button', 'mbot_obstacle', 'mbot_arm_position', 'math_number', 'logic_boolean', 'logic_compare', 'logic_operation', 'logic_negate', 'math_arithmetic'].includes(b.type));
   if (!main) throw new Error('Add some blocks first!');
   try { await stack(main); } finally { o.onHighlight?.(null); }
 }

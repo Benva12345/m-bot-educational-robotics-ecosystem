@@ -176,6 +176,37 @@ select t.ok((select count(*) from public.robots) = 0, 'child B (other family) ca
 select t.act(:'parent1');
 select t.ok((select count(*) from public.robots) = 1, 'parent 1 sees family robot');
 
+----- optional ARM track (level "ARM" is outside the linear chain)
+reset role;
+insert into auth.users(id,email,raw_app_meta_data) values ('dddddddd-dddd-dddd-dddd-dddddddddddd','kidd.x@kids.m-bot.invalid',
+  jsonb_build_object('role','child','guardian_id',:'parent2','username','kidd'));
+select t.ok((select optional from public.content_levels where id = 'ARM'), 'ARM level imported as optional');
+select set_config('t.core', (select string_agg(a.id, ',' order by l.ord, a.ord) from public.content_activities a
+  join public.content_levels l on l.id = a.level_id where a.active and l.ord <= 4), false);
+set role authenticated;
+select t.act('dddddddd-dddd-dddd-dddd-dddddddddddd');
+do $$ declare ids text[] := string_to_array(current_setting('t.core'), ','); i text; r jsonb; lvl int; begin
+  foreach i in array ids loop
+    if i = 'L4-A6' then
+      begin perform public.complete_activity('ARM-A1', gen_random_uuid(), 100); raise exception 'should fail';
+      exception when sqlstate 'P0001' then null; end;
+      perform t.ok(true, 'ARM locked before L4-A6');
+    end if;
+    r := public.complete_activity(i, gen_random_uuid(), 100);
+  end loop;
+  lvl := (r->>'level')::int;
+  perform t.ok(lvl = 5, 'L5 open after L4 (ARM not required)');
+  foreach i in array array['ARM-A1','ARM-A2','ARM-A3','ARM-A4','ARM-A5'] loop r := public.complete_activity(i, gen_random_uuid(), 100); end loop;
+  perform t.ok((select count(*) from public.activity_completions where activity_id like 'ARM-%') = 5
+    and (select count(*) from public.activity_completions where activity_id like 'L5-%') = 0, 'ARM track completable after L4-A6 without L5');
+  perform t.ok((r->>'level')::int = lvl and r->>'level_id' = 'L5' and not (r->>'leveled_up')::boolean, 'ARM never becomes the current level');
+  perform t.ok(r->>'next_activity_id' like 'L5-%', 'next activity stays in the core chain');
+  perform t.ok((select count(*) from public.achievement_unlocks where achievement_id in ('first-grab','sample-return')) = 2, 'arm achievements unlocked');
+  perform t.ok((public.complete_activity('L5-A1', gen_random_uuid(), 100)->>'xp_awarded')::int > 0, 'L5 unlock unaffected');
+end $$;
+reset role;
+delete from auth.users where id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+
 ----- anon
 reset role; set role anon; select t.act(null);
 do $$ begin

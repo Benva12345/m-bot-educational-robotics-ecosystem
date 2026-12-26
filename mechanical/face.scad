@@ -25,6 +25,8 @@ module face(){
     // transducer holes through front wall
     for(x=holes_x) translate([x,y1-front_t-1,zb+us_cz]) rotate([-90,0,0]) cylinder(d=us_tr_d+0.6,h=front_t+2);
     for(p=face_pts) translate([p[0],p[1],zb-1]) cylinder(d=m3_tap,h=12);
+    // arm add-on: servo cable knockout (0.6 mm skin left on the outside; cut it open when the arm is fitted)
+    translate([-12.5,fy-eps,11]) cube([9,front_t-0.6,6]);
     for(sx=[-1,1]) translate([sx*blade_x,fy-9,zb+blade_z]) rotate([-90,0,0]) cylinder(d=m3_tap,h=14);
   }
   // IR module guide ribs are on the chassis plate (see chassis.scad)

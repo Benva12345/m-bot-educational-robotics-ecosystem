@@ -15,6 +15,8 @@
 #include "power.h"
 #include "ble_link.h"
 #include "factory_test.h"
+#include "arm.h"
+#include "arm_logic.h"
 
 namespace {
 using namespace mbot;
@@ -55,6 +57,7 @@ uint8_t flags() {
   if (lockedNow) f |= 4;
   if (g_cfg.safestop && gate.blocked()) f |= 8;
   if (button::pressed()) f |= 16;
+  if (arm::enabled()) f |= 32;
   return f;
 }
 
@@ -77,7 +80,12 @@ void execute(const Command& c, uint32_t now) {
     case CmdType::Beep: piezo::beep((uint16_t)c.a, (uint16_t)c.b); reply("OK B"); break;
     case CmdType::Led:  led::setUser((uint8_t)c.a, (uint8_t)c.b, (uint8_t)c.c); reply("OK L"); break;
     case CmdType::Telemetry: telemetryMs = (uint32_t)c.a; reply("OK T"); break;
-    case CmdType::Config: settings::apply(c); reply("OK C"); break;
+    case CmdType::Config: settings::apply(c); arm::setEnabled(g_cfg.arm); reply("OK C"); break;
+    case CmdType::Arm:
+      code = armCommandError(arm::enabled(), sensors::battery.lowLock(), arm::brownout(), isUsbPowerPresent());
+      if (code) { reply("E %d %s", code, code == ERR_ARM ? "arm" : code == ERR_LOCKED ? "usb" : "battery"); break; }
+      arm::command((int)c.a); reply("OK A");     // moves once both motor commands are <= 30 %
+      break;
     case CmdType::Identify: led::identify(now); { static const piezo::Note n[] = {{1800, 80}, {0, 60}, {1800, 80}, {0, 60}, {2400, 120}}; piezo::play(n, 5); } reply("OK W"); break;
   }
 }
@@ -95,8 +103,8 @@ void handleLine(const char* line, uint32_t now) {
 
 void sendTelemetry() {
   char b[mbot::kMaxLine + 1];
-  snprintf(b, sizeof b, "T %d %d %d %d %d %u", ultra::distanceMm(), sensors::lineL(), sensors::lineR(),
-           sensors::battery.mv(), sensors::battery.percent(), (unsigned)flags());
+  formatTelemetry(b, sizeof b, ultra::distanceMm(), sensors::lineL(), sensors::lineR(),
+                  sensors::battery.mv(), sensors::battery.percent(), flags(), arm::position());
   ble::sendTelemetry(b);
 }
 }  // namespace
@@ -104,24 +112,27 @@ void sendTelemetry() {
 namespace app {
 
 void setup() {
+  pinMode(PIN_SERVO, OUTPUT); digitalWrite(PIN_SERVO, LOW);   // very first: no garbage pulses to the arm servo
   Serial.begin(115200);
   Serial.setTxTimeoutMs(0);                 // never block the control loop on a missing USB host
   bootMs = millis();
 
   motors::begin();                          // outputs low first: motors off
   sensors::begin();
-  power::begin();                           
-  power::bootBatteryGate();                 // flat batteries -> straight back to deep sleep
-  led::begin();
-  piezo::begin();
-  button::begin();
-  ultra::begin();
+  power::begin();
 
   uint8_t mac[6];
   esp_read_mac(mac, ESP_MAC_BT);            // = BLE public address (what Android shows)
   snprintf(hwId, sizeof hwId, "%02X%02X%02X%02X%02X%02X", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
   snprintf(advName, sizeof advName, "M-Bot-%02X%02X", mac[4], mac[5]);
   settings::begin(advName);
+  led::begin(!g_cfg.arm);                   // before the battery gate, which blinks a warning
+  arm::setEnabled(g_cfg.arm);
+
+  power::bootBatteryGate();                 // flat batteries -> straight back to deep sleep
+  piezo::begin();
+  button::begin();
+  ultra::begin();
 
   ble::begin(advName);
   chirp();
@@ -144,7 +155,7 @@ void loop() {
   }
 
   // Connection events
-  if (ble::takeDisconnectEvent()) { motion.stop(); motors::stopNow(); assembler.reset(); }
+  if (ble::takeDisconnectEvent()) { motion.stop(); motors::stopNow(); arm::hold(); assembler.reset(); }
   ble::takeConnectEvent();
 
   // Incoming bytes -> lines -> commands
@@ -167,11 +178,12 @@ void loop() {
   MotionSupervisor::Out o = motion.update(now);
   if (o.deadmanTripped) motors::stopNow();
   if (o.timedDone) { motors::stopNow(); reply("OK G"); }
-  gate.update(ultra::distanceMm(), now);
+  gate.update(ultra::distanceMm(), now, ObstacleGate::engageMm(arm::position()));
   int l = o.l, r = o.r;
   if (g_cfg.safestop) gate.filter(l, r);
   motors::setTarget(l, r);
   motors::update(now);
+  arm::update(now, l, r, lockedNow);             // pauses while |l| or |r| > 30 %, no pulses while locked
 
   // Feedback
   led::Status st{ble::connected(), isUsbPowerPresent(), sensors::battery.lowLock()};

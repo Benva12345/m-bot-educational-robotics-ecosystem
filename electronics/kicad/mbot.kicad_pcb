@@ -1433,12 +1433,12 @@
     (at 127 108)
     (descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
     (tags "resistor")
-    (attr smd exclude_from_pos_files exclude_from_bom)
+    (attr smd)
     (fp_text reference "R28" (at 0 -1.17) (layer "F.SilkS")
         (effects (font (size 0.8 0.8) (thickness 0.12)))
       (tstamp e483a736-0875-4a79-b897-bf2a4647d3a6)
     )
-    (fp_text value "0R DNP" (at 0 1.17) (layer "F.Fab") hide
+    (fp_text value "0R" (at 0 1.17) (layer "F.Fab") hide
         (effects (font (size 1 1) (thickness 0.15)))
       (tstamp ca45c1f7-2b73-4ada-ba69-e78998d58f1b)
     )

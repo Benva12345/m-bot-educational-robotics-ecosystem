@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MockRobot, MockTransport, MockDriver } from '../ble/mockRobot';
 import { RobotLink } from '../ble/robot';
+import { evalDriveCheck, evalProgramGoal } from '../content/criteria';
 import { programInfo, ProgramAborted, runProgram, type WorkspaceJSON } from './interpreter';
 import { robotApi, runOnRobot } from './runner';
 
@@ -37,6 +38,21 @@ describe('interpreter on mock robot', () => {
     const p = runOnRobot(link, ws({ type: 'controls_whileUntil', fields: { MODE: 'WHILE' }, inputs: { BOOL: { block: { type: 'logic_boolean', fields: { BOOL: 'TRUE' } } },
       DO: { block: { type: 'mbot_wait', fields: { MS: 100 } } } } }), 50, ac.signal);
     setTimeout(() => ac.abort(), 100); const s = await p; expect(s.ran).toBe(false); expect(s.error).toBeUndefined();
+    await link.disconnect();
+  });
+  it('grab, drive, drop with the arm: criteria met', async () => {
+    const { link, drv } = await setup(1500, 1); await link.config('arm', 1);
+    const prog = ws({ type: 'mbot_arm_grab', next: { block: { type: 'mbot_move', fields: { DIR: 'FWD', MS: 600 }, next: { block: { type: 'mbot_arm_drop' } } } } });
+    const s = await runOnRobot(link, prog, 50, new AbortController().signal);
+    expect(s.error).toBeUndefined(); expect(s.stats.armGrabbed).toBe(true); expect(s.stats.deliveredMs).toBe(600); expect(drv.robot.armPos).toBeLessThanOrEqual(2);
+    expect(evalProgramGoal({ armGrabbed: true, armDelivered: { driveMsMin: 500 }, usesBlocks: ['mbot_arm_grab'] }, { ...programInfo(prog), runs: [s] }).every((i) => i.ok)).toBe(true);
+    expect(evalDriveCheck({ armDelivered: { driveMsMin: 2000 } }, { stats: s.stats, stopped: true, tel: null, connected: true })[0].ok).toBe(false);
+    await link.disconnect();
+  }, 10000);
+  it('arm block without an enabled arm gives a friendly error (E 5)', async () => {
+    const { link } = await setup();
+    const s = await runOnRobot(link, ws({ type: 'mbot_arm_set', fields: { POS: 50 } }), 50, new AbortController().signal);
+    expect(s.ran).toBe(false); expect(s.error).toMatch(/not enabled/);
     await link.disconnect();
   });
   it('rejects empty workspace and unknown blocks', async () => {

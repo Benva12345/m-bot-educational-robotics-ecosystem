@@ -87,13 +87,14 @@ export function RobotProvider({ children }: { children: ReactNode }) {
 
   // apply the child's robot preferences after connecting
   const status = link.status;
-  const robotPrefs = (my && my.role === 'child' ? my.settings?.robot : null) as { trimL?: number; trimR?: number; safestop?: boolean } | null;
+  const robotPrefs = (my && my.role === 'child' ? my.settings?.robot : null) as { trimL?: number; trimR?: number; safestop?: boolean; arm?: boolean } | null;
   useEffect(() => {
     if (status !== 'connected' || !robotPrefs) return;
     const p = robotPrefs;
     if (typeof p.trimL === 'number') link.config('trimL', p.trimL).catch(() => {});
     if (typeof p.trimR === 'number') link.config('trimR', p.trimR).catch(() => {});
     if (typeof p.safestop === 'boolean') link.config('safestop', p.safestop ? 1 : 0).catch(() => {});
+    if (typeof p.arm === 'boolean') link.config('arm', p.arm ? 1 : 0).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
   const value = useMemo(() => ({ link, driverKind, setDriverKind, driver, mock, bleOk, connect, disconnect }), [link, driverKind, driver, mock, bleOk, connect, disconnect]);

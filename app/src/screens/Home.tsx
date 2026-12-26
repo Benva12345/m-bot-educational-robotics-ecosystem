@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { xpBar, type ChildState } from '../api/levels';
+import { levelUnlocked, xpBar, type ChildState } from '../api/levels';
 import { useApp } from '../state/app';
 
 export const actPath = (type: string, id: string) => (type === 'challenge' ? `/challenge/${id}` : `/lesson/${id}`);
@@ -37,12 +37,12 @@ export function LevelMap() {
     <div className="card">
       <h2>🗺️ Levels</h2>
       {curriculum.levels.map((l) => {
-        const locked = l.order > my.level; const acts = curriculum.activities.filter((a) => a.level === l.id).sort((a, b) => a.order - b.order);
+        const locked = !levelUnlocked(curriculum, my, l.id); const acts = curriculum.activities.filter((a) => a.level === l.id).sort((a, b) => a.order - b.order);
         const n = acts.filter((a) => done.has(a.id)).length;
         return (
           <section key={l.id} className={'level' + (locked ? ' locked' : '')} style={{ borderColor: l.color }}>
-            <h3><span>{l.icon}</span> Level {l.order}: {l.title} <small>{n}/{acts.length}</small></h3>
-            <p>{locked ? `🔒 Needs ${l.xpToUnlock} XP and the previous level's final challenge.` : l.description}</p>
+            <h3><span>{l.icon}</span> {l.optional ? 'Bonus' : `Level ${l.order}`}: {l.title} <small>{n}/{acts.length}</small></h3>
+            <p>{locked ? l.optional ? `🔒 Needs ${l.xpToUnlock} XP.` : `🔒 Needs ${l.xpToUnlock} XP and the previous level's final challenge.` : l.description}</p>
             {!locked && <ol className="acts">{acts.map((a) => {
               const ok = done.has(a.id); const avail = a.requires.every((r) => done.has(r));
               return <li key={a.id}><button className={'act' + (ok ? ' done' : '') + (!avail ? ' off' : '')} disabled={!avail} onClick={() => nav(actPath(a.type, a.id))}>

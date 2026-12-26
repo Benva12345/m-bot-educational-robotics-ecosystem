@@ -1,6 +1,6 @@
 // Types for content/curriculum.json (SPEC §6 + extensions: final flag, type set).
 export type ActivityType = 'lesson' | 'challenge' | 'quiz' | 'program';
-export interface Level { id: string; order: number; title: string; description?: string; xpToUnlock: number; color?: string; icon?: string }
+export interface Level { id: string; order: number; title: string; description?: string; xpToUnlock: number; optional?: boolean /* bonus track outside the level chain */; color?: string; icon?: string }
 export type Check = Record<string, number | boolean | string | string[]>;
 export type Step =
   | { kind: 'text'; md: string }

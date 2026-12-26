@@ -40,3 +40,17 @@ describe('LineBuffer', () => {
     expect(b.push(' P\r\nK 1\n')).toEqual(['OK P', 'K 1']);
   });
 });
+describe('arm protocol', () => {
+  it('parses 6- and 7-field telemetry', () => {
+    const old = parseLine('T 100 1 2 5200 70 0');
+    expect(old.t === 'telemetry' && [old.v.armPos, old.v.arm]).toEqual([-1, false]);
+    const on = parseLine('T 100 1 2 5200 70 32 85');
+    expect(on.t === 'telemetry' && [on.v.armPos, on.v.arm, on.v.battMv]).toEqual([85, true, 5200]);
+    const off = parseLine('T 100 1 2 5200 70 0 -1');
+    expect(off.t === 'telemetry' && off.v.armPos).toBe(-1);
+    expect(parseLine('T 100 1 2 5200 70 32 x').t).toBe('unknown');
+  });
+  it('encodes A and C arm', () => {
+    expect(encode.arm(150)).toBe('A 100'); expect(encode.arm(-3)).toBe('A 0'); expect(encode.config('arm', 1)).toBe('C arm 1');
+  });
+});

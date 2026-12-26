@@ -64,6 +64,7 @@ Costs: batch 5 EUR 68, batch 50 EUR 47, batch 500 EUR 40 (gross). Per-sale extra
 | School class pack, 10 kits (each EUR 99 incl. VAT = EUR 990; ex-VAT EUR 818) | EUR 990 | 818 | 466 | ~43% (incl. teacher guide + 1 spare-parts kit, + EUR 60 shipping) |
 | STEM club pack, 5 kits | EUR 545 (EUR 109 each) | 450 | 233 | ~48% |
 | Spare-parts kit (wheels, tyres, ball, screws, cables) | EUR 12 | 9.92 | ~3 | ~70% |
+| Arm add-on module (MG90S servo, printed arm, adapter cable; see `COSTS.md` ARM_MODULE) | EUR 16.90 | 13.97 | 6.13 (batch 5, incl. labour) | ~56% |
 | Replacement 18650 + fitted | EUR 18 | | ~9 | |
 Reseller (shop) margin 30-35% would cut kit margin to ~25% - sell direct first. Batch-5 pilot units: sell at cost to pilot schools / pre-order EUR 99 to validate.
 

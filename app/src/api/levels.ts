@@ -22,15 +22,20 @@ export function levelComplete(c: Curriculum, levelId: string, done: Set<string>)
 }
 /** highest consecutively-unlocked level: xp >= xpToUnlock AND previous level complete */
 export function computeLevel(c: Curriculum, xp: number, done: Set<string>): { ord: number; id: string } {
-  const lv = [...c.levels].sort((a, b) => a.order - b.order);
+  const lv = c.levels.filter((l) => !l.optional).sort((a, b) => a.order - b.order);
   let cur = { ord: lv[0].order, id: lv[0].id };
   for (let i = 1; i < lv.length; i++) {
     if (xp >= lv[i].xpToUnlock && levelComplete(c, lv[i - 1].id, done)) cur = { ord: lv[i].order, id: lv[i].id }; else break;
   }
   return cur;
 }
+/** optional levels: xpToUnlock only (activity prerequisites are checked separately); core levels: child's level number */
+export function levelUnlocked(c: Curriculum, s: { level: number; xp: number }, levelId: string): boolean {
+  const l = c.levels.find((x) => x.id === levelId);
+  return !!l && (l.optional ? s.xp >= l.xpToUnlock : l.order <= s.level);
+}
 export function nextActivity(c: Curriculum, levelOrd: number, done: Set<string>): string | null {
-  const ord = new Map(c.levels.map((l) => [l.id, l.order]));
+  const ord = new Map(c.levels.filter((l) => !l.optional).map((l) => [l.id, l.order]));
   const cand = c.activities.filter((a) => (ord.get(a.level) ?? 99) <= levelOrd && !done.has(a.id) && a.requires.every((r) => done.has(r)))
     .sort((a, b) => (ord.get(a.level)! - ord.get(b.level)!) || a.order - b.order);
   return cand[0]?.id ?? null;
@@ -58,8 +63,7 @@ export function applyCompletion(c: Curriculum, s: ChildState, activityId: string
   const act: Activity | undefined = c.activities.find((a) => a.id === activityId);
   if (!act) throw new RuleError('unknown activity');
   const done = doneSet(s);
-  const lvOrd = c.levels.find((l) => l.id === act.level)!.order;
-  if (lvOrd > s.level) throw new RuleError('level locked');
+  if (!levelUnlocked(c, s, act.level)) throw new RuleError('level locked');
   const missing = act.requires.find((r) => !done.has(r));
   if (missing) throw new RuleError(`prerequisite not completed: ${missing}`);
   const sc = Math.max(0, Math.min(100, Math.round(score)));
@@ -86,7 +90,7 @@ export const newChildState = (c: Curriculum, id: string, username: string, avata
 };
 /** xp needed/progress inside the current level, for the XP bar */
 export function xpBar(c: Curriculum, s: ChildState): { cur: number; next: number | null; pct: number } {
-  const lv = [...c.levels].sort((a, b) => a.order - b.order);
+  const lv = c.levels.filter((l) => !l.optional).sort((a, b) => a.order - b.order);
   const nxt = lv.find((l) => l.order > s.level);
   const base = lv.find((l) => l.order === s.level)?.xpToUnlock ?? 0;
   if (!nxt) return { cur: s.xp, next: null, pct: 100 };

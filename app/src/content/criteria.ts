@@ -7,6 +7,12 @@ export interface DriveCtx { stats: RunStats; stopped: boolean; tel: Telemetry | 
 
 const validDist = (t: Telemetry | null) => (t && t.distMm > 0 ? t.distMm : null);
 const sec = (ms: number) => `${Math.round(ms / 100) / 10}s`;
+/** armDelivered is `{driveMsMin: N}` (a bare number is accepted too) */
+const driveMin = (v: unknown) => Number(typeof v === 'object' && v ? (v as { driveMsMin?: number }).driveMsMin : v) || 0;
+const armLabel = (key: string, v: unknown) => key === 'armGrabbed' ? 'Grab something with the arm (lift to the top)' : `Grab, drive ${sec(driveMin(v))}, then drop`;
+const armItem = (key: string, v: unknown, s: RunStats): CheckItem => ({ key, label: armLabel(key, v),
+  ok: key === 'armGrabbed' ? s.armGrabbed : s.deliveredMs !== null && s.deliveredMs >= driveMin(v),
+  detail: key === 'armDelivered' && s.deliveredMs !== null ? `carried ${sec(s.deliveredMs)}` : undefined });
 
 export function evalDriveCheck(check: Record<string, any> | undefined, c: DriveCtx): CheckItem[] {
   const out: CheckItem[] = []; const s = c.stats; const d = validDist(c.tel);
@@ -26,6 +32,7 @@ export function evalDriveCheck(check: Record<string, any> | undefined, c: DriveC
       case 'distanceAboveMm': add(k, `Distance above ${v} mm`, d !== null && d > v, d ? `now ${d} mm` : 'no echo'); break;
       case 'stopped': if (v) add(k, 'Robot is stopped', c.stopped); break;
       case 'stopsBeforeMm': add(k, `Stopped closer than ${v} mm`, c.stopped && d !== null && d < v); break;
+      case 'armGrabbed': case 'armDelivered': if (v !== false) out.push(armItem(k, v, s)); break;
       default: add(k, `${k}: ${JSON.stringify(v)} (not checked automatically)`, true);
     }
   }
@@ -69,9 +76,11 @@ export function evalProgramGoal(goal: unknown, info: ProgramInfo): CheckItem[] {
   if (!last || !last.ran) {
     for (const k of ['minTurns', 'ledColours', 'beepPitches', 'stopsBeforeMm', 'runSeconds', 'minDistanceMm', 'followLineMs', 'startsOnButton'])
       if (g[k] !== undefined) add(k, k === 'startsOnButton' ? 'Start the program with the button' : `${k}: ${g[k]}`, false);
+    for (const k of ['armGrabbed', 'armDelivered']) if (g[k]) add(k, armLabel(k, g[k]), false);
     return out;
   }
   const s = last.stats;
+  for (const k of ['armGrabbed', 'armDelivered']) if (g[k]) out.push(armItem(k, g[k], s));
   if (g.minTurns) add('minTurns', `Turn at least ${g.minTurns} times`, s.turns >= g.minTurns, `${s.turns}`);
   if (g.ledColours) add('ledColours', `Show ${g.ledColours} colours`, s.colours.size >= g.ledColours, `${s.colours.size}`);
   if (g.beepPitches) add('beepPitches', `Beep with ${g.beepPitches} different pitches`, s.pitches.size >= g.beepPitches, `${s.pitches.size}`);

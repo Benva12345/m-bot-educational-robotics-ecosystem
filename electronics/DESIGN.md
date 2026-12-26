@@ -1,4 +1,4 @@
-# M-Bot main board rev B1: electronics design
+# M-Bot main board rev B2: electronics design
 
 > Rev B (decision E8, 2026-12-23): cost reduction. The 18650 + BQ24075 charger is replaced by a **4×AA pack (NiMH or alkaline) with no on-board charging**. The WS2812B + level shifter become two plain LEDs. The USBLC6 is removed, the LDO is replaced and SW2 is now an SMD part. Board outline, holes, antenna-at-rear placement (rev A1), connector centres and the GPIO map (except GPIO8/GPIO20) are unchanged. The change list is in INTERFACE.md. The rev A/A1 charger design is in git history.
 
@@ -41,7 +41,7 @@ Single source: `kicad/design.py` (parts, nets, LCSC numbers, placement). Everyth
 | Status LEDs | D2 red NCD0805R1 + R6 470 Ω (GPIO20), D3 green KT-0805G + R17 100 Ω (GPIO8), R16 10 k | Red ≈ 2.8 mA. Green 2–7 mA depending on Vf (2.6–3.1 V). With GPIO8 high (or floating at boot through R16) the green LED has 0 V across it. |
 | Piezo | BZ1 TDK PS1240P02BT, R15 100 Ω, R14 10 k pull-up (GPIO2 strap) | unchanged |
 | Sensors | J5/J6 (XH-3: 3V3, GND, AO) with 10 k/33 k dividers + 10 nF, J7 (XH-4: 3V3, TRIG, ECHO, GND) | unchanged |
-| Expansion | J8 (XH-4: 3V3, GND, EXP_IO, VSYS), R28 0 Ω DNP | EXP_IO not connected by default; R28 would join it to GPIO20 (red LED). |
+| Expansion | J8 (XH-4: 3V3, GND, EXP_IO, VSYS), R28 0 Ω (fitted, rev B2) | EXP_IO = GPIO20 (shared with the red LED): servo-arm signal. Adapter cable and limits: INTERFACE.md, AUDIT §8. |
 | Test pads | TP1 VSYS, TP2 3V3, TP3 GND, TP4 VBAT, TP5 BOOT/GPIO9, TP6 VBUS, TP7 U0TXD/GPIO21 | unchanged positions |
 
 The KiCad schematic (`kicad/mbot.kicad_sch`, PDF `kicad/mbot_schematic.pdf`) is generated: symbols on a grid, connected by net labels on the pin ends. It is electrically complete (the netlist exported from it is checked against design.py), but it is not a presentation-quality drawing.

@@ -96,6 +96,7 @@ export class RobotLink {
   go(l: number, r: number, ms: number) { return this.request(encode.go(l, r, ms), 'G', ms + 2500); }
   led(r: number, g: number, b: number) { this.send(encode.led(r, g, b)); }
   beep(hz: number, ms: number) { this.send(encode.beep(hz, ms)); }
+  arm(pos: number) { return this.request(encode.arm(pos), 'A', 2000); }
   identify() { return this.request(encode.identify(), 'W', 3000); }
   config(key: Parameters<typeof encode.config>[0], v: string | number) { return this.request(encode.config(key, v), 'C', 2000); }
   /** abort in-flight requests (used by STOP) */

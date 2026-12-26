@@ -40,10 +40,10 @@ class Robot:
                 continue
             if text.startswith("T "):
                 p = text.split()
-                if len(p) == 7:
+                if len(p) == 8:
                     try:
                         self.telemetry = dict(dist=int(p[1]), lineL=int(p[2]), lineR=int(p[3]),
-                                              mv=int(p[4]), pct=int(p[5]), flags=int(p[6]), t=time.time())
+                                              mv=int(p[4]), pct=int(p[5]), flags=int(p[6]), arm=int(p[7]), t=time.time())
                     except ValueError:
                         pass
             self.lines.put_nowait(text)
@@ -130,7 +130,7 @@ async def qc(r: Robot):
     check("telemetry arrives", tel is not None and time.time() - tel["t"] < 0.5)
     if tel:
         check("battery 3.0-4.4 V", 3000 <= tel["mv"] <= 4400, f"{tel['mv']} mV {tel['pct']} %")
-        check("flags sane", tel["flags"] < 32, f"flags={tel['flags']}")
+        check("flags sane", tel["flags"] < 64, f"flags={tel['flags']}")
         locked = bool(tel["flags"] & 4)
     else:
         locked = True

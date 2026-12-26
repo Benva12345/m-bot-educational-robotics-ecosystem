@@ -130,3 +130,34 @@ P("\n8. VBAT_SENSE: Vadc = VSYS x 39/139")
 for vb in (3.6, 4.0, 4.8, 5.8, 6.6):
     P(f"   VSYS {vb:3.1f} V -> {vb*39/139:4.2f} V at GPIO0 (12 dB attenuation range ~2.5 V)")
 P("   source impedance 28 kOhm, 100 nF -> tau 2.8 ms; reads 0 V when SW1 is OFF (USB-only operation)")
+
+# ------------------------------------------------------------------ 9. rev B2: servo arm on J8 (MG90S default)
+P("\n9. Rev B2 servo arm on J8 (pin 3 = GPIO20 via R28 0R, pin 4 = VSYS). Worst case MG90S stall 1.2 A (unverified)")
+I_SERVO = {"moving (typ)": 0.25, "start/stall MG90S": 1.2}
+R_PATH = 0.12 + 0.15     # Q1+Q2 Rds(on) at Vgs <= -4 V (2 x ~60 mOhm) + VBAT/VSYS copper (~116 mm @0.69 mm + ~60 mm @0.7 mm, 1 oz)
+I_LOGIC = 0.15
+VF_SI = {0.05: 0.75, 0.25: 0.82, 1.2: 0.95}       # 1N5401-class 3 A silicon diode (ESTIMATE, typical curve)
+VF_SS = {0.05: 0.22, 0.25: 0.32, 1.2: 0.50}       # SS24 / 1N5820-class 2-3 A Schottky (ESTIMATE)
+packs = {"NiMH full (5.6 V loaded OCV)": (5.6, 0.12), "NiMH nominal (4.8 V)": (4.8, 0.12),
+         "NiMH low (4.4 V)": (4.4, 0.16), "alkaline fresh (6.4 V)": (6.4, 0.8), "alkaline part-used (5.0 V)": (5.0, 1.8)}
+scen = {"servo stall only (motors stopped)": I_LOGIC + 1.2,
+        "driving 2x0.25 A + servo moving": I_LOGIC + 0.5 + 0.25,
+        "both motors at 1.0 A limit + servo stall": I_LOGIC + 2.0 + 1.2}
+for pk, (ocv, ri) in packs.items():
+    P(f"   {pk}")
+    for sn, i in scen.items():
+        vsys = max(ocv - i * (ri + R_PATH), 0.0)
+        vin = vsys - 0.32
+        v3 = min(3.3, vin - 0.18)
+        flag = "OK" if v3 >= 3.25 else ("marginal (>= 3.0 V)" if v3 >= 3.0 else "BROWN-OUT")
+        P(f"      {sn:42s} {i:4.2f} A  VSYS {vsys:4.2f} V  VIN_LDO {vin:4.2f} V  3V3 {max(v3,0):4.2f} V  {flag}")
+P("   servo supply through the inline diode (adapter cable), servo idle 10 mA / stall 1.2 A:")
+for name, vf in (("1N5401 silicon 3 A", VF_SI), ("SS24 Schottky 2 A", VF_SS)):
+    hi = 6.6 - vf[0.05]
+    lo = 4.8 - (0.15 + 1.2) * (0.12 + R_PATH) - vf[1.2]
+    P(f"      {name:20s}: max at servo {hi:4.2f} V (fresh alkaline 6.6 V, idle); NiMH 4.8 V at stall {lo:4.2f} V; "
+      f"dissipation at 1.2 A {vf[1.2]*1.2:4.2f} W")
+P("   1N5819 (1 A) at a 1.2 A continuous gripper stall: 0.65 V x 1.2 A = 0.78 W, above its 1 A rating -> use a >= 2 A part")
+P("   J8 pin 4 copper: VSYS 0.5 mm min, 1 oz: 1.2 A -> ~+8 C (IPC-2221); JST-XH contact 3 A; 24 AWG cable -> OK")
+P("   bulk capacitor at the servo: servo driver pulses 1.2 A x ~0.5 ms: dV = 1.2 x 0.5e-3 / C -> 470 uF 1.3 V, "
+  "1000 uF 0.6 V -> 1000 uF 10 V low-ESR")

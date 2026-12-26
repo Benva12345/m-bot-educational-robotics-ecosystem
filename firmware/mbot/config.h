@@ -2,7 +2,7 @@
 #pragma once
 #include <stdint.h>
 
-#define MBOT_FW_VERSION "0.2.0"
+#define MBOT_FW_VERSION "0.3.0"
 #define MBOT_HW_REV     "B"      // PCB rev B: 4xAA, no charger, two discrete LEDs
 
 #if !defined(ARDUINO_USB_CDC_ON_BOOT) || !ARDUINO_USB_CDC_ON_BOOT
@@ -21,6 +21,7 @@ constexpr int PIN_PIEZO = 2;    // strapping, external pull-up
 constexpr int PIN_LED_G = 8;    // GREEN LED, ACTIVE LOW (strapping pin, external pull-up keeps it off at boot)
 constexpr int PIN_BUTTON = 9;   // strapping (low at reset = ROM download mode), active low
 constexpr int PIN_LED_R = 20;   // RED LED, ACTIVE HIGH (U0RXD, unused as UART)
+constexpr int PIN_SERVO = PIN_LED_R;  // arm servo signal shares the pin when `C arm 1` (rev B2: R28 -> J8 pin 3)
 
 // ---- Motors -------------------------------------------------------------------
 constexpr uint32_t kPwmHz = 20000;       // above hearing range
@@ -36,8 +37,10 @@ constexpr int kRampDownPerMs = 10;       // 100 % -> 0 in 100 ms
 
 // ---- LEDC channel allocation (C3 has 6 channels, 4 timers) ------------------
 // Only ONE PWM pin per motor is driven at a time (the other input is static), so a motor needs one LEDC channel;
-// the PWM function is moved between IN1/IN2 on direction change (always passes through zero). 5 of 6 channels used.
-constexpr uint8_t CH_MOTL = 0, CH_MOTR = 1, CH_PIEZO = 2, CH_LED_G = 3, CH_LED_R = 4;
+// the PWM function is moved between IN1/IN2 on direction change (always passes through zero). all 6 channels used with the arm.
+constexpr uint8_t CH_MOTL = 0, CH_MOTR = 1, CH_PIEZO = 2, CH_LED_G = 3, CH_LED_R = 4, CH_SERVO = 5;
+// 4 timers: motors, piezo, LEDs, servo (distinct frequency/resolution, assigned by the core).
+constexpr uint32_t kServoHz = 50; constexpr uint8_t kServoBits = 14;
 constexpr uint32_t kLedPwmHz = 1000; constexpr uint8_t kLedPwmBits = 8;
 
 // ---- Misc ---------------------------------------------------------------------

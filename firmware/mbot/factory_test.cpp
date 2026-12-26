@@ -13,6 +13,7 @@
 #include "power.h"
 #include "settings.h"
 #include "motion_logic.h"
+#include "arm.h"
 #include <Preferences.h>
 
 namespace {
@@ -24,6 +25,7 @@ void tick() {                       // keep everything alive during waits
   button::update(now);
   piezo::update(now);
   motors::update(now);
+  arm::update(now, 0, 0, isUsbPowerPresent());
   vTaskDelay(1);
 }
 void wait(uint32_t ms) { uint32_t t = millis(); while (millis() - t < ms) tick(); }
@@ -97,6 +99,18 @@ void run() {
     motorStep(0, 50, 700); motorStep(0, -50, 700);     // right fwd/back
     motorStep(50, 50, 700); motorStep(-50, -50, 700);  // both
     ft("MOTORS", "RAN(operator verifies direction)");
+  }
+
+  // 3b. Servo arm (only if enabled): 0 -> 100 -> 0, operator checks lift and claw
+  if (arm::enabled()) {
+    if (usb || mv < 4400) ft("ARM", "SKIPPED(usb-or-lowbatt)");
+    else {
+      const uint32_t travel = 100000UL / g_cfg.armspd + 500;
+      arm::command(0); wait(travel);
+      arm::command(100); wait(travel);
+      arm::command(0); wait(travel);
+      ft("ARM", arm::brownout() ? "FAIL(vbat dip)" : "RAN(operator verifies lift and claw)");
+    }
   }
 
   // 4. Ultrasonic

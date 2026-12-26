@@ -4,6 +4,7 @@
 #include "../mbot/protocol.h"
 #include "../mbot/battery_logic.h"
 #include "../mbot/motion_logic.h"
+#include "../mbot/arm_logic.h"
 using namespace mbot;
 
 static int fails = 0, checks = 0;
@@ -224,8 +225,96 @@ static void test_gate() {
   g.update(79, 40); g.update(0, 50); CHECK(g.blocked());             // no echo (blind zone): stays blocked
   g.update(0, 300); CHECK(g.blocked());
   g.update(0, 560); CHECK(!g.blocked());                             // released after 500 ms of nothing
+  // arm down: 4 cm instead of 8
+  CHECK(ObstacleGate::engageMm(-1) == 80 && ObstacleGate::engageMm(0) == 40);
+  CHECK(ObstacleGate::engageMm(5) == 40 && ObstacleGate::engageMm(6) == 80);
+  ObstacleGate q;
+  q.update(50, 0, 40); CHECK(!q.blocked());
+  q.update(39, 10, 40); CHECK(q.blocked());
+  q.update(59, 20, 40); CHECK(q.blocked());
+  q.update(60, 30, 40); CHECK(!q.blocked());
   CHECK(median3(5, 1, 3) == 3); CHECK(median3(0, 0, 300) == 0); CHECK(median3(300, 0, 310) == 300);
   CHECK(median3(1, 2, 3) == 2); CHECK(median3(3, 2, 1) == 2); CHECK(median3(2, 2, 9) == 2);
+}
+
+static void test_arm() {
+  Command c;
+  // parsing and limits
+  CHECK(P("A 0", c) == Parse::Ok && c.type == CmdType::Arm && c.a == 0);
+  CHECK(P("A 100", c) == Parse::Ok && c.a == 100);
+  CHECK(P("A 101", c) == Parse::BadArgs);
+  CHECK(P("A -1", c) == Parse::BadArgs);
+  CHECK(P("A", c) == Parse::BadArgs);
+  CHECK(P("A 5 5", c) == Parse::BadArgs);
+  CHECK(P("A x", c) == Parse::BadArgs);
+  CHECK(P("C arm 1", c) == Parse::Ok && c.key == CfgKey::Arm && c.a == 1);
+  CHECK(P("C arm 2", c) == Parse::BadArgs);
+  CHECK(P("C armmin 500", c) == Parse::Ok && c.key == CfgKey::ArmMin);
+  CHECK(P("C armmax 2500", c) == Parse::Ok && c.key == CfgKey::ArmMax);
+  CHECK(P("C armmin 499", c) == Parse::BadArgs);
+  CHECK(P("C armmax 2501", c) == Parse::BadArgs);
+  CHECK(P("C armspd 10", c) == Parse::Ok && c.key == CfgKey::ArmSpd);
+  CHECK(P("C armspd 300", c) == Parse::Ok);
+  CHECK(P("C armspd 9", c) == Parse::BadArgs);
+  CHECK(P("C armspd 301", c) == Parse::BadArgs);
+  // defaults
+  CHECK(kArmMinUsDefault == 1290 && kArmMaxUsDefault == 1710 && kArmSpdDefault == 100);
+  // errors
+  CHECK(armCommandError(false, false, false, false) == 5);
+  CHECK(armCommandError(false, true, true, true) == 5);
+  CHECK(armCommandError(true, true, false, false) == 4);
+  CHECK(armCommandError(true, false, true, false) == 4);
+  CHECK(armCommandError(true, false, false, true) == 3);
+  CHECK(armCommandError(true, false, false, false) == 0);
+  // telemetry format
+  char b[101];
+  formatTelemetry(b, sizeof b, 123, 10, 4095, 5000, 70, 32, 45);
+  CHECK(!strcmp(b, "T 123 10 4095 5000 70 32 45"));
+  formatTelemetry(b, sizeof b, 0, 0, 0, 4800, 40, 0, -1);
+  CHECK(!strcmp(b, "T 0 0 0 4800 40 0 -1"));
+  // servo duty, 14 bit at 50 Hz
+  CHECK(servoDuty(1000, 14) == 819 && servoDuty(1500, 14) == 1229 && servoDuty(2000, 14) == 1638);
+  // slew at 100 %/s
+  ArmSlew a; ArmSlew::In in; uint32_t t = 0;
+  auto run = [&](uint32_t ms) { for (uint32_t e = t + ms; t < e; ) { t += 1; a.update(t, in); } };
+  run(100);
+  CHECK(!a.pulsesOn() && a.position() == 0);          // no pulses before the first command
+  a.command(100); run(1);
+  CHECK(a.pulsesOn() && a.position() == 0 && a.pulseUs(1290, 1710) == 1290);   // starts at park
+  run(500); CHECK(a.position() == 50 && a.pulseUs(1290, 1710) == 1500);
+  run(600); CHECK(a.position() == 100 && a.pulseUs(1290, 1710) == 1710);
+  run(5000); CHECK(a.pulsesOn());                     // keeps holding the load
+  CHECK(a.pulseUs(1710, 1290) == 1290);               // swapped limits reverse the direction
+  // motors above 30 % on either side pause the move; exactly 30 % does not
+  a.command(0); in.motorL = 30; in.motorR = -30; run(300); CHECK(a.position() == 70);
+  in.motorL = 31; in.motorR = 0; run(1000); CHECK(a.position() == 70 && a.pulsesOn());
+  in.motorL = 0; in.motorR = -100; a.command(20); run(500); CHECK(a.position() == 70);  // new target waits
+  in.motorR = 0; run(600); CHECK(a.position() == 20);
+  // 120 deg/s limit: 300 %/s on the 40 deg range, less on a wider one
+  in.spdPctS = 300; a.command(50); run(101); CHECK(a.position() == 50);
+  in.rangeUs = 1000; a.command(100); run(101); CHECK(a.position() >= 62 && a.position() <= 63);   // 126 %/s
+  in.rangeUs = -420; run(200); CHECK(a.position() == 100);
+  // reach 0, pulses stop 1 s later; a new A 0 drives to the end stop again
+  in.spdPctS = 100; in.rangeUs = 420; a.command(0); run(1001); CHECK(a.position() == 0 && a.pulsesOn());
+  run(990); CHECK(a.pulsesOn());
+  run(20); CHECK(!a.pulsesOn());
+  a.command(0); run(1); CHECK(a.pulsesOn());
+  run(1001); CHECK(!a.pulsesOn());
+  // no pulses may start while the motors are busy
+  in.motorL = 80; a.command(40); run(500); CHECK(!a.pulsesOn() && a.position() == 0);
+  in.motorL = 0; run(401); CHECK(a.pulsesOn() && a.position() == 40);
+  // locked: no pulses, move cancelled, position held on unlock
+  a.command(100); run(101); in.locked = true; run(1); CHECK(!a.pulsesOn());
+  run(1000); in.locked = false; run(1000); CHECK(a.pulsesOn() && a.position() == 50);
+  // hold (disconnect) freezes the position
+  a.command(100); run(101); a.hold(); run(2000); CHECK(a.position() == 60 && a.pulsesOn());
+  // VBAT dip only matters during a move
+  in.vbatMv = 4200; run(100); CHECK(!a.brownout() && a.pulsesOn());
+  in.vbatMv = 0; a.command(70); run(101); CHECK(!a.brownout() && a.position() == 70);   // switch off: ignored
+  in.vbatMv = 4299; a.command(100); run(10); CHECK(a.brownout() && !a.pulsesOn() && a.position() == 70);
+  in.vbatMv = 5000; run(1000); CHECK(a.brownout() && !a.pulsesOn());                   // latched
+  a.reset(); CHECK(!a.brownout() && a.position() == 0 && !a.pulsesOn());
+  in.vbatMv = 4300; a.command(500); run(2000); CHECK(!a.brownout() && a.position() == 100);  // clamped, 4300 ok
 }
 
 static void test_ring() {
@@ -238,7 +327,7 @@ static void test_ring() {
 }
 
 int main() {
-  test_parser(); test_assembler(); test_battery(); test_motion(); test_scale_ramp(); test_vbat_limit(); test_gate(); test_ring();
+  test_parser(); test_assembler(); test_battery(); test_motion(); test_scale_ramp(); test_vbat_limit(); test_gate(); test_arm(); test_ring();
   printf("%d checks, %d failed\n", checks, fails);
   return fails ? 1 : 0;
 }

@@ -10,7 +10,7 @@ const play = (ids: string[]) => {
   return { s, last };
 };
 describe('levels', () => {
-  it('content loads: 5 levels', () => { expect(cur.levels).toHaveLength(5); });
+  it('content loads: 5 levels', () => { expect(cur.levels.filter((l) => !l.optional)).toHaveLength(5); });
   it('enforces prerequisites and locked levels', () => {
     const s = newChildState(cur, 'c', 'kid');
     expect(() => applyCompletion(cur, s, 'L1-A2')).toThrow(RuleError);
@@ -26,6 +26,14 @@ describe('levels', () => {
   });
   it('xp threshold alone does not unlock the next level', () => {
     const done = new Set(['L1-A1']); expect(computeLevel(cur, 9999, done).ord).toBe(1);
+  });
+  it('optional ARM track: opens after L4-A6, does not change the level or block L5', () => {
+    const core = [...cur.activities].filter((a) => /^L[1-4]-/.test(a.level + '-')).sort((a, b) => a.level.localeCompare(b.level) || a.order - b.order).map((a) => a.id);
+    expect(() => applyCompletion(cur, play(core.slice(0, -1)).s, 'ARM-A1')).toThrow(RuleError);
+    let { s } = play(core); const level = s.level;
+    for (const id of ['ARM-A1', 'ARM-A2', 'ARM-A3', 'ARM-A4', 'ARM-A5']) s = applyCompletion(cur, s, id).state;
+    expect(s.level).toBe(level); expect(s.current_activity_id).toMatch(/^L5-/);
+    expect(applyCompletion(cur, s, 'L5-A1').state.level).toBe(5);
   });
   it('count achievements', () => {
     const { s } = play(['L1-A1', 'L1-A2', 'L1-A3', 'L1-A4', 'L1-A5']);

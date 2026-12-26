@@ -45,6 +45,7 @@ In `ios/App/App/Info.plist` add `NSBluetoothAlwaysUsageDescription` ("M-Bot uses
 `dist/` is a static site. Netlify, Cloudflare Pages or GitHub Pages: build command `npm run build`, publish `dist`. `public/_redirects` gives SPA fallback on Netlify/Cloudflare; on GitHub Pages copy `index.html` to `404.html`. Must be served over **HTTPS** (Web Bluetooth + service worker). Set `VITE_SUPABASE_*` as build env vars and add the site URL to Supabase *Auth → URL configuration*. Web Bluetooth works in Chrome/Edge/Opera on Android, Windows, macOS, ChromeOS; **not** in iOS Safari/Firefox (use the iOS app).
 
 ## Behaviour notes
+- Rev B hardware: red + green LEDs (blue ignored), 4xAA battery (`batt_mV` 3600-6600). Add-on servo arm: enable in *Me* (`C arm 1`), then Drive shows Grab/Drop + slider (`A <pos>`); telemetry field 7 = arm position.
 - Driving: `M` is sent every 100 ms only while a control is held; releasing, tab hide, blur or disconnect sends `S`; the robot's 600 ms deadman is the backstop.
 - Programs: interpreter runs in the app (`G` for timed moves, `M` for "until" loops, `S/L/B`), highlights the running block, STOP aborts and sends `S`.
 - Offline: completions go to a persisted queue with `client_event_id`; they sync on reconnect (idempotent RPC). Server stays authoritative.

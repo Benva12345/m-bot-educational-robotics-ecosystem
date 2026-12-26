@@ -45,6 +45,16 @@
    "xpToUnlock": 670,
    "color": "#E91E63",
    "icon": "🤖"
+  },
+  {
+   "id": "ARM",
+   "order": 6,
+   "title": "Mars Arm (add-on)",
+   "description": "Optional track for the servo arm module: collect Mars rock samples with your rover.",
+   "xpToUnlock": 440,
+   "color": "#B7472A",
+   "icon": "🦾",
+   "optional": true
   }
  ],
  "activities": [
@@ -1310,6 +1320,280 @@
     }
    },
    "final": true
+  },
+  {
+   "id": "ARM-A1",
+   "level": "ARM",
+   "order": 1,
+   "type": "quiz",
+   "title": "One motor, two motions",
+   "summary": "How a cam and a spring let one servo grab and lift.",
+   "xp": 20,
+   "requires": [
+    "L4-A6"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# The rover's arm\nThe arm has only **one servo**, a motor that turns to an exact position, from **0** (arm down, claw open) to **100** (arm up, claw closed).\n\nHow can one motor do two jobs? A **cam** is an oddly shaped wheel that pushes parts as it turns. First it lets the claw **close**, then it **lifts** the arm. A **spring** pulls things back when the cam turns the other way.\n\n> Safety: **keep fingers out of the claw**, and only attach or remove the arm with the robot **switched off**."
+    },
+    {
+     "kind": "text",
+     "md": "**Hands-on:** with the robot switched off, attach the arm. Look for the cam, the spring and the servo."
+    },
+    {
+     "kind": "quiz",
+     "question": "What does a cam do?",
+     "options": [
+      "Pushes parts in a set order as it turns",
+      "Stores electricity",
+      "Measures distance"
+     ],
+     "answer": 0
+    },
+    {
+     "kind": "quiz",
+     "question": "What does the spring do?",
+     "options": [
+      "Pulls a part back",
+      "Spins the wheels"
+     ],
+     "answer": 0
+    },
+    {
+     "kind": "quiz",
+     "question": "When may you attach the arm?",
+     "options": [
+      "While it is driving",
+      "Only when the robot is switched off"
+     ],
+     "answer": 1
+    }
+   ],
+   "completion": {
+    "kind": "quiz",
+    "minCorrect": 3
+   }
+  },
+  {
+   "id": "ARM-A2",
+   "level": "ARM",
+   "order": 2,
+   "type": "challenge",
+   "title": "Grab and drop",
+   "summary": "Work the claw by hand from the app.",
+   "xp": 30,
+   "requires": [
+    "ARM-A1"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Put a 40 mm ping-pong ball or a printed **Mars rock** right in the open claw. Move the arm slider to **100** to grab and lift, then back to **0** to set it down.\n\n> Safety: **keep fingers out of the claw**, and only attach or remove the arm with the robot **switched off**."
+    },
+    {
+     "kind": "drive",
+     "goal": "Grab a ping-pong ball or Mars rock, lift it, then drop it.",
+     "check": {
+      "armGrabbed": true
+     }
+    }
+   ],
+   "completion": {
+    "kind": "drive",
+    "check": {
+     "armGrabbed": true
+    }
+   }
+  },
+  {
+   "id": "ARM-A3",
+   "level": "ARM",
+   "order": 3,
+   "type": "program",
+   "title": "Grab, drive, drop",
+   "summary": "Your first delivery program.",
+   "xp": 40,
+   "requires": [
+    "ARM-A2"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Order matters! Write: **grab**, **drive**, **drop**. What happens if you drive before grabbing?\n\n> Safety: **keep fingers out of the claw**, and only attach or remove the arm with the robot **switched off**."
+    },
+    {
+     "kind": "program",
+     "toolbox": [
+      "mbot_move",
+      "mbot_motors",
+      "mbot_stop",
+      "mbot_wait",
+      "mbot_led",
+      "mbot_beep",
+      "mbot_arm_set",
+      "mbot_arm_grab",
+      "mbot_arm_drop"
+     ],
+     "goal": {
+      "text": "Grab the sample, drive for at least 2 seconds with the arm up, then drop it.",
+      "usesBlocks": [
+       "mbot_arm_grab",
+       "mbot_move",
+       "mbot_arm_drop"
+      ],
+      "armDelivered": {
+       "driveMsMin": 2000
+      },
+      "ranWithoutError": true
+     }
+    }
+   ],
+   "completion": {
+    "kind": "program",
+    "goal": {
+     "usesBlocks": [
+      "mbot_arm_grab",
+      "mbot_move",
+      "mbot_arm_drop"
+     ],
+     "armDelivered": {
+      "driveMsMin": 2000
+     },
+     "ranWithoutError": true
+    }
+   }
+  },
+  {
+   "id": "ARM-A4",
+   "level": "ARM",
+   "order": 4,
+   "type": "challenge",
+   "title": "Look, stop, grab",
+   "summary": "Use the rover's eyes to find the rock.",
+   "xp": 60,
+   "requires": [
+    "ARM-A3"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "Drive forward **until** the eyes see the rock close enough, stop, then grab. Change the stopping distance until the claw reaches. A small rock can be hard to see: stand a card just behind it.\n\n> Safety: **keep fingers out of the claw**, and only attach or remove the arm with the robot **switched off**."
+    },
+    {
+     "kind": "program",
+     "toolbox": [
+      "mbot_move",
+      "mbot_motors",
+      "mbot_stop",
+      "mbot_wait",
+      "mbot_led",
+      "mbot_beep",
+      "mbot_arm_set",
+      "mbot_arm_grab",
+      "mbot_arm_drop",
+      "mbot_arm_position",
+      "mbot_distance",
+      "controls_repeat_ext",
+      "math_number",
+      "controls_whileUntil",
+      "controls_if",
+      "logic_compare",
+      "logic_boolean"
+     ],
+     "goal": {
+      "text": "Stop in front of the rock using the distance sensor, then grab it.",
+      "usesBlocks": [
+       "mbot_distance",
+       "controls_whileUntil",
+       "mbot_arm_grab"
+      ],
+      "stopsBeforeMm": 100,
+      "armGrabbed": true,
+      "ranWithoutError": true
+     }
+    }
+   ],
+   "completion": {
+    "kind": "program",
+    "goal": {
+     "usesBlocks": [
+      "mbot_distance",
+      "controls_whileUntil",
+      "mbot_arm_grab"
+     ],
+     "stopsBeforeMm": 100,
+     "armGrabbed": true,
+     "ranWithoutError": true
+    }
+   }
+  },
+  {
+   "id": "ARM-A5",
+   "level": "ARM",
+   "order": 5,
+   "type": "challenge",
+   "title": "Challenge: Sample collector",
+   "summary": "Fetch a Mars rock and bring it home.",
+   "xp": 80,
+   "requires": [
+    "ARM-A4"
+   ],
+   "steps": [
+    {
+     "kind": "text",
+     "md": "# Mission: Sample Return\nMark a **home base** with tape. Put a Mars rock **50 cm** away. Your rover must drive out, grab it, come home and drop it inside the base. Scientists on Earth are waiting!\n\n> Safety: **keep fingers out of the claw**, and only attach or remove the arm with the robot **switched off**."
+    },
+    {
+     "kind": "program",
+     "toolbox": [
+      "mbot_move",
+      "mbot_motors",
+      "mbot_stop",
+      "mbot_wait",
+      "mbot_led",
+      "mbot_beep",
+      "mbot_arm_set",
+      "mbot_arm_grab",
+      "mbot_arm_drop",
+      "mbot_arm_position",
+      "mbot_distance",
+      "controls_repeat_ext",
+      "math_number",
+      "controls_whileUntil",
+      "controls_if",
+      "logic_compare",
+      "logic_boolean"
+     ],
+     "goal": {
+      "text": "Fetch the rock from 50 cm away and bring it back to the start.",
+      "usesBlocks": [
+       "mbot_arm_grab",
+       "mbot_move",
+       "mbot_arm_drop"
+      ],
+      "armDelivered": {
+       "driveMsMin": 1500
+      },
+      "ranWithoutError": true
+     }
+    }
+   ],
+   "completion": {
+    "kind": "program",
+    "goal": {
+     "usesBlocks": [
+      "mbot_arm_grab",
+      "mbot_move",
+      "mbot_arm_drop"
+     ],
+     "armDelivered": {
+      "driveMsMin": 1500
+     },
+     "ranWithoutError": true
+    }
+   },
+   "final": true
   }
  ],
  "achievements": [
@@ -1495,6 +1779,26 @@
     "of": "activities",
     "completionKind": "quiz",
     "min": 5
+   }
+  },
+  {
+   "id": "first-grab",
+   "title": "First Grab",
+   "description": "Pick something up with the arm.",
+   "icon": "🦾",
+   "rule": {
+    "kind": "activity",
+    "activity": "ARM-A2"
+   }
+  },
+  {
+   "id": "sample-return",
+   "title": "Sample Return Mission",
+   "description": "Bring a Mars rock home.",
+   "icon": "🪨",
+   "rule": {
+    "kind": "activity",
+    "activity": "ARM-A5"
    }
   }
  ]

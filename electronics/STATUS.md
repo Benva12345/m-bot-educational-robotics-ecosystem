@@ -1,4 +1,10 @@
-# Electronics status: M-Bot main board rev B1 (2026-12-24)
+# Electronics status: M-Bot main board rev B2 (2026-12-26)
+
+## Rev B2 (decision E8 note): servo-arm add-on on J8
+- R28 (0 Ω, JLC basic C17168) is now fitted and JLC-placed, so J8 pin 3 = GPIO20 (shared with the red LED). Board layout and routing are unchanged; R28's footprint was already routed. DRC: 0 errors, 0 unconnected. Netlist check passes. CPL now has 55 placements, JLC BOM 32 lines.
+- Adapter cable (INTERFACE.md): XH-4 → 3-pin servo plug, with an inline 1N5401 3 A silicon diode (≤ 5.85 V at the servo on fresh alkalines), a 1 kΩ signal resistor and 1000 µF 10 V at the servo end. Optional add-on cost $2.63 including the MG90S (ESTIMATE). Listed in BOM.csv, not in the kit total.
+- J8 copper (0.5 mm) is fine for the 1.2 A worst case; no reroute was needed. Brownout analysis and firmware rules are in AUDIT §8: no arm moves while driving above 30 % PWM, slew limit ≤ 120 °/s, stall back-off, VBAT gating. Both motors at their limit plus a servo stall browns out on any pack except full NiMH.
+
 
 ## Rev B1 (decision E8 note): cheap power switch, HT7833 verified
 - SW1 is now the SHOU HAN SK12D07VG3 (C431547, $0.033, 50 V / 300 mA). Its footprint `kicad/lib/mbot.pretty/SW_Slide_SPDT_Angled_SHOUHAN_SK12D07VG3` is drawn from the LCSC datasheet drawing: pins at 2.0 mm pitch, frame-leg slots 0.8 × 1.6 mm at 8.3 mm. The pins stay at X 12/14/16, Y 2.2, and the body face is flush with the rear edge. **The actuator protrudes 3.0 mm** (2 × 2 mm, centre Z ≈ 3.55 mm, X 13/15), which fits the 12 × 7 mm slot at X 8–20.
@@ -20,7 +26,7 @@
 | Schematic (generated) | kicad/mbot.kicad_sch, kicad/mbot_schematic.pdf | rev B |
 | PCB 70×50 mm, 2 layers (autorouted) | kicad/mbot.kicad_pcb, kicad/mbot_pcb_top.pdf / mbot_pcb_bottom.pdf | rev B |
 | Gerbers and drill | kicad/fab/mbot_gerbers.zip (origin = SPEC rear-left corner) | rev B |
-| JLC assembly files | kicad/fab/mbot_bom_jlc.csv (31 lines), kicad/fab/mbot_cpl_jlc.csv (54 SMT placements) | rev B. Check rotations in JLC's preview. |
+| JLC assembly files | kicad/fab/mbot_bom_jlc.csv (32 lines), kicad/fab/mbot_cpl_jlc.csv (55 SMT placements, rev B2) | rev B. Check rotations in JLC's preview. |
 | Priced BOM | BOM.csv (tools/make_bom.py, live JLC prices 2026-12-23) | rev B |
 | Electrical audit | AUDIT.md | rev B |
 | Mechanical/firmware interface | INTERFACE.md | rev B |
@@ -34,7 +40,7 @@
 - Routing (rev B1): pass-1 rails 0.5 mm, motor nets 0.35 mm, 3V3 0.3 mm (5 settings tried; 2 completed, and this one keeps the 0.5 mm rail minimum).
 
 ## Cost (BOM.csv, USD excl. VAT, 5-board quantity tier)
-- **On-board parts: $6.24 per board** (rev B $7.04, rev A1 $8.22). Rev B1 saves $0.80 by replacing SW1.
+- **On-board parts: $6.30 per board** (live prices 2026-12-26; rev B1 $6.24, rev B $7.04, rev A1 $8.22). Rev B1 saved $0.80 by replacing SW1. R28 adds $0.001.
 - **JLC extended SMT parts: 4** (ESP32-C3-MINI-1-N4, DRV8833PWPR, HRO TYPE-C-31-M-12, HT7833) × $3.07 = $12.28 per order = **$2.46 per board** at 5 boards (rev A1: 8 parts, $4.91 per board).
   - JLC has no basic USB-C receptacle and no basic LDO that meets Vin ≥ 7 V, ≥ 300 mA and low dropout (DESIGN §3).
   - The JST-XH headers, SW1 and BZ1 are extended parts too, but they are THT and hand-soldered, so they carry no fee.

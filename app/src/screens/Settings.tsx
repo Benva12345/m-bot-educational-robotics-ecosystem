@@ -6,7 +6,7 @@ import { useLink } from '../state/hooks';
 
 export function Settings() {
   const { my, backend, signOut, refresh } = useApp(); const { link } = useRobot(); useLink(link); const nav = useNavigate();
-  const child = my?.role === 'child' ? my : null; const robot = (child?.settings?.robot ?? {}) as { speed?: number; trimL?: number; trimR?: number; safestop?: boolean };
+  const child = my?.role === 'child' ? my : null; const robot = (child?.settings?.robot ?? {}) as { speed?: number; trimL?: number; trimR?: number; safestop?: boolean; arm?: boolean };
   const [remember, setRemember] = useState(rememberDevice()); const [note, setNote] = useState(''); const [name, setName] = useState('');
   const [trim, setTrim] = useState({ l: robot.trimL ?? 0, r: robot.trimR ?? 0 });
   const save = async (patch: Partial<typeof robot>) => { await backend.updateSettings({ robot: { ...robot, ...patch } }); await refresh(); };
@@ -21,6 +21,7 @@ export function Settings() {
           onPointerUp={() => { void save({ trimR: trim.r }); if (connected) link.config('trimR', trim.r).catch(() => {}); }} /></label>
         <p className="note">If M-Bot drifts to one side when driving straight, nudge the trim.</p>
         <label className="row"><input type="checkbox" checked={!!robot.safestop} onChange={(e) => { void save({ safestop: e.target.checked }); if (connected) link.config('safestop', e.target.checked ? 1 : 0).catch(() => {}); }} /> Safe-stop (robot refuses to drive forward into walls)</label>
+        <label className="row"><input type="checkbox" checked={!!robot.arm} onChange={(e) => { const on = e.target.checked; void save({ arm: on }); if (connected) link.config('arm', on ? 1 : 0).catch((x) => setNote(x.message)); }} /> Arm module attached (add-on grab-and-lift claw)</label>
         <label>Robot name (up to 12 letters)<input value={name} maxLength={12} onChange={(e) => setName(e.target.value.replace(/[^A-Za-z0-9]/g, ''))} /></label>
         <button className="btn small" disabled={!connected || !name} onClick={() => link.config('name', name).then(() => setNote('Name saved on the robot')).catch((e) => setNote(e.message))}>Save name on robot</button>
       </section>}

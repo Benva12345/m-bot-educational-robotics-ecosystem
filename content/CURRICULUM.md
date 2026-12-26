@@ -1,6 +1,6 @@
 # M-Bot Curriculum Overview (for teachers and parents)
 
-Ages 8-14. 5 levels, 28 activities, 18 achievements, 1090 XP in total. Source of truth: `curriculum.json` (check with `python3 validate.py`).
+Ages 8-14. Core: 5 levels, 28 activities, 18 achievements, 1090 XP. Optional arm add-on: 5 activities, 2 achievements, 230 XP. Source of truth: `curriculum.json` (check with `python3 validate.py`).
 Each level ends with a **final challenge** (marked `final: true`). A child unlocks the next level by earning its XP threshold and finishing the previous final challenge.
 
 ## Levels
@@ -22,6 +22,12 @@ Typical time: lessons/quizzes 5-10 min, drive/sensor tasks 10 min, program tasks
 - L4: What is a program (quiz, 5), First block program (10), Loops (10), Light and sound show (10), Decisions with if (15), Challenge: Wall Stopper (20)
 - L5: What is autonomy (quiz, 5), Bump and turn (15), Follow the line (20), Button controls (10), Final Challenge: Rescue Mission (25)
 
+## Optional add-on: Mars Arm (needs the servo arm module)
+Unlocks at 440 XP after the L4 final challenge. Never required for L1-L5. About 60-75 min. Fits the Mars rover body.
+Goals: one servo giving two motions (cam and spring), sequencing actions, combining sensing with acting.
+- One motor two motions (quiz, 5 min), Grab and drop (10), Grab drive drop (15), Look stop grab (15), Challenge: Sample collector (20)
+- Picks up a 40 mm ping-pong ball or a printed Mars rock. Arm position 0 = down and open, 100 = up and closed.
+
 ## Automatic completion checks
 The app can verify every activity without a teacher:
 - **quiz**: `minCorrect` answers right.
@@ -31,7 +37,7 @@ The app can verify every activity without a teacher:
 The exact interpretation of these keys is defined in `CRITERIA` in STATUS.md (the app must implement them).
 
 ## Safety built in
-Charging only with an adult; motors lock while USB is connected; fingers away from wheels; low speed near people; safestop below 80 mm.
+Charging only with an adult; motors lock while USB is connected; fingers away from wheels; low speed near people; safestop below 80 mm; fingers out of the claw; attach the arm only with the robot switched off.
 
 ## v1 versus future
 - **v1**: all of the above; XP, achievements, resume where you stopped.

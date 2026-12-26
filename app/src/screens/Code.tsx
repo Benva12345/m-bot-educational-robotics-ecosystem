@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { ProgramPanel } from '../components/ProgramPanel';
 import type { EditorHandle } from '../components/BlocklyEditor';
 import type { SavedProgram } from '../api/types';
-import { useApp } from '../state/app';
+import { useApp, useRobot } from '../state/app';
+import { ALL_BLOCKS, ARM_BLOCKS } from '../blocks/definitions';
 
 export function CodeScreen() {
-  const { backend } = useApp(); const ed = useRef<EditorHandle>(null);
+  const { backend, my } = useApp(); const { link } = useRobot(); const ed = useRef<EditorHandle>(null);
+  // toolbox is fixed per mount: add the arm blocks if an arm is set up
+  const [toolbox] = useState(() => (link.telemetry?.arm || (my?.role === 'child' && my.settings?.robot?.arm) ? [...ALL_BLOCKS, ...ARM_BLOCKS] : ALL_BLOCKS));
   const [list, setList] = useState<SavedProgram[]>([]); const [name, setName] = useState('My program'); const [cur, setCur] = useState<string | null>(null); const [msg, setMsg] = useState('');
   const reload = () => backend.savePrograms.list().then(setList).catch(() => {});
   useEffect(() => { void reload(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -13,7 +16,7 @@ export function CodeScreen() {
   return (
     <div className="card wide">
       <h2>🧩 Code</h2>
-      <ProgramPanel editorRef={ed} extra={<>
+      <ProgramPanel toolbox={toolbox} editorRef={ed} extra={<>
         <input className="nameinput" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} aria-label="Program name" />
         <button className="btn alt" onClick={save}>💾 Save</button>
         <button className="btn alt" onClick={() => { ed.current?.clear(); setCur(null); }}>New</button></>} />

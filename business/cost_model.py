@@ -40,6 +40,42 @@ DISBURSE_EUR, CUSTOMS_FLAT_EUR = 12.0, 3.0                # ESTIMATE per parcel
 VOLUME_FACTOR = {5: 1.00, 30: 0.95, 50: 0.88, 500: 0.75} # ESTIMATE
 DATE = "2026-12-23"
 
+# ---------------- ARM_MODULE (add-on: 1 servo gripper/arm on the expansion header) ----------------
+SERVO_EUR = {"SG90 (plastic gear)": 1.60, "MG90S (metal gear, recommended)": 2.65}  # per pc from 10-packs, eBay.de snippets
+ARM_DIODE_USD, ARM_CAP_USD = 0.0878, 0.0986  # LCSC C2459 1N5401 @10 (fetched); C494548 1000uF 10V @5 (electronics/BOM.csv); ex VAT
+ARM_RES_EUR = 0.02          # ESTIMATE 1 kOhm axial resistor, signal line
+ARM_CABLE_EUR = 0.40        # ESTIMATE XH 4-pin pigtail + 3-pin servo header + heat-shrink
+ARM_FIL_G, ARM_ROCK_G = 22.7, 3.0             # mechanical slicer figures (arm + Mars rock), priced as PETG
+ARM_PRINT_H = (2*60 + 52 + 14) / 60      # arm 2 h 52 min + rock 14 min
+ARM_HARDWARE_EUR = 0.10     # ESTIMATE 3 x M3 screws + rubber band
+ARM_PACK_EUR = 0.40         # ESTIMATE bag + label
+ARM_MIN, LABOUR_EUR_H = 5, 15.0                 # technician minutes; ESTIMATE labour rate
+ARM_RETAIL_EUR = 16.90      # incl. VAT
+
+def arm_cost(servo_eur, labour=True):
+    k = nv()
+    r = {"Servo": servo_eur * k,
+         "1N5401 diode + 1000 uF capacitor + 1 k resistor": (ARM_DIODE_USD + ARM_CAP_USD) * USD_EUR * vat_mult() + ARM_RES_EUR * k,
+         "Adapter cable": ARM_CABLE_EUR * k,
+         "Filament (+10% scrap) and machine time": (ARM_FIL_G + ARM_ROCK_G) * PETG_KG / 1000 * (1 + SCRAP) * k + ARM_PRINT_H * MACHINE_EUR_H * (1 + SCRAP),
+         "Screws + rubber band": ARM_HARDWARE_EUR * k,
+         "Packaging": ARM_PACK_EUR * k}
+    r["Spare allowance (5%)"] = SPARE_PCT * (sum(r.values()) - r["Filament (+10% scrap) and machine time"])
+    if labour: r["Assembly labour (%d min)" % ARM_MIN] = ARM_MIN / 60 * LABOUR_EUR_H
+    return r
+
+def arm_section():
+    a, b = [arm_cost(v) for v in SERVO_EUR.values()]
+    L = ["\n## ARM_MODULE add-on (per module, batch of 5; VAT not reclaimed; servos bought as 10-pack, spares stay in stock)\n",
+         "| Item | " + " | ".join(SERVO_EUR) + " |\n|---|---:|---:|"]
+    L += [f"| {k} | {f(a[k])} | {f(b[k])} |" for k in a]
+    ta, tb = sum(a.values()), sum(b.values()); net = ARM_RETAIL_EUR / (1 + VAT)
+    L.append(f"| **Total** | {f(ta)} | {f(tb)} |")
+    L.append(f"| Gross margin at EUR {f(ARM_RETAIL_EUR)} incl. VAT (net {f(net)}) | {(1-ta/net)*100:.0f}% | {(1-tb/net)*100:.0f}% |")
+    L.append(f"\nBatch of 5 modules (MG90S): EUR {f(tb*5)}. Order-level shipping not included. **Recommendation: MG90S** - children force the arm by hand, which strips plastic gears; extra cost about EUR {f(tb-ta)}. "
+             "Electronics (AUDIT.md): the 1N5401 keeps fresh alkaline at <= 5.9 V at the servo; 1.2 A worst-case stall can brown out unless packs are full NiMH, so firmware must sequence arm and drive. Clone MG90S quality varies - test each.")
+    return L
+
 # ---------------- BOM ----------------
 def _cat(ref):
     r = ref.split(",")[0]
@@ -174,6 +210,7 @@ def main():
     w("5. Drop line sensors from the base kit (optional pack): saves EUR %.2f." % (N_LINE * LINE_MODULE_EUR * 1.0))
     w("6. Remove piezo / expansion header / user switch if unused; every THT part saves hand time, not fees.")
     w("7. Verify real AliExpress totals (shipping, IOSS VAT) - the kit-part prices are ESTIMATES; +/-EUR 3 uncertainty.")
+    L.extend(arm_section())
     open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "COSTS.md"), "w").write("\n".join(L) + "\n")
     print("\n".join(L))
 

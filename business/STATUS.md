@@ -8,6 +8,9 @@
 | (1) VAT reclaimed | 25.18 | 26.75 | 29.52 |
 Target EUR 40 met in scenario (1); scenario (2) is borderline (39.79 without cells, 41.68 with).
 
+## Arm add-on (2026-12-26)
+MG90S recommended: EUR 6.13/module incl. 5 min labour (SG90 5.03); retail EUR 16.90, margin ~56%. Cable: 1N5401 + 1000 uF 10 V + 1 k; print 22.7 g + 3 g rock. Servo prices are eBay.de search snippets (pages 403, URL match low confidence); AliExpress returns a bot check. See electronics/AUDIT.md for servo voltage and brown-out limits.
+
 ## Caveats
 - electronics/BOM.csv still holds rev A; cost_model.py applies a rev B transform (drops BQ24075 + RGB/level shifter/USB ESD, basic AMS1117 LDO, SS12D07 switch, 2 basic LEDs; 3 JLC extended SMT parts: ESP32, DRV8833, USB-C). Re-run when electronics publishes the rev B BOM (transform becomes a no-op).
 - AliExpress-class kit prices (motors, ultrasonic, TCRT5000, XH cables, POM ball, M3 screws, cheap NiMH) are ESTIMATES: AliExpress listings are not reachable by search; reference EU/US prices are in prices.csv. Uncertainty about +/-EUR 3 per robot.

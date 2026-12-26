@@ -21,11 +21,16 @@ export function registerBlocks() {
     { type: 'mbot_stop', message0: 'stop', previousStatement: null, nextStatement: null, colour: 0, tooltip: 'Stop both motors.' },
     { type: 'mbot_wait', message0: 'wait %1 ms', args0: [{ type: 'field_number', name: 'MS', value: 500, min: 0, max: 60000 }],
       previousStatement: null, nextStatement: null, colour: 40 },
-    { type: 'mbot_led', message0: 'light colour %1', args0: [{ type: 'field_colour', name: 'COLOUR', colour: '#ff0000' }],
+    { type: 'mbot_led', message0: 'light colour %1', args0: [{ type: 'field_dropdown', name: 'COLOUR', options: [['red', '#ff0000'], ['green', '#00ff00'], ['yellow', '#ffff00'], ['off', '#000000']] }],
       previousStatement: null, nextStatement: null, colour: 290 },
     { type: 'mbot_beep', message0: 'beep %1 Hz for %2 ms', args0: [
         { type: 'field_number', name: 'HZ', value: 440, min: 100, max: 5000 }, { type: 'field_number', name: 'MS', value: 300, min: 10, max: 2000 }],
       previousStatement: null, nextStatement: null, colour: 290 },
+    { type: 'mbot_arm_set', message0: 'move arm to %1', args0: [{ type: 'field_number', name: 'POS', value: 50, min: 0, max: 100, precision: 1 }],
+      previousStatement: null, nextStatement: null, colour: 330, tooltip: '0 = down with claw open, 100 = up and holding.' },
+    { type: 'mbot_arm_grab', message0: 'grab and lift', previousStatement: null, nextStatement: null, colour: 330 },
+    { type: 'mbot_arm_drop', message0: 'lower and drop', previousStatement: null, nextStatement: null, colour: 330 },
+    { type: 'mbot_arm_position', message0: 'arm position', output: 'Number', colour: 330, tooltip: '-1 when no arm is enabled.' },
     { type: 'mbot_distance', message0: 'distance (mm)', output: 'Number', colour: 160, tooltip: '2000 when nothing is in range.' },
     { type: 'mbot_line_left', message0: 'line sensor left', output: 'Number', colour: 160, tooltip: '0 = dark, 4095 = bright' },
     { type: 'mbot_line_right', message0: 'line sensor right', output: 'Number', colour: 160 },
@@ -47,6 +52,9 @@ const FLYOUT: Record<string, any> = {
 };
 const flyoutBlock = (type: string) => ({ kind: 'block', type, ...(FLYOUT[type] ?? {}) });
 
+/** Add-on arm: not in ALL_BLOCKS, so shown only when a step (or the Code screen with an arm) lists them. */
+export const ARM_BLOCKS = ['mbot_arm_set', 'mbot_arm_grab', 'mbot_arm_drop', 'mbot_arm_position'];
+
 /** Toolbox from content `toolbox` (array of block types). Missing/invalid -> every block. Grouped into categories. */
 export function buildToolbox(types?: unknown): any {
   const list = Array.isArray(types) && types.length ? (types as string[]) : ALL_BLOCKS;
@@ -56,6 +64,7 @@ export function buildToolbox(types?: unknown): any {
   };
   return { kind: 'categoryToolbox', contents: [
     ...cat('Move', MBOT_COLOUR, (t) => ['mbot_move', 'mbot_motors', 'mbot_move_until', 'mbot_stop'].includes(t)),
+    ...cat('Arm', 330, (t) => ARM_BLOCKS.includes(t)),
     ...cat('Light & sound', 290, (t) => ['mbot_led', 'mbot_beep'].includes(t)),
     ...cat('Control', 120, (t) => t.startsWith('controls_') || t === 'mbot_wait'),
     ...cat('Logic', 210, (t) => t.startsWith('logic_')),

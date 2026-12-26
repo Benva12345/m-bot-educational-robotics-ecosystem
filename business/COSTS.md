@@ -6,20 +6,20 @@ Date 2026-12-23. VAT 21% (Lithuania/EU), base = **not reclaimed (gross)**, USD/E
 
 | Scenario | AA cells excluded | AA cells included (4 alkaline EUR 1.80) | AA cells = cheap NiMH (EUR 5.00 ESTIMATE) |
 |---|---:|---:|---:|
-| (1) JLC order of 30 boards (1/30 of fees, PCB, shipping per robot) | 28.81 | 30.70 | 34.06 |
-| (2) JLC order of 5 boards only | 39.61 | 41.50 | 44.86 |
-| (1) + VAT reclaimed | 24.42 | 25.98 | 28.76 |
-| (2) + VAT reclaimed | 33.81 | 35.37 | 38.15 |
+| (1) JLC order of 30 boards (1/30 of fees, PCB, shipping per robot) | 32.11 | 34.00 | 37.36 |
+| (2) JLC order of 5 boards only | 42.91 | 44.80 | 48.16 |
+| (1) + VAT reclaimed | 27.15 | 28.71 | 31.49 |
+| (2) + VAT reclaimed | 36.54 | 38.10 | 40.87 |
 
-**Target EUR 40: scenario (1) without cells MET (EUR 28.81); with alkaline cells MET (EUR 30.70). Scenario (2) without cells: EUR 39.61.**
+**Target EUR 40: scenario (1) without cells MET (EUR 32.11); with alkaline cells MET (EUR 34.00). Scenario (2) without cells: EUR 42.91.**
 
 ## Per-robot table, batch 5, JLC order of 30, cells excluded
 
 | Item | EUR / robot |
 |---|---:|
-| Microcontroller | 3.63 |
+| Microcontroller | 3.65 |
 | Motors | 2.40 |
-| Motor driver | 1.87 |
+| Motor driver | 1.88 |
 | Battery (4xAA box, cells excluded) | 1.85 |
 | Charging system (removed in rev B) | 0.02 |
 | Sensors | 2.30 |
@@ -28,19 +28,19 @@ Date 2026-12-23. VAT 21% (Lithuania/EU), base = **not reclaimed (gross)**, USD/E
 | Wheels (POM ball caster; wheels/tyres printed) | 0.25 |
 | Screws | 0.40 |
 | Connectors (XH headers + cables) | 1.56 |
-| Other (LDO, LEDs, switch, piezo, USB-C, passives, packaging) | 2.91 |
-| Spare-parts allowance (5%) | 1.02 |
-| **TOTAL** | 28.81 |
+| Other (LDO, LEDs, switch, piezo, USB-C, passives, packaging) | 6.04 |
+| Spare-parts allowance (5%) | 1.18 |
+| **TOTAL** | 32.11 |
 
-Batch-of-5 total: EUR 144.03.
+Batch-of-5 total: EUR 160.55.
 
 ## Same table, batch 5, JLC order of 5 boards
 
 | Item | EUR / robot |
 |---|---:|
-| Microcontroller | 3.63 |
+| Microcontroller | 3.65 |
 | Motors | 2.40 |
-| Motor driver | 1.87 |
+| Motor driver | 1.88 |
 | Battery (4xAA box, cells excluded) | 1.85 |
 | Charging system (removed in rev B) | 0.02 |
 | Sensors | 2.30 |
@@ -49,17 +49,17 @@ Batch-of-5 total: EUR 144.03.
 | Wheels (POM ball caster; wheels/tyres printed) | 0.25 |
 | Screws | 0.40 |
 | Connectors (XH headers + cables) | 1.56 |
-| Other (LDO, LEDs, switch, piezo, USB-C, passives, packaging) | 2.91 |
-| Spare-parts allowance (5%) | 1.53 |
-| TOTAL | 39.61 |
+| Other (LDO, LEDs, switch, piezo, USB-C, passives, packaging) | 6.04 |
+| Spare-parts allowance (5%) | 1.69 |
+| TOTAL | 42.91 |
 
 ## Batch size sensitivity (cells excluded; order = batch except batch 5 uses the order of 30)
 
 | Batch | EUR / robot |
 |---|---:|
-| 5 | 28.81 |
-| 50 | 25.90 |
-| 500 | 22.31 |
+| 5 | 32.11 |
+| 50 | 28.80 |
+| 500 | 24.78 |
 
 ## JLC order detail
 
@@ -67,7 +67,7 @@ Economic PCBA: setup $8.18 + stencil $1.53 + 4 x $3.07 feeder + SMT joints = $29
 
 ## Path to EUR 40 (remaining levers)
 
-Status: scenario (1) with cells = EUR 30.70 (under).
+Status: scenario (1) with cells = EUR 34.00 (under).
 
 1. Order PCBA for 30 boards (done in scenario 1): saves about EUR 10.81/robot vs an order of 5.
 2. Sell cells separately or use bulk alkaline (EUR 1.80/robot); NiMH cheap pack ~EUR 5, Eneloop 4-pack EUR 25.85 (RS) would break the target.
@@ -76,3 +76,20 @@ Status: scenario (1) with cells = EUR 30.70 (under).
 5. Drop line sensors from the base kit (optional pack): saves EUR 1.00.
 6. Remove piezo / expansion header / user switch if unused; every THT part saves hand time, not fees.
 7. Verify real AliExpress totals (shipping, IOSS VAT) - the kit-part prices are ESTIMATES; +/-EUR 3 uncertainty.
+
+## ARM_MODULE add-on (per module, batch of 5; VAT not reclaimed; servos bought as 10-pack, spares stay in stock)
+
+| Item | SG90 (plastic gear) | MG90S (metal gear, recommended) |
+|---|---:|---:|
+| Servo | 1.60 | 2.65 |
+| 1N5401 diode + 1000 uF capacitor + 1 k resistor | 0.23 | 0.23 |
+| Adapter cable | 0.40 | 0.40 |
+| Filament (+10% scrap) and machine time | 0.92 | 0.92 |
+| Screws + rubber band | 0.10 | 0.10 |
+| Packaging | 0.40 | 0.40 |
+| Spare allowance (5%) | 0.14 | 0.19 |
+| Assembly labour (5 min) | 1.25 | 1.25 |
+| **Total** | 5.03 | 6.13 |
+| Gross margin at EUR 16.90 incl. VAT (net 13.97) | 64% | 56% |
+
+Batch of 5 modules (MG90S): EUR 30.66. Order-level shipping not included. **Recommendation: MG90S** - children force the arm by hand, which strips plastic gears; extra cost about EUR 1.10. Electronics (AUDIT.md): the 1N5401 keeps fresh alkaline at <= 5.9 V at the servo; 1.2 A worst-case stall can brown out unless packs are full NiMH, so firmware must sequence arm and drive. Clone MG90S quality varies - test each.

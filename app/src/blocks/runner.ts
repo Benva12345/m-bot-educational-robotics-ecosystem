@@ -10,6 +10,7 @@ export function robotApi(link: RobotLink, speed: number): RobotApi {
     led: (r, g, b) => link.led(r, g, b), beep: (hz, ms) => link.beep(hz, ms),
     distance: () => link.telemetry?.distMm ?? 0, lineL: () => link.telemetry?.lineL ?? 0, lineR: () => link.telemetry?.lineR ?? 0,
     battery: () => link.telemetry?.battPct ?? 0, button: () => link.button,
+    armSet: async (pos) => { await link.arm(pos); }, armPosition: () => link.telemetry?.armPos ?? -1,
   };
 }
 

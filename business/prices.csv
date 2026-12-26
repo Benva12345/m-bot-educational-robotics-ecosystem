@@ -64,3 +64,13 @@ PETG 1 kg Spectrum Premium,alza.at,https://www.alza.at/EN/cheap-petg-filaments/1
 TPU 95A 1 kg Snapmaker (EU sale),eu.snapmaker.com,https://eu.snapmaker.com/products/tpu-filament-1kg,31.99,1,EUR,yes,extra,2026-12-23,verified,regular EUR 39.99; Creality CR-TPU EUR 29.99
 JLCPCB PCBA order of 30 boards: bare PCB,JLCPCB,https://jlcpcb.com/,9.00,30,USD,no,separate,2026-12-23,ESTIMATE,
 JLCPCB shipping to EU for 30 PCBA (~1 kg),JLCPCB,,35.00,1 order,USD,no,-,2026-12-23,ESTIMATE,
+ARM_MODULE (2026-12-26),,,,,,,,,,
+SG90 9g servo 10-pack (plastic gear),eBay.de,https://www.ebay.de/itm/186318752444,15.99,10,EUR,assumed yes,free per category snippet,2026-12-26,verified (search snippet; low confidence URL match),page fetch blocked (403); other 10-packs EUR 15.00-15.98
+MG90S servo 10-pack (metal gear),eBay.de,https://www.ebay.de/itm/177523897092,26.52,10,EUR,assumed yes,may be extra,2026-12-26,verified (search snippet; low confidence URL match),page fetch blocked (403); range seen EUR 17.16-37.62 (intercyprus.com)
+B5819W Schottky SOD-123 (1N5819 equivalent) C8598,LCSC,https://www.lcsc.com/product-detail/C8598.html,0.0239,1,USD,no,separate,2026-12-26,superseded (not used),SMD; for in-line cable a DO-41 1N5819 is easier (price not checked)
+470uF 16V radial capacitor C43835,LCSC,https://www.lcsc.com/product-detail/C43835.html,0.0459,20,USD,no,separate,2026-12-26,superseded (not used),
+XH 4-pin pigtail + 3-pin servo header + heat-shrink,AliExpress,,0.40,1,EUR,yes,included,2026-12-26,ESTIMATE,AliExpress returns a bot-check page
+Arm screws 3x M3 + rubber band,AliExpress,,0.10,1,EUR,yes,included,2026-12-26,ESTIMATE,
+1N5401 3A silicon diode DO-201AD C2459 (arm cable),LCSC,https://www.lcsc.com/product-detail/C2459.html,0.0878,10,USD,no,separate,2026-12-26,verified (page fetched),$0.0726 @100
+1000uF 10V radial 8x12 SHW1000UF10V8X12 C494548 (arm cable),LCSC,https://www.lcsc.com/product-detail/C494548.html,0.0995,5,USD,no,separate,2026-12-26,verified (page fetched),model uses $0.0986 from electronics/BOM.csv
+1 kOhm axial resistor (arm signal line),LCSC / AliExpress,,0.02,1,EUR,yes,included,2026-12-26,ESTIMATE,

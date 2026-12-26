@@ -11,6 +11,7 @@ mbot::BatteryMonitor battery;
 namespace {
 int lineLv = 0, lineRv = 0;
 uint32_t lastMs = 0;
+int rawMv = 0;
 int avgRaw(int pin, int n) { long s = 0; for (int i = 0; i < n; ++i) s += analogRead(pin); return (int)(s / n); }
 }
 
@@ -35,9 +36,11 @@ void update(uint32_t now) {
   lineLv = min(4095, avgRaw(PIN_LINE_L, 4) * 43 / 33);
   lineRv = min(4095, avgRaw(PIN_LINE_R, 4) * 43 / 33);
   battery.setChem(g_cfg.chem ? mbot::CHEM_ALK : mbot::CHEM_NIMH);
-  battery.update(now, rawBatteryMv());
+  rawMv = rawBatteryMv();
+  battery.update(now, rawMv);
 }
 
+int lastBatteryMv() { return rawMv; }
 int lineL() { return lineLv; }
 int lineR() { return lineRv; }
 
