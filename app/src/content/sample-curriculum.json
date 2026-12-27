@@ -33,7 +33,7 @@
    "steps": [
     {
      "kind": "text",
-     "md": "# Hello, I'm M-Bot!\nI have **two wheels** (each with its own motor), **eyes** at the front (they measure distance), **two floor sensors** underneath that see lines, a **colour light**, a **buzzer** and a **button**.\n\nMy brain is a tiny computer called a *microcontroller*. My power comes from a rechargeable battery."
+     "md": "# Hello, I'm M-Bot!\nI have **two wheels** (each with its own motor), **eyes** at the front (they measure distance), **two floor sensors** underneath that see lines, two **lights** (red and green), a **buzzer** and a **button**.\n\nMy brain is a tiny computer called a *microcontroller*. My power comes from four AA batteries."
     },
     {
      "kind": "text",
@@ -53,7 +53,7 @@
      "kind": "quiz",
      "question": "What gives M-Bot its power?",
      "options": [
-      "A rechargeable battery",
+      "Four AA batteries",
       "Solar panel",
       "Wind"
      ],

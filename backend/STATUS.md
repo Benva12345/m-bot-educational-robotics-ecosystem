@@ -7,7 +7,7 @@
 - Migration 0003: `content_levels.optional`; optional levels unlock by XP + prerequisites and never affect the level chain. Re-seed after applying.
 
 ## Verified
-- `tests/run.sh` on local PostgreSQL 16 with a stub auth schema: 61 assertions pass (A cannot read B; direct UPDATE of xp / INSERT of completions denied; anon denied; idempotent replay; other child's event id rejected; prerequisites + level lock; XP once; level-up L1->L2; achievements; parent sees only own children; teacher sees only consented members, not activity_log; robot upsert/sessions; cascade delete of child and adult).
+- `tests/run.sh` on local PostgreSQL 16 with a stub auth schema: 65 assertions pass (A cannot read B; direct UPDATE of xp / INSERT of completions denied; anon denied; idempotent replay; other child's event id rejected; prerequisites + level lock; XP once; level-up L1->L2; achievements; parent sees only own children; teacher sees only consented members, not activity_log; robot upsert/sessions; cascade delete of child and adult).
 - Real content/curriculum.json (5 levels, 28 activities, 18 achievements) imports cleanly.
 - Edge functions type-check with `deno check` (supabase-js via `npm:` specifier).
 ## NOT verified / open

@@ -1,6 +1,6 @@
 # M-Bot — Educational Robotics Ecosystem (Gen 1)
 
-A 3D-printed, BLE-controlled tractor robot for children aged 8–14, with a cross-platform app, Blockly programming, child-safe accounts and cloud progress sync.
+A 3D-printed, BLE-controlled robot for children aged 8–14 (Mars rover or tractor body on one shared chassis, optional claw add-on), with a cross-platform app, Blockly programming, child-safe accounts and cloud progress sync.
 
 Start with **[SPEC.md](SPEC.md)**, the single source of truth for interfaces, and **[docs/DECISIONS.md](docs/DECISIONS.md)**, which explains why each technology was chosen.
 
@@ -19,8 +19,8 @@ See the robot in 3D: **[docs/viewer/](docs/viewer/)** is an interactive parts ex
 
 Every folder has a `STATUS.md` listing what is done, what has been verified, and what is still open.
 
-## Current status (Gen 1, rev 0 / PCB rev A)
-Everything is designed, but no physical prototype has been built yet. **[docs/INTEGRATION.md](docs/INTEGRATION.md)** lists what was verified with tools, what still needs hardware, and the ranked open issues. Two must be decided before ordering PCBs: antenna clearance, and how the €40 target is reached.
+## Current status (Gen 1, PCB rev B2)
+Everything is designed, but no physical prototype has been built yet. **[docs/INTEGRATION.md](docs/INTEGRATION.md)** lists what was verified with tools, what still needs hardware, and the ranked open issues. Antenna clearance is resolved (rev A1). The €40 target is met on paper in rev B1: **€28.81 per robot** at a batch of 5 with PCBs ordered 30 at a time (€39.61 with a 5-board order). Prices are estimates until real parts are bought.
 
 Try the app right away in demo mode (simulated robot, local progress):
 
