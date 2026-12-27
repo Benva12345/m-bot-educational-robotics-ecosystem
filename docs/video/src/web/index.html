@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="lt"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;font-weight:400;src:url(../node_modules/@fontsource/poppins/files/poppins-latin-ext-400-normal.woff2)}
+@font-face{font-family:P;font-weight:400;src:url(../node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:P;font-weight:500;src:url(../node_modules/@fontsource/poppins/files/poppins-latin-ext-500-normal.woff2)}
+@font-face{font-family:P;font-weight:500;src:url(../node_modules/@fontsource/poppins/files/poppins-latin-500-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:P;font-weight:600;src:url(../node_modules/@fontsource/poppins/files/poppins-latin-ext-600-normal.woff2)}
+@font-face{font-family:P;font-weight:600;src:url(../node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:P;font-weight:700;src:url(../node_modules/@fontsource/poppins/files/poppins-latin-ext-700-normal.woff2)}
+@font-face{font-family:P;font-weight:700;src:url(../node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2);unicode-range:U+0000-00FF}
+:root{--bg:#191916;--fg:#fafaf7;--mut:#8f8f8a;--blue:#0071e4;--line:#33332e}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--fg);font-family:P,sans-serif}
+#stage{position:absolute;inset:0;background:radial-gradient(1200px 800px at 70% 55%,#22221e 0%,var(--bg) 70%)}
+canvas#gl{position:absolute;inset:0}
+#ov{position:absolute;inset:0;pointer-events:none}
+.kicker{font-weight:600;font-size:15px;letter-spacing:.32em;color:var(--blue);text-transform:uppercase}
+.h1{font-weight:700;font-size:64px;line-height:1.12;letter-spacing:-.01em}
+.h2{font-weight:700;font-size:52px;line-height:1.15}
+.sub{font-weight:400;font-size:26px;color:var(--mut);line-height:1.45}
+.blk{position:absolute}
+.spec{display:grid;grid-template-columns:230px 1fr;gap:6px 26px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line)}
+.spec b{font-weight:500;font-size:20px;color:var(--mut);letter-spacing:.04em}
+.spec span{font-weight:600;font-size:28px}
+.lab{position:absolute;font-weight:600;font-size:22px;white-space:nowrap;padding:6px 14px;border-radius:999px;background:rgba(25,25,22,.82);border:1.5px solid #3c3c36}
+.dot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 5px rgba(0,113,228,.25)}
+svg#lines{position:absolute;inset:0}
+.num{font-weight:700;color:var(--blue)}
+.card{position:absolute;background:#22221e;border:1px solid #33332e;border-radius:22px;padding:26px 28px}
+.phone{position:absolute;border-radius:46px;background:#0c0c0b;padding:14px;box-shadow:0 40px 80px rgba(0,0,0,.5),0 0 0 2px #3a3a35}
+.phone img{display:block;border-radius:34px;width:100%}
+.pill{display:inline-block;font-weight:600;font-size:18px;padding:6px 14px;border-radius:999px;background:rgba(0,113,228,.16);color:#5aa7ff}
+</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+</head><body><div id="stage"><canvas id="gl" width="1920" height="1080"></canvas><div id="ov"></div></div>
+<script type="module" src="scenes.js"></script>
+</body></html>

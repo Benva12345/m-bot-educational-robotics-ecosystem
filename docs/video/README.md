@@ -1,0 +1,26 @@
+# CODEBOTS × M-Bot promo video
+
+`codebots_mbot.mp4` is 1920×1080, 30 fps, 111 s, in Lithuanian, with no audio (the original had none). It extends the original 42 s CODEBOTS clip: the intro, the "Mokome koduoti" scene, the 3 steps, both workshop clips and the outro are kept, and 11 new scenes are added in the same style (Poppins, #191916 background, #0071e4 accent).
+
+| # | Scene | Source |
+|---|---|---|
+| 1–2 | Intro, "Mokome koduoti per robotukus" | original |
+| 3 | M-Bot introduction (3D tractor) | new |
+| 4 | Specifications | new |
+| 5 | Exploded view: taken apart and reassembled, parts labelled | new |
+| 6 | PCB with labelled components (from the KiCad layers) | new |
+| 7 | "Robotukus surenkame patys" | original |
+| 8 | Two bodies: tractor and Mars rover | new |
+| 9 | Rover exploded view | new |
+| 10 | Arm add-on lifting a ball (real arm rev 2 kinematics) | new |
+| 11–12 | 3 steps, "O tada – programa" | original |
+| 13 | App: real screenshots in demo mode | new |
+| 14 | Learning path: L1–L5 plus the optional arm track | new |
+| 15 | 12 body ideas (concept sheets) | new |
+| 16 | In numbers (costs are Dec 2026 estimates) | new |
+| 17 | Outro | original |
+
+## Rebuild
+1. Export the parts: `python3 src/export_parts.py ../../mechanical <work>/parts` (OpenSCAD). This writes the STLs in their assembled positions plus parts.json.
+2. Copy into `<work>` the PCB layer SVGs (`kicad-cli pcb export svg --black-and-white`, one per layer) plus pcb.json, the app screenshots (`src/app_shots.mjs`, `src/app_blockly.mjs`), and the concept PNGs. Then run `npm i three@0.170 @fontsource/poppins` and serve `<work>` on port 8765.
+3. Render the new scenes with `node src/render.mjs hero:6 specs:9 …` (Playwright with three.js). Cut the original scenes into `seg/orig_*.mp4`, then run `python3 src/assemble.py out.mp4` (ffmpeg xfade).
