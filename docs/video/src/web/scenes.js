@@ -96,18 +96,28 @@ function makeLabels(rb, cx) {
 }
 function placeLabels(L, alpha) {
   const pts = L.map((l) => ({ l, xy: project(worldOf(l.p)) }));
-  for (const side of [-1, 1]) {   // stack labels per side to avoid overlaps
-    const S = pts.filter((q) => (q.xy[0] < q.l.cx ? -1 : 1) === side).sort((a, b) => a.xy[1] - b.xy[1]);
+  // lock each label's side and stacking order the first time labels are shown, so they never swap or jump
+  if (!L.locked && alpha > 0) {
+    for (const q of pts) q.l.side = q.xy[0] < q.l.cx ? -1 : 1;
+    for (const side of [-1, 1]) pts.filter((q) => q.l.side === side).sort((x, y) => x.xy[1] - y.xy[1]).forEach((q, i) => { q.l.rank = i; });
+    L.locked = true;
+  }
+  if (!L.locked) { for (const l of L) { for (const e of [l.lab, l.dot]) e.style.opacity = 0; l.ln.setAttribute('opacity', 0); } return; }
+  for (const side of [-1, 1]) {
+    const S = pts.filter((q) => q.l.side === side).sort((x, y) => x.l.rank - y.l.rank);
     let lastY = -1e9;
-    for (const q of S) {
-      let ly = Math.max(q.xy[1] - 18, lastY + 50); lastY = ly;
-      const lx = side < 0 ? q.xy[0] - 90 : q.xy[0] + 90;
-      const { lab, dot, ln } = q.l; const w = lab.offsetWidth;
-      lab.style.left = (side < 0 ? lx - w : lx) + 'px'; lab.style.top = (ly - 20) + 'px';
+    S.forEach((q, i) => {
+      const ty = Math.max(q.xy[1] - 18, lastY + 52); lastY = ty;
+      const tx = side < 0 ? Math.min(q.xy[0] - 110, q.l.cx - 230) : Math.max(q.xy[0] + 110, q.l.cx + 230);
+      const l = q.l; const k = l.sx === undefined ? 1 : 0.16;      // ease toward the target every frame
+      l.sx = l.sx === undefined ? tx : l.sx + (tx - l.sx) * k; l.sy = l.sy === undefined ? ty : l.sy + (ty - l.sy) * k;
+      const { lab, dot, ln } = l; const w = lab.offsetWidth;
+      lab.style.left = (side < 0 ? l.sx - w : l.sx) + 'px'; lab.style.top = (l.sy - 20) + 'px';
       dot.style.left = q.xy[0] + 'px'; dot.style.top = q.xy[1] + 'px';
-      ln.setAttribute('x1', q.xy[0]); ln.setAttribute('y1', q.xy[1]); ln.setAttribute('x2', lx); ln.setAttribute('y2', ly);
-      for (const e of [lab, dot]) e.style.opacity = alpha; ln.setAttribute('opacity', alpha);
-    }
+      ln.setAttribute('x1', q.xy[0]); ln.setAttribute('y1', q.xy[1]); ln.setAttribute('x2', l.sx); ln.setAttribute('y2', l.sy);
+      const a = easeOut(clamp(alpha * 1.8 - i * 0.12));               // staggered fade, no pop-in
+      lab.style.opacity = a; lab.style.transform = `translateX(${side * (1 - a) * 24}px)`; dot.style.opacity = a; ln.setAttribute('opacity', a);
+    });
   }
 }
 const camOrbit = (r, az, el_, target = [0, 30, 0]) => { const a = az * Math.PI / 180, e = el_ * Math.PI / 180;
@@ -248,11 +258,16 @@ S.levels = async () => {
   update = () => {};
 };
 
-S.ideas = async () => {
-  draw3d = false;
-  header('Ateities idėjos', '12 kėbulų idėjų vaikams.', null, 110, 90, .2, 1600);
-  const a = el('<img src="../concepts/all-concepts.png" style="width:100%;border-radius:18px">', 'left:0;top:280px;width:1300px'), b = el('<img src="../concepts/sheet2.png" style="width:100%;border-radius:18px">', 'left:0;top:280px;width:1300px');
-  update = (t) => { const p = ease(prog(t, .4, 5.0)); a.style.transform = `translateX(${110 - p * 1500}px)`; b.style.transform = `translateX(${1520 - p * 1500 + 90}px)`; a.style.opacity = b.style.opacity = clamp(t * 2); };
+S.sketch = async () => {
+  const rb = await buildRobot('rover', ['r_bumper']); sc.add(rb.root);
+  header('Nuo eskizo iki modelio', 'Marsaeigis gimė ant popieriaus.', null, 110, 90, .2, 1700);
+  const img = el('<img src="../concepts/07-mars-rover.png" style="width:100%;display:block;border-radius:18px">', 'left:110px;top:300px;width:720px;box-shadow:0 40px 80px rgba(0,0,0,.45)');
+  const arrow = el('<svg width="160" height="60"><path d="M5 30 H130" stroke="#0071e4" stroke-width="5" stroke-linecap="round"/><path d="M118 12 L148 30 L118 48" fill="none" stroke="#0071e4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>', 'left:870px;top:560px');
+  const c1 = el('<span class="pill">Eskizas</span>', 'left:110px;top:900px'), c2 = el('<span class="pill">3D modelis, paruoštas spausdinti</span>', 'left:1440px;top:900px');
+  show(arrow, 1.6, .6, 0); show(c1, 1.0, .6, 14); show(c2, 2.2, .6, 14);
+  update = (t) => { const p = easeOut(prog(t, .3, 1.0)); img.style.opacity = p; img.style.transform = `translateX(${(1 - p) * -60}px) rotate(${(1 - p) * -3}deg)`;
+    const q = easeOut(prog(t, 1.8, 1.4)); rb.root.scale.setScalar(.6 + .4 * q); rb.root.position.y = (1 - q) * -30;
+    rb.root.rotation.y = Math.PI - 0.9 + t * 0.25; camOrbit(1000, 0, 18, [-290, 45, 0]); };
 };
 
 S.numbers = async () => {

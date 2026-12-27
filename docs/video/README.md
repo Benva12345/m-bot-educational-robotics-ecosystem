@@ -16,9 +16,12 @@
 | 11–12 | 3 steps, "O tada – programa" | original |
 | 13 | App: real screenshots in demo mode | new |
 | 14 | Learning path: L1–L5 plus the optional arm track | new |
-| 15 | 12 body ideas (concept sheets) | new |
+| 15 | From sketch to model: the Mars rover concept sketch next to the finished 3D rover | new |
 | 16 | In numbers (costs are Dec 2026 estimates) | new |
 | 17 | Outro | original |
+
+## Transitions
+The main section changes use a branded diagonal sweep in #0071e4 (a custom `xfade` expression in `src/assemble.py`). The others mix fade, smooth slides, slide-up, circle-open, cover, radial, and a white fade into the outro. The exploded-view labels keep a fixed side and order, ease toward their target every frame, and fade in one after another.
 
 ## Rebuild
 1. Export the parts: `python3 src/export_parts.py ../../mechanical <work>/parts` (OpenSCAD). This writes the STLs in their assembled positions plus parts.json.
