@@ -1,6 +1,6 @@
 # CODEBOTS × M-Bot promo video
 
-`codebots_mbot.mp4` is 1920×1080, 30 fps, 111 s, in Lithuanian, with no audio (the original had none). It extends the original 42 s CODEBOTS clip: the intro, the "Mokome koduoti" scene, the 3 steps, both workshop clips and the outro are kept, and 11 new scenes are added in the same style (Poppins, #191916 background, #0071e4 accent).
+`codebots_mbot.mp4` is 1920×1080, 30 fps, 111 s, in Lithuanian, with an original background track (synthesised by `src/music.py`, so no licensed samples: 108 BPM, Am–F–C–G, beat drops at the M-Bot reveal, a break during the original scenes, fade-out over the outro, about −15 LUFS). It extends the original 42 s CODEBOTS clip: the intro, the "Mokome koduoti" scene, the 3 steps, both workshop clips and the outro are kept, and 11 new scenes are added in the same style (Poppins, #191916 background, #0071e4 accent).
 
 | # | Scene | Source |
 |---|---|---|
@@ -23,4 +23,4 @@
 ## Rebuild
 1. Export the parts: `python3 src/export_parts.py ../../mechanical <work>/parts` (OpenSCAD). This writes the STLs in their assembled positions plus parts.json.
 2. Copy into `<work>` the PCB layer SVGs (`kicad-cli pcb export svg --black-and-white`, one per layer) plus pcb.json, the app screenshots (`src/app_shots.mjs`, `src/app_blockly.mjs`), and the concept PNGs. Then run `npm i three@0.170 @fontsource/poppins` and serve `<work>` on port 8765.
-3. Render the new scenes with `node src/render.mjs hero:6 specs:9 …` (Playwright with three.js). Cut the original scenes into `seg/orig_*.mp4`, then run `python3 src/assemble.py out.mp4` (ffmpeg xfade).
+3. Render the new scenes with `node src/render.mjs hero:6 specs:9 …` (Playwright with three.js). Cut the original scenes into `seg/orig_*.mp4`, then run `python3 src/assemble.py out.mp4` (ffmpeg xfade). Music: `python3 src/music.py music.wav`, then mux with `ffmpeg -i out.mp4 -i music.wav -map 0:v -map 1:a -c:v copy -af loudnorm=I=-16:TP=-1.5 -c:a aac -b:a 192k`.
