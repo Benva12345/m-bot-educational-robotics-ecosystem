@@ -1,19 +1,25 @@
 # M-Bot business plan (first generation)
 
-> **Rev B note (2026-12-23):** the product now uses **4×AA cells (NiMH or alkaline) with no on-board charger**, not the 18650 + BQ24075 described in places below. Current costs are in `business/COSTS.md` (rev B). Li-ion-specific items (UN 38.3, charger safety, NTC) no longer apply. AA-cell items do: an alkaline-charging warning, a battery cover that needs a tool, and polarity marking.
+> **Updated 2026-12-27 (rev B, rover body):** the product uses **4×AA cells (NiMH or alkaline) with no on-board charger** and no lithium battery. The main body is the Mars rover; the tractor body fits the same chassis. All costs, margins and break-even figures below come from `business/COSTS.md` (rev B, rover). Li-ion items (UN 38.3, charger safety, NTC) no longer apply. AA-cell items do: an alkaline-charging warning, a battery cover that needs a tool, and polarity marking.
 
 Source of numbers: `business/prices.csv` (verified vs ESTIMATE) and `business/COSTS.md` (generated). Currency EUR. VAT parameter: 21% (Lithuania/EU standard rate; change in `cost_model.py`). Retail prices below include VAT unless stated. Nothing here is legal or tax advice.
 
 ## 1. Headline findings
+All figures are EUR per robot, rover body, AA cells not included, VAT not reclaimed, unless stated.
+
 | Item | Result |
 |---|---|
-| Per-robot hardware cost, batch of 5 (gross, VAT not reclaimed) | **EUR 68.20** - target EUR 40 **not met** |
-| Same, optimised (VAT reclaimed, cheaper motor/ultrasonic, no line sensors, fewer JLC extended parts) | EUR 48.61 - still above target |
-| Batch 50 / batch 500 (base) | EUR 46.62 / EUR 39.69 (500 is the first batch meeting EUR 40 on gross costs) |
-| Why batch 5 is expensive | JLC fixed fees (~$51 per order incl. 11 extended-part feeder fees), shipping/customs/VAT on a tiny parcel = EUR ~19.65 per robot for "PCB" alone |
-| Biggest single lines | PCB/PCBA overhead 19.65, battery+holder 11.74, filament+machine time 7.91, sensors 5.68, connectors/cables 5.62 |
+| Batch of 5, PCBs ordered 30 at a time | **EUR 29.75** - target EUR 40 **met** |
+| Batch of 5, 5-board PCB order | EUR 40.56 - just above target |
+| Batch of 5 with 4 alkaline cells included | EUR 31.64 |
+| Batch of 5 with VAT reclaimed | EUR 25.27 |
+| Batch 50 / batch 500 | EUR 26.83 / EUR 23.23 |
+| Tractor body instead of rover | EUR 28.88 (batch 5) |
+| Why the order size matters | JLC fixed fees, shipping and customs are shared by all boards in an order: the PCB line is EUR 3.22 per robot with 30 boards and EUR 13.51 with 5 |
+| Biggest single lines (batch 5) | filament and machine time 8.25, microcontroller 3.65, PCB share 3.22, other board parts 2.98, motors 2.40, sensors 2.30 |
+| Claw add-on (optional, separate) | EUR 6.13 per module incl. labour, retail EUR 16.90 |
 
-Recommendation: treat the EUR 40 target as a **batch-50+ target**. For the first 5 units accept ~EUR 50-70 each (they are pilot units) and price the product on batch-50 costs. Cost-down actions are listed in `COSTS.md` (levers) and section 7 here.
+Recommendation: order PCBs about 30 at a time from the first batch (one JLC order covers six batches of 5). That keeps every robot under EUR 40 from the start. Kit-part prices (motors, sensors, cables) are AliExpress-class ESTIMATES, about ±EUR 3 per robot, until real parts are bought. Cost-down actions are in `COSTS.md` and section 7.
 
 ## 2. One-time development costs
 | Item | Low | High | Basis |
@@ -39,7 +45,7 @@ Recommendation: treat the EUR 40 target as a **batch-50+ target**. For the first
 | Radio: module is pre-certified (Espressif) but the **end product** still needs RED evidence; EN 300 328 may be reused/partial, EN 301 489-1/-17 EMC, EN 62368-1 (or via EN 62115), EN 62479 RF exposure | RED 2014/53/EU | 3,000-9,000 | no public price found; bluetooth-speaker example EUR 1,200-2,000 (compliancegate.com) is low-end |
 | Cybersecurity | EN 18031-1/-2/-3 (RED DA 2022/30) | 2,000-6,000 | no price found; assessment may be self-declared with a documented analysis, notified body needed if standard not (fully) applied |
 | EMC emissions (charger/USB-C attached) | EN IEC 55032/55035 or via RED EN 301 489 | in line above | |
-| Battery transport test summary | UN 38.3 | 0 (cell supplier) | request report from cell maker; cell must be a name-brand with report |
+| Battery transport test summary | UN 38.3 | 0 | not needed in rev B (AA cells, no lithium) |
 | Battery Regulation / WEEE / RoHS documentation | (EU) 2023/1542, 2012/19/EU, 2011/65/EU | 500-2,000 | mostly supplier declarations + registration |
 | **Total testing** | | **~8,000-25,000** | |
 Cost-saving: one lab doing the full bundle; test one production-intent unit; reuse Espressif reports; avoid paint; use certified cell and charger IC datasheets.
@@ -57,34 +63,38 @@ Cost-saving: one lab doing the full bundle; test one production-intent unit; reu
 Fixed software run cost ~EUR 30-45/month = EUR 360-540/yr.
 
 ## 5. Pricing
-Costs: batch 5 EUR 68, batch 50 EUR 47, batch 500 EUR 40 (gross). Per-sale extra: payment fee ~3%, shipping+packaging EUR 6-10 (ESTIMATE), returns/warranty reserve 3%, support reserve.
-| Offer | Retail incl. 21% VAT | Net of VAT | Unit cost (batch 50) | Gross margin before channel |
+Costs (rover, cells excluded): batch 5 EUR 29.75, batch 50 EUR 26.83, batch 500 EUR 23.23. Per-sale extra: payment fee ~3%, shipping+packaging EUR 6-10 (ESTIMATE), returns/warranty reserve 3%, support reserve. Gross margin = 1 - unit cost / net price, before those extras and before any reseller.
+
+| Offer | Retail incl. 21% VAT | Net of VAT | Unit cost (batch 50) | Gross margin |
 |---|---:|---:|---:|---:|
-| **M-Bot Kit (B2C, pre-assembled electronics + printed parts, child assembles)** | **EUR 119** | 98.35 | 46.62 | ~53% |
-| School class pack, 10 kits (each EUR 99 incl. VAT = EUR 990; ex-VAT EUR 818) | EUR 990 | 818 | 466 | ~43% (incl. teacher guide + 1 spare-parts kit, + EUR 60 shipping) |
-| STEM club pack, 5 kits | EUR 545 (EUR 109 each) | 450 | 233 | ~48% |
+| **M-Bot Kit (B2C, pre-assembled electronics + printed parts, child assembles)** | **EUR 119** | 98.35 | 26.83 | ~73% |
+| School class pack, 10 kits (each EUR 99 incl. VAT = EUR 990; ex-VAT EUR 818) | EUR 990 | 818 | 268 | ~67% (incl. teacher guide + 1 spare-parts kit, + EUR 60 shipping) |
+| STEM club pack, 5 kits | EUR 545 (EUR 109 each) | 450 | 134 | ~70% |
 | Spare-parts kit (wheels, tyres, ball, screws, cables) | EUR 12 | 9.92 | ~3 | ~70% |
-| Arm add-on module (MG90S servo, printed arm, adapter cable; see `COSTS.md` ARM_MODULE) | EUR 16.90 | 13.97 | 6.13 (batch 5, incl. labour) | ~56% |
-| Replacement 18650 + fitted | EUR 18 | | ~9 | |
-Reseller (shop) margin 30-35% would cut kit margin to ~25% - sell direct first. Batch-5 pilot units: sell at cost to pilot schools / pre-order EUR 99 to validate.
+| Claw add-on module (MG90S servo, printed arm, adapter cable; see `COSTS.md` ARM_MODULE) | EUR 16.90 | 13.97 | 6.13 (batch 5, incl. labour) | ~56% |
+| AA NiMH cell set (4 cells, optional) | EUR 9 | 7.44 | ~5 (ESTIMATE) | ~33% |
+
+A reseller (shop) margin of 30-35% would cut the kit margin to about 58-61%, so a shop channel is affordable; sell direct first while volumes are small. Batch-5 pilot units: sell at cost to pilot schools, or take pre-orders at EUR 99 to validate demand.
 
 **Subscription:** recommend **no mandatory subscription**. All levels free; optional later "Classroom" add-on (teacher dashboard, class reports) EUR 4-6/class/month once running costs justify. Reasons: parents and teachers distrust paywalls on children's apps; platform cost is ~EUR 40/month fixed so margin comes from hardware; avoids payment/consumer-law (EU) complexity for in-app purchases (store 15-30% commissions on subscriptions bought in-app).
 
 ## 6. Break-even
-Contribution per kit (B2C, batch 50) = 98.35 net - 46.62 cost - 3% fees (~3) - shipping/packaging (~8) - returns reserve (~3) ~ **EUR 34**. Break-even units = one-time costs / contribution, plus annual fixed (~EUR 1,500-3,000 incl. hosting, insurance, registrations).
-| Scenario | One-time | Units to recover (EUR 34) |
+Contribution per kit (B2C, batch 50) = 98.35 net - 26.83 cost - 3% fees (~3) - shipping/packaging (~8) - returns reserve (~3) ≈ **EUR 57**. Break-even units = one-time costs / contribution, plus annual fixed costs (~EUR 1,500-3,000 incl. hosting, insurance, registrations).
+
+| Scenario | One-time | Units to recover (EUR 57) |
 |---|---:|---:|
-| Lean | 10,000 | ~300 + yearly fixed ~60/yr |
-| Full | 34,000 | ~1,000 |
-First 5 units at EUR 68 cost have negative margin; treat as R&D.
+| Lean | 10,000 | ~175, plus ~25-55 a year for fixed costs |
+| Full | 34,000 | ~600 |
+
+Pilot units: EUR 29.75 each when 30 boards are ordered at once (the other 25 boards are stock for later batches), or EUR 40.56 with a 5-board order. At the EUR 99 pilot price (net EUR 81.82) both leave a positive margin before shipping. The real risk at pilot stage is the up-front cost of the first order, not the unit margin.
 
 ## 7. Cost-down roadmap
-1. Order PCBA in 50s (JLC fixed fees and shipping amortised: PCB line 19.65 -> 3.45).
-2. Replace extended JLC parts with basic ones; check LCSC stock (each extended part is $3.07/order).
-3. Source motors and ultrasonic modules from a bulk supplier (ESTIMATE saves ~EUR 4/robot).
-4. Make line sensors an add-on pack.
-5. Register as VAT payer to reclaim input VAT (-17%).
-6. Negotiate cells in 50+ lots; an unprotected cell + on-board protection is **not** recommended (safety).
+Already done in rev B: 4×AA box instead of 18650 + charger, basic LEDs instead of RGB, JLC extended part types cut from 11 to 4, PCBs ordered 30 at a time. Remaining levers:
+1. Register as VAT payer to reclaim input VAT (batch 5: EUR 29.75 -> 25.27).
+2. Buy real motors, ultrasonic modules and cables and replace the ESTIMATE prices with actual totals (shipping and IOSS VAT included).
+3. Make the line sensors an add-on pack (saves the sensor share for buyers who don't need them).
+4. Reduce print time and filament: the rover takes 255 g and 26 h; filament and machine time is the largest single line (EUR 8.25).
+5. Order PCBs in larger lots once demand is proven (batch 50: EUR 26.83; batch 500: EUR 23.23).
 
 ## 8. Target markets / channels
 | Segment | Why | Channel |
@@ -97,9 +107,9 @@ Go-to-market order: 3-5 pilot classes -> iterate -> compliance testing -> websho
 ## 9. Risks
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Hardware cost > target at small batch | margin | price on batch-50 cost; cost-down list |
+| Real part prices differ from estimates | margin | prices are ±EUR 3 per robot; buy one parts set and re-run `cost_model.py` before pricing |
 | Compliance cost/time (RED cybersecurity, toy rules) | cannot sell | budget 8-25k; early pre-scan; keep BLE-only with minimal attack surface |
-| Li-ion cell in a children's toy | safety/recall | protected branded cell with UN 38.3 report, screw-secured compartment, temp limits, test charging |
+| AA cells in a children's toy (leaks, attempts to recharge alkaline cells) | safety | screw-secured battery cover, polarity marking, "do not recharge alkaline cells" warning, recommend NiMH |
 | Toy Safety Regulation 2025/2509 (applies 1 Aug 2030) | redesign (DPP, chemicals) | design to the stricter text now; check at each production run |
 | Battery Regulation removability (from 18 Feb 2027) | design | cell in holder behind a screw cover satisfies "commercially available tool" per Commission guidance |
 | GDPR children's data | fines/reputation | adult-owned accounts, no child email/DOB, DPIA, EU hosting |

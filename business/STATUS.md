@@ -1,12 +1,18 @@
-# business/ status (updated 2026-12-23, rev B cost reduction)
+# business/ status (updated 2026-12-27, rev B, rover body)
 
-## Rev B cost result (batch of 5, EUR per robot, VAT 21% not reclaimed)
+## Rev B cost result (batch of 5, rover body, EUR per robot, VAT 21% not reclaimed)
 | Scenario | cells excluded | + 4 alkaline AA | + cheap NiMH |
 |---|---:|---:|---:|
-| (1) JLC order of 30 boards | 29.59 | 31.48 | 34.84 |
-| (2) JLC order of 5 boards | 39.79 | 41.68 | 45.04 |
-| (1) VAT reclaimed | 25.18 | 26.75 | 29.52 |
-Target EUR 40 met in scenario (1); scenario (2) is borderline (39.79 without cells, 41.68 with).
+| (1) JLC order of 30 boards | 29.75 | 31.64 | 35.00 |
+| (2) JLC order of 5 boards | 40.56 | 42.45 | 45.81 |
+| (1) VAT reclaimed | 25.27 | 26.84 | 29.61 |
+Target EUR 40 met in scenario (1); scenario (2) is just above it (40.56 without cells). Batch 50: 26.83; batch 500: 23.23. Tractor body instead: 28.88 (scenario 1).
+
+## Fixes on 2026-12-27
+- `cost_model.py` counted the optional claw add-on parts (servo, adapter cable, diode, capacitor) from `electronics/BOM.csv` in every robot (+EUR 3.23). Rows with ref `ADD-ON` are now skipped; the claw is costed only in the ARM_MODULE section.
+- The model now uses the rover body (255.1 g, 26.0 h) as the default instead of the tractor (230 g, 22.8 h); `BODY` switches it.
+- Rev B parts reusing the old charger refs (R3-R5, D2) are now counted under "Other" instead of "Charging system".
+- `BUSINESS_PLAN.md` headline, pricing, break-even, cost-down and risk sections updated to these numbers (kit margin ~73% at batch 50, contribution ~EUR 57 per kit, lean break-even ~175 kits).
 
 ## Arm add-on (2026-12-26)
 MG90S recommended: EUR 6.13/module incl. 5 min labour (SG90 5.03); retail EUR 16.90, margin ~56%. Cable: 1N5401 + 1000 uF 10 V + 1 k; print 22.7 g + 3 g rock. Servo prices are eBay.de search snippets (pages 403, URL match low confidence); AliExpress returns a bot check. See electronics/AUDIT.md for servo voltage and brown-out limits.

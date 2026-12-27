@@ -57,6 +57,7 @@ User request: ≤ €40 per robot at batch 5, with cheaper batteries and basic J
 **Result (batch 5, VAT not reclaimed, no cells; rev B1):**
 - **€28.81 per robot** when PCBs are ordered 30 at a time.
 - **€39.61 per robot** with a 5-board order.
+- *Update 2026-12-27:* with the rover body (255 g, 26 h of printing) the current figures are **€29.75** and **€40.56**. A model bug that added the optional claw parts to every robot (shown as €32.11 for a while) is fixed. See `business/COSTS.md`.
 - +€1.89 with 4 alkaline cells, or +€5.25 with cheap NiMH cells.
 - On-board parts cost $6.24 per board; 4 extended JLC part types. Details are in `business/COSTS.md`.
 

@@ -20,7 +20,7 @@ See the robot in 3D: **[docs/viewer/](docs/viewer/)** is an interactive parts ex
 Every folder has a `STATUS.md` listing what is done, what has been verified, and what is still open.
 
 ## Current status (Gen 1, PCB rev B2)
-Everything is designed, but no physical prototype has been built yet. **[docs/INTEGRATION.md](docs/INTEGRATION.md)** lists what was verified with tools, what still needs hardware, and the ranked open issues. Antenna clearance is resolved (rev A1). The €40 target is met on paper in rev B1: **€28.81 per robot** at a batch of 5 with PCBs ordered 30 at a time (€39.61 with a 5-board order). Prices are estimates until real parts are bought.
+Everything is designed, but no physical prototype has been built yet. **[docs/INTEGRATION.md](docs/INTEGRATION.md)** lists what was verified with tools, what still needs hardware, and the ranked open issues. Antenna clearance is resolved (rev A1). The €40 target is met on paper: **€29.75 per robot** (rover body) at a batch of 5 with PCBs ordered 30 at a time (€40.56 with a 5-board order). See `business/COSTS.md`. Prices are estimates until real parts are bought.
 
 Try the app right away in demo mode (simulated robot, local progress):
 

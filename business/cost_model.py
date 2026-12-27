@@ -14,10 +14,14 @@ PCB_ORDER_QTY = 30          # boards per JLC order (one order covers 6 batches o
 INCLUDE_AA_CELLS = False    # cells sold separately / bought by user; scenarios show both
 AA_CELLS_EUR = 1.80         # 4 x alkaline from 48-pack (Energizer, galaxus.at EUR 0.43-0.50/cell)  [NiMH cheap 5.00 ESTIMATE, Eneloop 25.85 RS]
 # filament (mechanical/PRINTING.md): PETG 138 g + PLA+ 99 g + TPU 20 g, prices EUR/kg incl. VAT
-PETG_G, PLA_G, TPU_G = 123, 87, 20   # mechanical rev B PRINTING.md (PrusaSlicer)
+# body variants on the shared chassis: (PETG g, PLA g, TPU g, print hours), PrusaSlicer
+BODIES = {"rover": (137.1, 97.5, 20.6, 26.0),    # mechanical/rover/README.md (255.1 g, 26.0 h)
+          "tractor": (123, 87, 20, 22.8)}        # mechanical rev B PRINTING.md (230 g, 22.8 h)
+BODY = "rover"                                   # main product body
+PETG_G, PLA_G, TPU_G = BODIES[BODY][:3]
 PETG_KG, PLA_KG, TPU_KG = 17.90, 12.99, 31.99
 SCRAP = 0.10
-PRINT_HOURS, MACHINE_EUR_H = 22.8, 0.12     # ESTIMATE energy+wear
+PRINT_HOURS, MACHINE_EUR_H = BODIES[BODY][3], 0.12     # machine rate is an ESTIMATE (energy+wear)
 SPARE_PCT = 0.05
 PACKAGING_EUR = 1.50        # ESTIMATE
 INCLUDE_USB_CABLE, USB_CABLE_EUR = False, 1.50
@@ -38,7 +42,7 @@ PCB_BARE_USD = {5: 2.0, 30: 9.0, 50: 12.0, 500: 90.0}     # ESTIMATE
 SHIP_USD = {5: 22.0, 30: 35.0, 50: 45.0, 500: 180.0}      # ESTIMATE express to EU
 DISBURSE_EUR, CUSTOMS_FLAT_EUR = 12.0, 3.0                # ESTIMATE per parcel
 VOLUME_FACTOR = {5: 1.00, 30: 0.95, 50: 0.88, 500: 0.75} # ESTIMATE
-DATE = "2026-12-23"
+DATE = "2026-12-27"
 
 # ---------------- ARM_MODULE (add-on: 1 servo gripper/arm on the expansion header) ----------------
 SERVO_EUR = {"SG90 (plastic gear)": 1.60, "MG90S (metal gear, recommended)": 2.65}  # per pc from 10-packs, eBay.de snippets
@@ -102,6 +106,7 @@ def load_bom():
     for r in rows:
         asm = r.get("assembly") or ""
         if not asm or asm.startswith(("off-board", "do not")): continue
+        if "add-on" in asm or r["ref"].startswith("ADD-ON"): continue   # optional modules are costed in their own section (ARM_MODULE), not per robot
         ref0 = r["ref"].split(",")[0]
         name, price = r["value"], float(r["ext_price_usd"] or 0)
         ext = asm == "JLC SMT" and r["jlc_library"] == "extended"
@@ -109,7 +114,9 @@ def load_bom():
             if ref0 in REVB_DROP: continue
             if ref0 in REVB_SWAP:
                 name, price = REVB_SWAP[ref0]; ext = False
-        bom.append((name, _cat(r["ref"]), 1, price, ext))
+        cat = _cat(r["ref"])
+        if cat == "Charging system" and not revA: cat = "Other"   # rev B reuses refs R3-R5/D2 for non-charger parts
+        bom.append((name, cat, 1, price, ext))
     if revA: bom += REVB_ADD
     return bom, revA
 BOM, TRANSFORMED = load_bom()
@@ -142,7 +149,7 @@ def robot_cost(batch=BASE_BATCH, order=None, cells=None):
     r["Motors"] = 2 * MOTOR_EUR * vf * k
     r["Motor driver"] = p.get("Motor driver", 0)
     r["Battery (4xAA box" + (" + cells)" if cells else ", cells excluded)")] = (BATT_BOX_EUR + (AA_CELLS_EUR if cells else 0)) * vf * k
-    r["Charging system (removed in rev B)"] = p.get("Charging system", 0)
+    if p.get("Charging system"): r["Charging system (rev A only)"] = p["Charging system"]
     r["Sensors"] = (ULTRASONIC_EUR + N_LINE * LINE_MODULE_EUR) * vf * k
     r["PCB (bare + JLC fees + shipping + import, share of order)"] = p["PCB"]
     fil = (PETG_G * PETG_KG + PLA_G * PLA_KG + TPU_G * TPU_KG) / 1000 * (1 + SCRAP) * k + PRINT_HOURS * MACHINE_EUR_H * (1 + SCRAP)
@@ -186,6 +193,9 @@ def main():
     row("(2) + VAT reclaimed", order=5, reclaim=True)
     t1 = total(cells=False, order=PCB_ORDER_QTY); t1c = total(cells=True, order=PCB_ORDER_QTY)
     w(f"\n**Target EUR 40: scenario (1) without cells {'MET' if t1<=40 else 'NOT MET'} (EUR {f(t1)}); with alkaline cells {'MET' if t1c<=40 else 'NOT MET'} (EUR {f(t1c)}). Scenario (2) without cells: EUR {f(total(cells=False, order=5))}.**\n")
+    t = BODIES["tractor"]
+    w(f"\nBody: **{BODY}**. With the tractor body instead (scenario 1, cells excluded): EUR {f(total(cells=False, order=PCB_ORDER_QTY, PETG_G=t[0], PLA_G=t[1], TPU_G=t[2], PRINT_HOURS=t[3]))}. "
+      "Optional add-on rows in electronics/BOM.csv (ref ADD-ON) are not in the robot cost; the claw module is costed in its own section below.\n")
     w(f"## Per-robot table, batch 5, JLC order of {PCB_ORDER_QTY}, cells excluded\n")
     w("| Item | EUR / robot |\n|---|---:|")
     for k, v in base.items(): w(f"| {'**'+k+'**' if k=='TOTAL' else k} | {f(v)} |")
