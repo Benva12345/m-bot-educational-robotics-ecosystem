@@ -4,6 +4,8 @@ A 3D-printed, BLE-controlled tractor robot for children aged 8–14, with a cros
 
 Start with **[SPEC.md](SPEC.md)**, the single source of truth for interfaces, and **[docs/DECISIONS.md](docs/DECISIONS.md)**, which explains why each technology was chosen.
 
+See the robot in 3D: **[docs/viewer/](docs/viewer/)** is an interactive parts explorer (rotate, hide or isolate parts, explode, lift the claw), and **[docs/video/](docs/video/)** has the presentation video.
+
 | Folder | Contents |
 |---|---|
 | `mechanical/` | Parametric OpenSCAD sources, STL files, renders, printing and assembly guide |
