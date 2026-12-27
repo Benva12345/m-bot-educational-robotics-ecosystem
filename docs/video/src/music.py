@@ -4,13 +4,13 @@ import sys, wave
 import numpy as np
 from scipy.signal import butter, sosfilt
 
-SR, DUR, BPM = 44100, 111.0, 108
-BEAT = 60 / BPM; BAR = 4 * BEAT; G0 = 10.7 - 4 * BAR          # grid zero: bar 4 starts at the M-Bot reveal
+SR, DUR, BPM = 44100, 132.5, 108
+BEAT = 60 / BPM; BAR = 4 * BEAT; G0 = 18.3 - 4 * BAR          # grid zero: bar 4 starts at the M-Bot reveal
 N = int(SR * DUR); L = np.zeros(N); R = np.zeros(N)
 rng = np.random.default_rng(7)
 mtof = lambda m: 440 * 2 ** ((m - 69) / 12)
 bar_t = lambda b: G0 + b * BAR
-B_BREAK, B_BACK, B_OUT = 31, 35, 46                          # 70.7 s break, 79.6 s back in, 104.0 s outro
+B_BREAK, B_BACK, B_OUT = 20, 24, 49                          # 70.7 s break, 79.6 s back in, 104.0 s outro
 CH = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]]   # Am F C G
 ROOT = [45, 41, 48, 43]
 lp = lambda x, f, o=2: sosfilt(butter(o, f, 'low', fs=SR, output='sos'), x)

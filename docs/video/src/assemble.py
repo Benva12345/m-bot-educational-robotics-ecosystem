@@ -1,10 +1,11 @@
 """Join segments with xfade transitions -> codebots_mbot.mp4"""
 import subprocess, json, sys
-order = ["orig_intro", "orig_mokome", "new_hero", "new_specs", "new_explode", "new_pcb", "orig_surenkame", "new_bodies",
-         "new_roverx", "new_arm", "orig_steps", "orig_programa", "new_app", "new_levels", "new_sketch", "new_numbers", "orig_outro"]
+order = ["orig_intro", "new_mission", "new_problem", "new_hero", "new_sketch", "new_specs", "new_explode", "new_pcb", "new_workshop",
+         "new_steps", "new_coding", "new_autonomy", "new_arm", "new_app", "new_levels", "new_trust", "new_numbers", "new_roadmap", "orig_outro"]
 BLUE = "custom:expr='if(lt((X+0.35*Y)/(W+0.35*H),(1-P)*1.6-0.4),B,if(lt((X+0.35*Y)/(W+0.35*H),(1-P)*1.6),if(eq(PLANE,0),95,if(eq(PLANE,1),195,70)),A))'"
-trans = ["fade", BLUE, "smoothleft", "slideup", "circleopen", BLUE, "coverleft", "radial",
-         "coverright", BLUE, "smoothup", BLUE, "coverup", "circleopen", "smoothleft", "fadewhite"]
+# blue sweep marks every new chapter; quieter moves inside a chapter
+trans = ["fade", "smoothup", BLUE, "smoothleft", "smoothleft", "slideup", "coverleft", "smoothleft",
+         BLUE, "smoothleft", "coverleft", "smoothleft", BLUE, "smoothleft", BLUE, BLUE, "smoothleft", "fadeblack"]
 T = 0.7
 def dur(f): return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]))
 files = [f"seg/{n}.mp4" for n in order]

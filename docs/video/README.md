@@ -1,24 +1,35 @@
-# CODEBOTS × M-Bot promo video
+# CODEBOTS × M-Bot video (v3)
 
-`codebots_mbot.mp4` is 1920×1080, 30 fps, 111 s, in Lithuanian, with an original background track (synthesised by `src/music.py`, so no licensed samples: 108 BPM, Am–F–C–G, beat drops at the M-Bot reveal, a break during the original scenes, fade-out over the outro, about −15 LUFS). It extends the original 42 s CODEBOTS clip: the intro, the "Mokome koduoti" scene, the 3 steps, both workshop clips and the outro are kept, and 11 new scenes are added in the same style (Poppins, #191916 background, #0071e4 accent).
+`codebots_mbot.mp4`: 2:12, 1920×1080, 30 fps, Lithuanian, with an original synthesised soundtrack.
 
-| # | Scene | Source |
+v3 changes: rover only (no tractor); simple group labels in the exploded view; six chapter markers
+(Misija · Robotas · Veikimas · Mokymasis · Sauga ir kokybė · Verslas); the original text scenes rebuilt with more
+content (the workshop and coding footage is kept, cropped into the new layouts); new scenes covering the problem, autonomy demo, safety and testing, and roadmap;
+a "3D vizualizacija" tag on every render.
+
+| # | Scene | Section |
 |---|---|---|
-| 1–2 | Intro, "Mokome koduoti per robotukus" | original |
-| 3 | M-Bot introduction (3D tractor) | new |
-| 4 | Specifications | new |
-| 5 | Exploded view: taken apart and reassembled, parts labelled | new |
-| 6 | PCB with labelled components (from the KiCad layers) | new |
-| 7 | "Robotukus surenkame patys" | original |
-| 8 | Two bodies: tractor and Mars rover | new |
-| 9 | Rover exploded view | new |
-| 10 | Arm add-on lifting a ball (real arm rev 2 kinematics) | new |
-| 11–12 | 3 steps, "O tada – programa" | original |
-| 13 | App: real screenshots in demo mode | new |
-| 14 | Learning path: L1–L5 plus the optional arm track | new |
-| 15 | From sketch to model: the Mars rover concept sketch next to the finished 3D rover | new |
-| 16 | In numbers (costs are Dec 2026 estimates) | new |
-| 17 | Outro | original |
+| 1 | CODEBOTS intro (original) | – |
+| 2 | Mokome koduoti per robotukus | Misija |
+| 3 | Iššūkis → sprendimas | Misija |
+| 4 | M-Bot Marsaeigis (hero) | Robotas |
+| 5 | Nuo eskizo iki modelio | Robotas |
+| 6 | Kas viduje? (specs) | Robotas |
+| 7 | Išardom ir vėl surenkam (group labels) | Robotas |
+| 8 | PCB | Robotas |
+| 9 | Robotukus surenkame patys (footage) | Robotas |
+| 10 | 3 žingsniai | Veikimas |
+| 11 | Programa (footage + live code) | Veikimas |
+| 12 | Autonomija: line follow + stop | Veikimas |
+| 13 | Griebtuvas | Veikimas |
+| 14 | Programėlė | Mokymasis |
+| 15 | Mokymosi kelias | Mokymasis |
+| 16 | Sauga ir kokybė | Sauga ir kokybė |
+| 17 | Kaina | Verslas |
+| 18 | Kas toliau + CTA | Verslas |
+| 19 | CODEBOTS outro (original) | – |
+
+Transitions: a blue sweep marks each new section; smooth slides are used inside a section.
 
 ## Transitions
 The main section changes use a branded diagonal sweep in #0071e4 (a custom `xfade` expression in `src/assemble.py`). The others mix fade, smooth slides, slide-up, circle-open, cover, radial, and a white fade into the outro. The exploded-view labels keep a fixed side and order, ease toward their target every frame, and fade in one after another.
